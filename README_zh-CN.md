@@ -8,9 +8,11 @@
 
 SproutGene 是一款基于 Python 和 PySide6 的桌面序列编辑与分析软件。可以在质粒图谱和序列视图之间同步查看选区、编辑注释、比较序列，并将项目保存为 `.sgene`。同一套核心功能也提供 Python 接口。
 
-**0.2.6 · 源码版** · Apple Silicon · macOS 15 及以上 · Python 3.11 · [GPL-3.0-only](LICENSE)
+**0.2.6 · 公开预览版** · Apple Silicon · 最低系统目标 macOS 15.0 · [GPL-3.0-only](LICENSE)
 
-请按下方步骤从源码启动。桌面界面和离线帮助使用中文。经 Apple 签名和公证的 macOS 安装包尚未发布。
+[下载 macOS 公开预览版](https://github.com/zhajiecn/SproutGene/releases/tag/v0.2.6) · [安装帮助](docs/install-macos-zh-CN.md)
+
+请在 Assets 中下载 **SproutGene-0.2.6-macOS-arm64.dmg**，已包含 Python。应用使用本地临时签名，未使用 Apple Developer ID 签名，未经 Apple 公证，首次打开可能受阻。界面和离线帮助为中文。下方保留源码运行说明。
 
 ![使用内置教学样例查看图谱](docs/images/map.png)
 

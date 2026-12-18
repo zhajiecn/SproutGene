@@ -1,15 +1,17 @@
 # Changelog
 
 This log starts with the 0.2.6 source snapshot. Version numbers identify
-the application code. A public binary release will have its own release date.
+the application code. See the release page for publication time and tested systems.
 
-## Unreleased
+## [0.2.6 — Public preview for macOS](https://github.com/zhajiecn/SproutGene/releases/tag/v0.2.6) · 2026-12-18
 
 - Linked the English and Chinese project pages to GitHub Issues, CI and
   the release list. Added the canonical repository URL to CITATION.cff.
-- The source tree is available for local builds. The macOS application
-  and disk image remain local previews pending signing and notarization.
-
+- Added the Apple Silicon DMG, application source, third-party materials and
+  SHA-256 checksums. This ad-hoc build has no Apple Developer ID signature
+  or notarization. See the [installation guide](docs/install-macos.md).
+- The About dialog shows a fixed date of 2026-10-08. The released DMG was
+  built on 2026-12-18.
 - Adopted GPL-3.0-only for SproutGene's own code and documentation. Updated
   the license viewer, About dialog and Python package metadata. Third-party
   notices and separately licensed components keep their existing terms.

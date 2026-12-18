@@ -9,6 +9,7 @@ authors:
     email: zhajie1@smart.org.cn
     website: https://github.com/zhajiecn
 version: "0.2.6"
+date-released: 2026-12-18
 license: GPL-3.0-only
 abstract: >-
   SproutGene is a desktop sequence editor and Python library for viewing

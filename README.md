@@ -8,9 +8,11 @@
 
 SproutGene (萌芽基因) is a desktop sequence editor and Python library. Select a feature on a plasmid map to see the same region in the sequence, edit its annotation and save the project as a `.sgene` file.
 
-**0.2.6 · Source code** · Apple Silicon · macOS 15 or newer · Python 3.11 · [GPL-3.0-only](LICENSE)
+**0.2.6 · Public preview** · Apple Silicon · macOS 15.0 deployment target · [GPL-3.0-only](LICENSE)
 
-Run this version from source. The desktop interface and offline guide are in Chinese. A signed and notarized macOS installer is not yet available.
+[Download for macOS](https://github.com/zhajiecn/SproutGene/releases/tag/v0.2.6) · [Installation guide](docs/install-macos.md)
+
+Choose **SproutGene-0.2.6-macOS-arm64.dmg** under Assets. The DMG includes Python. The app uses an ad-hoc signature and has no Apple Developer ID signature or notarization. macOS may block first launch. The interface and offline help are in Chinese. Source instructions follow below.
 
 ![A synthetic example in SproutGene’s plasmid map view](docs/images/map.png)
 
