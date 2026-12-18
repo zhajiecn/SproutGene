@@ -127,7 +127,16 @@ def window(tmp_path,monkeypatch):
     for owner in list(w._window_group.windows):
         if owner._feature_template_match_dialog and owner._feature_template_match_dialog.running:
             owner._feature_template_match_dialog.cancel();wait_finished(owner._feature_template_match_dialog)
-        owner.hide();owner.close();owner.deleteLater()
+        # A selection can start a background job while the dialog is open.
+        # MainWindow rejects close until cancellation and thread exit complete.
+        owner.hide()
+        deadline = time.monotonic() + 5
+        while not owner.close():
+            if time.monotonic() >= deadline:
+                pytest.fail("Window did not finish closing after cancellation")
+            QCoreApplication.processEvents()
+            time.sleep(0.005)
+        owner.deleteLater()
     QCoreApplication.sendPostedEvents(None,QEvent.Type.DeferredDelete)
 
 
@@ -139,6 +148,15 @@ def open_target(w,tmp_path,name='a',seq=SEQ,topology='linear'):
     ws=DesignWorkspace((PrimerEntity('p','primer',seq[3:9],3,min(9,len(seq)),1,p.current.version_id),),(t,),())
     path=tmp_path/(name+'.sgene');export_sgene(r,path,project=p,design_workspace=ws)
     assert w._open_file(str(path));w._seq_view.set_selection(3,min(9,len(seq)));w._set_selected_feature(w._record.features[0])
+    # Let the debounced selection job finish before testing other controls.
+    # Otherwise a loaded runner can correctly disable Apply during that job.
+    bar = w._selection_info_bar
+    deadline = time.monotonic() + 5
+    while bar._tm_timer.isActive() or bar.tm_running:
+        if time.monotonic() >= deadline:
+            pytest.fail("Selection job did not settle after opening the fixture")
+        QCoreApplication.processEvents()
+        time.sleep(0.005)
     return path
 
 

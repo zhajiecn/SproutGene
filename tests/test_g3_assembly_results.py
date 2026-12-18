@@ -182,9 +182,9 @@ def test_ui_save_cancel_failure_and_actual_reopen(app,tmp_path,monkeypatch):
 
 def test_ui_worker_delivery_close_and_cancel(app):
     d=AssemblyResultDialog(mode='gibson');d._seq_input.setPlainText('GCGT'+A+'\n\n'+A+'CCAT');d._topology.setCurrentIndex(1);d._start()
-    wait(app,lambda:not d._worker.isRunning());assert d._report and d._save_button.isEnabled();d.reject()
+    wait(app, lambda: d._worker._ui_completed and not d._worker.isRunning());assert d._report and d._save_button.isEnabled();d.reject()
     d=AssemblyResultDialog(mode='gibson');d._seq_input.setPlainText(A+'\n\n'+B);d._start();d.reject()
-    wait(app,lambda:not d._worker.isRunning());assert d._report is None;assert d._closing;assert not d._save_button.isEnabled()
+    wait(app, lambda: d._worker._ui_completed and not d._worker.isRunning());assert d._report is None;assert d._closing;assert not d._save_button.isEnabled()
 
 def test_ends_editor_validation_and_cancel(app):
     f=manual_fragment('ACGT');d=FragmentEndsDialog(f);d.types[0].setCurrentText("5'");d.tails[0].setText('GG');d._accept()

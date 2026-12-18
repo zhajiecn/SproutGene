@@ -481,14 +481,38 @@ def test_entire_result_archive_budget_checked_after_mapping():
 
 
 def test_import_cancel_during_text_scan_preserves_existing():
-    token=CancellationToken()
-    existing=read('ACGT')
-    payload='>large\n'+('ACGT\n'*100_000)
-    worker=threading.Timer(.005,token.cancel);worker.start()
+    # Synchronize with a mid-scan checkpoint instead of racing a 5 ms timer.
+    scanning = threading.Event()
+    cancelled = threading.Event()
+
+    class ScanToken(CancellationToken):
+        checks = 0
+
+        def raise_if_cancelled(self):
+            self.checks += 1
+            if self.checks == 1000:
+                scanning.set()
+                assert cancelled.wait(5), "Cancellation thread did not respond"
+            super().raise_if_cancelled()
+
+    token = ScanToken()
+    existing = read('ACGT')
+    payload = '>large\n' + ('ACGT\n' * 100_000)
+
+    def cancel_during_scan():
+        if scanning.wait(5):
+            token.cancel()
+            cancelled.set()
+
+    worker = threading.Thread(target=cancel_during_scan)
+    worker.start()
     try:
-        b=import_reads([ImportInput('fasta',text=payload)],existing=(existing,),cancellation=token)
-        assert not b.complete and b.status=='cancelled' and b.reads==(existing,)
-    finally: worker.join()
+        batch = import_reads([ImportInput('fasta', text=payload)], existing=(existing,), cancellation=token)
+        assert scanning.is_set() and cancelled.is_set()
+        assert not batch.complete and batch.status == 'cancelled' and batch.reads == (existing,)
+    finally:
+        worker.join()
+
 
 
 def test_fractional_scoring_preserves_complete_candidate_scores():
