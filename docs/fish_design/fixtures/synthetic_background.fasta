@@ -1,0 +1,8 @@
+>tx_target.1 gene=GENE_A role=allowed_target
+GGGATGCCATTGAAGCTACGTAACCC
+>tx_paralog.1 gene=GENE_B role=forbidden_exact
+TTTATGCCATTGAAGCTACGTAAGGG
+>tx_isoform.1 gene=GENE_A role=forbidden_isoform
+GGGATGCCATTGACGCTACGTAACCC
+>rrna_control.1 gene=RRNA_CTRL role=high_abundance_control
+CGCGTATATATAGCGCGTATATATAGC

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.ab1 binary
+*.dna binary
+*.tar.gz binary
+*.png binary
+# Preserve byte-for-byte reference checksums across platforms.
+/tests/fixtures/** -text
+/docs/fish_design/fixtures/** -text
+/sproutgene/ui/license_assets/** -text

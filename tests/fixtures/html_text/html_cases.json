@@ -1,0 +1,396 @@
+{
+  "schema_version": 1,
+  "rule_version": "sg-html-text-v1",
+  "cases": [
+    {
+      "id": "empty",
+      "input": "",
+      "core_text_expected": "",
+      "import_text_expected": "",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "plain_dna",
+      "input": "ACGTRYSWKMBDHVN",
+      "core_text_expected": "ACGTRYSWKMBDHVN",
+      "import_text_expected": "ACGTRYSWKMBDHVN",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "plain_unicode",
+      "input": "中文 β-D 5′→3′ café 🧬",
+      "core_text_expected": "中文 β-D 5′→3′ café 🧬",
+      "import_text_expected": "中文 β-D 5′→3′ café 🧬",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "plain_compare",
+      "input": "A < G; 3 > 2; GC < 60%",
+      "core_text_expected": "A < G; 3 > 2; GC < 60%",
+      "import_text_expected": "A < G; 3 > 2; GC < 60%",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "plain_quotes",
+      "input": "\"lacZ\"; don't; α",
+      "core_text_expected": "\"lacZ\"; don't; α",
+      "import_text_expected": "'lacZ'; don't; α",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "plain_space",
+      "input": "A  B\tC",
+      "core_text_expected": "A  B\tC",
+      "import_text_expected": "A  B\tC",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Preserve scientific spacing and tab rather than Markdown escaping/normalization."
+    },
+    {
+      "id": "plain_newline",
+      "input": "A\nB",
+      "core_text_expected": "A\nB",
+      "import_text_expected": "A B",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Plain-text newline is retained by core; importer keeps legacy LF-to-space."
+    },
+    {
+      "id": "literal_nucleotide_tag",
+      "input": "<ATCG> binds <gene>RNA</gene>",
+      "core_text_expected": "<ATCG> binds <gene>RNA</gene>",
+      "import_text_expected": "<ATCG> binds <gene>RNA</gene>",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "literal_preservation_correction",
+      "allowed_difference_reason": "Unknown tags are ambiguous scientific literals and must not silently vanish."
+    },
+    {
+      "id": "unknown_case_attrs",
+      "input": "a<X-Gene data-id=\"7\">b</X-Gene>c",
+      "core_text_expected": "a<X-Gene data-id=\"7\">b</X-Gene>c",
+      "import_text_expected": "a<X-Gene data-id='7'>b</X-Gene>c",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "literal_preservation_correction",
+      "allowed_difference_reason": "Retain exact unknown original marker spelling/attributes and closing marker."
+    },
+    {
+      "id": "inline_emphasis",
+      "input": "A<b>β</b><i>C</i><strong>D</strong><em>E</em>F",
+      "core_text_expected": "AβCDEF",
+      "import_text_expected": "AβCDEF",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "inline_span",
+      "input": "pre<span class=\"x\">gene</span>post",
+      "core_text_expected": "pregenepost",
+      "import_text_expected": "pregenepost",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "html_body",
+      "input": "<html><body>DNA <i>lac</i></body></html>",
+      "core_text_expected": "DNA lac",
+      "import_text_expected": "DNA lac",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "paragraph",
+      "input": "<p>Alpha</p><p>Beta</p>",
+      "core_text_expected": "Alpha\nBeta",
+      "import_text_expected": "Alpha Beta",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "One paragraph boundary; no Markdown blank-line count compatibility promise."
+    },
+    {
+      "id": "div_br",
+      "input": "<div>A<br>B</div><div>C</div>",
+      "core_text_expected": "A\nB\nC",
+      "import_text_expected": "A B C",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "One explicit logical line boundary."
+    },
+    {
+      "id": "heading",
+      "input": "<h2>Title</h2><p>Body</p>",
+      "core_text_expected": "Title\nBody",
+      "import_text_expected": "Title Body",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Strip Markdown heading decoration; retain text and line boundary."
+    },
+    {
+      "id": "link",
+      "input": "<a href=\"https://example.invalid\">gene α</a>",
+      "core_text_expected": "gene α",
+      "import_text_expected": "gene α",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "link_no_text",
+      "input": "<a href=\"https://example.invalid\"></a>",
+      "core_text_expected": "",
+      "import_text_expected": "",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Do not fabricate link URL as visible content."
+    },
+    {
+      "id": "unordered_list",
+      "input": "<ul><li>A</li><li>B</li></ul>",
+      "core_text_expected": "* A\n* B",
+      "import_text_expected": "* A * B",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Flat list markers retained without Markdown indentation decoration."
+    },
+    {
+      "id": "ordered_list",
+      "input": "<ol><li>A</li><li>B</li></ol>",
+      "core_text_expected": "1. A\n2. B",
+      "import_text_expected": "1. A 2. B",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Retain ordered-list enumeration and one line per item."
+    },
+    {
+      "id": "ordered_start",
+      "input": "<ol start=\"3\"><li>A</li><li>B</li></ol>",
+      "core_text_expected": "3. A\n4. B",
+      "import_text_expected": "3. A 4. B",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Explicit start attribute preserves ordinal meaning."
+    },
+    {
+      "id": "table",
+      "input": "<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>",
+      "core_text_expected": "A\tB\n1\t2",
+      "import_text_expected": "A\tB 1\t2",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "TAB-separated cells and LF-separated rows, no Markdown rule row."
+    },
+    {
+      "id": "image_alt",
+      "input": "A<img src=\"ignored.invalid\" alt=\"marker α\">B",
+      "core_text_expected": "Amarker αB",
+      "import_text_expected": "Amarker αB",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Retain actual alt text only; no fabricated link or image syntax."
+    },
+    {
+      "id": "image_no_alt",
+      "input": "A<img src=\"ignored.invalid\">B",
+      "core_text_expected": "AB",
+      "import_text_expected": "AB",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "No alt means no fabricated content; raw marker remains in snapshot."
+    },
+    {
+      "id": "entities_named",
+      "input": "A &amp; B &lt; C &gt; D &quot;Q&quot; &apos;P&apos;",
+      "core_text_expected": "A & B < C > D \"Q\" 'P'",
+      "import_text_expected": "A & B < C > D 'Q' 'P'",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "entities_numeric",
+      "input": "&#20013;&#x6587; &#946;",
+      "core_text_expected": "中文 β",
+      "import_text_expected": "中文 β",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "entities_once",
+      "input": "&amp;lt;ATCG&amp;gt; &amp;amp;",
+      "core_text_expected": "&lt;ATCG&gt; &amp;",
+      "import_text_expected": "&lt;ATCG&gt; &amp;",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "single_decode_correction",
+      "allowed_difference_reason": "One decode pass; encoded resulting text is never fed to parser again."
+    },
+    {
+      "id": "encoded_known_tags",
+      "input": "&lt;b&gt;DNA&lt;/b&gt;",
+      "core_text_expected": "<b>DNA</b>",
+      "import_text_expected": "<b>DNA</b>",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "single_decode_correction",
+      "allowed_difference_reason": "Entity-decoded markers remain literal text, not reparsed tags."
+    },
+    {
+      "id": "unknown_entity",
+      "input": "A &notAValidEntity; B",
+      "core_text_expected": "A &notAValidEntity; B",
+      "import_text_expected": "A &notAValidEntity; B",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "literal_preservation_correction",
+      "allowed_difference_reason": "Unknown semicolon-terminated entity is literal, not partly decoded by a permissive name-prefix rule."
+    },
+    {
+      "id": "nbsp",
+      "input": "A&nbsp;B",
+      "core_text_expected": "A B",
+      "import_text_expected": "A B",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Preserve NBSP in core and importer; no conversion to ordinary spacing."
+    },
+    {
+      "id": "comment",
+      "input": "A<!--hidden note-->B",
+      "core_text_expected": "AB",
+      "import_text_expected": "AB",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "script",
+      "input": "A<script>alert(\"x\")</script>B",
+      "core_text_expected": "AB",
+      "import_text_expected": "AB",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "style",
+      "input": "A<style>.x{color:red}</style>B",
+      "core_text_expected": "AB",
+      "import_text_expected": "AB",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "head_metadata",
+      "input": "<html><head><title>internal</title></head><body>visible</body></html>",
+      "core_text_expected": "visible",
+      "import_text_expected": "visible",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Non-body head metadata omitted with diagnostics; raw retained."
+    },
+    {
+      "id": "preformatted",
+      "input": "<pre>A  B\n C</pre>",
+      "core_text_expected": "A  B\n C",
+      "import_text_expected": "A  B  C",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Preserve preformatted spacing without Markdown code decoration."
+    },
+    {
+      "id": "unclosed_known",
+      "input": "A<b>B",
+      "core_text_expected": "AB",
+      "import_text_expected": "AB",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "malformed_literal",
+      "input": "A <b incomplete",
+      "core_text_expected": "A <b incomplete",
+      "import_text_expected": "A <b incomplete",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "literal_preservation_correction",
+      "allowed_difference_reason": "Incomplete marker retained; not silently dropped at EOF."
+    },
+    {
+      "id": "mismatched_known",
+      "input": "A<b>B</i>C",
+      "core_text_expected": "ABC",
+      "import_text_expected": "ABC",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "No content loss from mismatched known formatting tags."
+    },
+    {
+      "id": "unknown_nested",
+      "input": "<unknown><b>DNA</b></unknown>",
+      "core_text_expected": "<unknown>DNA</unknown>",
+      "import_text_expected": "<unknown>DNA</unknown>",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "literal_preservation_correction",
+      "allowed_difference_reason": "Unknown markers preserved; known internal formatting removed."
+    },
+    {
+      "id": "void_and_selfclose",
+      "input": "A<br/>B<hr/>C",
+      "core_text_expected": "A\nB\nC",
+      "import_text_expected": "A B C",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Void boundary tags do not consume nesting depth."
+    },
+    {
+      "id": "one_real_style",
+      "input": "<html><body>The <i>lac</i> repressor binds to the <i>lac</i> operator.</body></html>",
+      "core_text_expected": "The lac repressor binds to the lac operator.",
+      "import_text_expected": "The lac repressor binds to the lac operator.",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "plain_underscore",
+      "input": "RNA_FISH a_b c*d #gene",
+      "core_text_expected": "RNA_FISH a_b c*d #gene",
+      "import_text_expected": "RNA_FISH a_b c*d #gene",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Plain text is not Markdown; no extra escape backslashes."
+    },
+    {
+      "id": "adjacent_quotes",
+      "input": "<b>\"DNA\"</b>",
+      "core_text_expected": "\"DNA\"",
+      "import_text_expected": "'DNA'",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "exact_legacy_compatible"
+    },
+    {
+      "id": "br_edges",
+      "input": "<br>A<br>",
+      "core_text_expected": "\nA\n",
+      "import_text_expected": "A",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Core explicit br or plain-space preservation; block boundaries are deferred and avoid synthesized leading/trailing LF."
+    },
+    {
+      "id": "block_edges",
+      "input": "<p>A</p>",
+      "core_text_expected": "A",
+      "import_text_expected": "A",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Core explicit br or plain-space preservation; block boundaries are deferred and avoid synthesized leading/trailing LF."
+    },
+    {
+      "id": "plain_outer_spaces",
+      "input": "  A  ",
+      "core_text_expected": "  A  ",
+      "import_text_expected": "A",
+      "expectation_source": "independent manually specified contract; not derived from html2text output",
+      "category": "declared_format_change",
+      "allowed_difference_reason": "Core explicit br or plain-space preservation; block boundaries are deferred and avoid synthesized leading/trailing LF."
+    }
+  ],
+  "core_definition": "Visible plain text with logical LF boundaries; preserve literals and Unicode; importer normalization applied separately.",
+  "independent_expectations": true
+}

@@ -1,0 +1,595 @@
+{
+  "fixture_version": 1,
+  "scope": "G5 first-batch specification fixtures only; no production feature-library implementation",
+  "search_cases": [
+    {
+      "id": "S01_forward",
+      "target": "TTAACCGTGG",
+      "query": "AACCGT",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 2,
+          "end0": 8,
+          "length": 6,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "S02_reverse",
+      "target": "TTACGGTTGG",
+      "query": "AACCGT",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 2,
+          "end0": 8,
+          "length": 6,
+          "match_strand": -1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "S03_multi",
+      "target": "TTAACCGTCCACGGTTGAACCGT",
+      "query": "AACCGT",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 2,
+          "end0": 8,
+          "length": 6,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        },
+        {
+          "start0": 10,
+          "end0": 16,
+          "length": 6,
+          "match_strand": -1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        },
+        {
+          "start0": 17,
+          "end0": 23,
+          "length": 6,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "S04_overlap_linear",
+      "target": "AAAAA",
+      "query": "AAA",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "end0": 3,
+          "length": 3,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        },
+        {
+          "start0": 1,
+          "end0": 4,
+          "length": 3,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        },
+        {
+          "start0": 2,
+          "end0": 5,
+          "length": 3,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "S05_wrap_forward",
+      "target": "CCGTAATT",
+      "query": "TTCC",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 6,
+          "end0": 2,
+          "length": 4,
+          "match_strand": 1,
+          "wraps_origin": true,
+          "is_palindromic": false
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "S06_wrap_reverse",
+      "target": "CCGTAATT",
+      "query": "GGAA",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 6,
+          "end0": 2,
+          "length": 4,
+          "match_strand": -1,
+          "wraps_origin": true,
+          "is_palindromic": false
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "S07_full_circle_rotated",
+      "target": "AACCGT",
+      "query": "CGTAAC",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 3,
+          "end0": 3,
+          "length": 6,
+          "match_strand": 1,
+          "wraps_origin": true,
+          "is_palindromic": false
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "S08_overlap_circle",
+      "target": "AAAAA",
+      "query": "AAA",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "end0": 3,
+          "length": 3,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        },
+        {
+          "start0": 1,
+          "end0": 4,
+          "length": 3,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        },
+        {
+          "start0": 2,
+          "end0": 5,
+          "length": 3,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        },
+        {
+          "start0": 3,
+          "end0": 1,
+          "length": 3,
+          "match_strand": 1,
+          "wraps_origin": true,
+          "is_palindromic": false
+        },
+        {
+          "start0": 4,
+          "end0": 2,
+          "length": 3,
+          "match_strand": 1,
+          "wraps_origin": true,
+          "is_palindromic": false
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "S09_palindrome",
+      "target": "TTGAATTCGG",
+      "query": "GAATTC",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 2,
+          "end0": 8,
+          "length": 6,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": true
+        }
+      ],
+      "annotation_requires_orientation_choice": true,
+      "complete": true
+    },
+    {
+      "id": "S10_no_hit",
+      "target": "AACCGT",
+      "query": "TTGG",
+      "topology": "linear",
+      "expected": [],
+      "complete": true
+    },
+    {
+      "id": "S11_normalized",
+      "target": "tt aaccgt gg",
+      "query": ">合成模板\n aa ccgt\n",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 2,
+          "end0": 8,
+          "length": 6,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "S12_truncated",
+      "target": "AAAAA",
+      "query": "AAA",
+      "topology": "linear",
+      "max_matches": 2,
+      "expected": [
+        {
+          "start0": 0,
+          "end0": 3,
+          "length": 3,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        },
+        {
+          "start0": 1,
+          "end0": 4,
+          "length": 3,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        }
+      ],
+      "expected_total_without_limit": 3,
+      "complete": false
+    },
+    {
+      "id": "S13_too_long",
+      "target": "ACGT",
+      "query": "ACGTAA",
+      "topology": "linear",
+      "expected": [],
+      "empty_reason": "template_longer_than_target",
+      "complete": true
+    },
+    {
+      "id": "S14_no_reverse",
+      "target": "TTACGGTTGG",
+      "query": "AACCGT",
+      "topology": "linear",
+      "include_reverse": false,
+      "expected": [],
+      "complete": true
+    },
+    {
+      "id": "S15_full_circle_palindrome",
+      "target": "ATAT",
+      "query": "TATA",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 1,
+          "end0": 1,
+          "length": 4,
+          "match_strand": 1,
+          "wraps_origin": true,
+          "is_palindromic": true
+        },
+        {
+          "start0": 3,
+          "end0": 3,
+          "length": 4,
+          "match_strand": 1,
+          "wraps_origin": true,
+          "is_palindromic": true
+        }
+      ],
+      "annotation_requires_orientation_choice": true,
+      "complete": true
+    },
+    {
+      "id": "S16_minimum",
+      "target": "AACC",
+      "query": "AA",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "end0": 2,
+          "length": 2,
+          "match_strand": 1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        }
+      ],
+      "complete": true
+    },
+    {
+      "id": "S17_unstranded_reverse",
+      "target": "TTACGGTTGG",
+      "query": "AACCGT",
+      "topology": "linear",
+      "strand_policy": "unstranded",
+      "annotation_strand": null,
+      "annotation_reference_sequence": "ACGGTT",
+      "complete": true,
+      "expected": [
+        {
+          "start0": 2,
+          "end0": 8,
+          "length": 6,
+          "match_strand": -1,
+          "wraps_origin": false,
+          "is_palindromic": false
+        }
+      ]
+    }
+  ],
+  "invalid_search_cases": [
+    {
+      "id": "I01_empty",
+      "query": ""
+    },
+    {
+      "id": "I02_single_base",
+      "query": "A"
+    },
+    {
+      "id": "I03_ambiguous",
+      "query": "AN"
+    },
+    {
+      "id": "I04_RNA",
+      "query": "AU"
+    },
+    {
+      "id": "I05_gap",
+      "query": "AC-G"
+    },
+    {
+      "id": "I06_digit",
+      "query": "AC1G"
+    },
+    {
+      "id": "I07_multiple_fasta",
+      "query": ">a\nAC\n>b\nGT"
+    },
+    {
+      "id": "I08_non_string",
+      "query": null
+    },
+    {
+      "id": "I09_invalid_target",
+      "query": "AC",
+      "target": "ACGN"
+    },
+    {
+      "id": "I10_invalid_topology",
+      "query": "AC",
+      "topology": "unknown"
+    },
+    {
+      "id": "I11_boolean_limit",
+      "query": "AC",
+      "max_matches": true
+    },
+    {
+      "id": "I12_zero_limit",
+      "query": "AC",
+      "max_matches": 0
+    }
+  ],
+  "future_acceptance_scenarios": [
+    {
+      "id": "A01_duplicate_id",
+      "expected": "模板 ID 重复的库整体拒绝；已有本地库不变",
+      "phase": "library_model",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A02_duplicate_name",
+      "expected": "名称 NFC/casefold 重复拒绝；不覆盖另一模板",
+      "phase": "library_model",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A03_duplicate_content",
+      "expected": "同序列/类型/方向策略的内容重复拒绝新建；修改名称不能绕过",
+      "phase": "library_model",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A04_overlap_existing",
+      "expected": "不同坐标的重叠命中保留；相同有序位置/链/类型默认跳过已有注释",
+      "phase": "annotation_batch",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A05_palindrome",
+      "expected": "有向回文命中只列一行，确认方向前不可勾选提交",
+      "phase": "annotation_batch",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A06_negative_source",
+      "expected": "生物学 AACCGT 来自负链，命中结果链直接取匹配方向，不乘来源链",
+      "phase": "annotation_batch",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A07_discontinuous_source",
+      "expected": "真正含间隙的 join 特征不允许当作连续 DNA 模板",
+      "phase": "template_creation",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A08_origin_source",
+      "expected": "精确相接的跨原点 join 可作为一个连续模板；保留原分段顺序",
+      "phase": "template_creation",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A09_CDS_review",
+      "expected": "新的 CDS 清除来源 translation/codon_start 等推导项，标记需复核",
+      "phase": "annotation_batch",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A10_cancel",
+      "expected": "新建/编辑/删除模板取消，匹配预览取消及关闭均不修改库和项目",
+      "phase": "UI",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A11_library_write_failure",
+      "expected": "文件替换前失败保留原 JSON 和 revision；锁冲突不覆盖他人库",
+      "phase": "storage",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A12_stale_library_revision",
+      "expected": "两窗口同库旧预览提交时拒绝，重新加载再预览",
+      "phase": "storage_UI",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A13_context_change",
+      "expected": "项目切换/编辑/移窗/关闭或模板库变化后旧匹配结果不可提交",
+      "phase": "UI",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A14_partial_search",
+      "expected": "截断/超时/取消/失败或有未扫描模板必须标结果不完整，禁用批量添加",
+      "phase": "search_UI",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A15_save_failure",
+      "expected": "项目保存失败保留当前注释编辑和 dirty，可继续撤销或重试",
+      "phase": "project_save",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A16_batch_atomicity",
+      "expected": "第二条非法位置或渲染失败不产生部分注释、不破坏原 redo",
+      "phase": "annotation_batch",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A17_undo_redo",
+      "expected": "全部选择的注释一次命令，撤销恢复原对象/选区/分析页，重做相同 provenance",
+      "phase": "document_command",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A18_window_isolation",
+      "expected": "A 添加不改变 B；命令随 A 移窗/合并，保存目的地仍是 A",
+      "phase": "window",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A19_reopen_without_library",
+      "expected": "删除/修改外部库后 .sgene 重开仍有完整位置、链、模板快照",
+      "phase": "project_save",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A20_existing_objects",
+      "expected": "仅增加注释不改变 DNA/版本/质量/已有特征与引物/FISH 工作区",
+      "phase": "annotation_batch",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A21_unstranded",
+      "expected": "未指定链模板仍可双向搜索，但输出注释链为 null；匹配方向单列",
+      "phase": "annotation_batch",
+      "status": "pending_implementation"
+    },
+    {
+      "id": "A22_empty_and_busy",
+      "expected": "无 DNA 可管理库但不能匹配；在途分析阻止应用注释",
+      "phase": "UI",
+      "status": "pending_implementation"
+    }
+  ],
+  "invalid_library_cases": [
+    {
+      "id": "M01_duplicate_id",
+      "mutation": "duplicate_id"
+    },
+    {
+      "id": "M02_duplicate_name",
+      "mutation": "duplicate_name"
+    },
+    {
+      "id": "M03_duplicate_content",
+      "mutation": "duplicate_content"
+    },
+    {
+      "id": "M04_boolean_version",
+      "mutation": "boolean_version"
+    },
+    {
+      "id": "M05_bad_hash",
+      "mutation": "bad_hash"
+    },
+    {
+      "id": "M06_RNA_sequence",
+      "mutation": "rna_sequence"
+    },
+    {
+      "id": "M07_single_base",
+      "mutation": "single_base"
+    },
+    {
+      "id": "M08_translation_copy",
+      "mutation": "translation_copy"
+    },
+    {
+      "id": "M09_unknown_field",
+      "mutation": "unknown_field"
+    },
+    {
+      "id": "M10_orientation_mismatch",
+      "mutation": "orientation_mismatch"
+    },
+    {
+      "id": "M11_missing_source",
+      "mutation": "missing_source"
+    },
+    {
+      "id": "M12_bad_library_version",
+      "mutation": "bad_library_version"
+    }
+  ]
+}

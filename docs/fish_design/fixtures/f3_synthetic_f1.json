@@ -1,0 +1,216 @@
+{
+  "background_status": "background_unavailable",
+  "conditions": {
+    "dmso_percent_vv": 0.0,
+    "edta_mM": 0.0,
+    "formamide_percent_vv": 0.0,
+    "magnesium_mM": 0.0,
+    "matched_duplex": true,
+    "model_id": "rdna_nn_1m_sugimoto1995_biopython187",
+    "modified": false,
+    "ph": null,
+    "phosphate_mM": 0.0,
+    "potassium_mM": 0.0,
+    "probe_concentration_nM": 4000.0,
+    "sodium_mM": 1000.0,
+    "target_concentration_nM": 4000.0
+  },
+  "counts": {
+    "eligible_for_next_stage": 161,
+    "enumerated": 161
+  },
+  "report_id": "498f59f278ba859d34d206382513400f28c80a4b7ca4969759e190494e9d3701",
+  "rules": {
+    "allowed_regions": [],
+    "excluded_regions": [],
+    "gc_max_percent": 100,
+    "gc_min_percent": 0,
+    "lengths_nt": [
+      20
+    ],
+    "max_homopolymer_nt": 30,
+    "version": "fish_candidate_rules_v1"
+  },
+  "schema_version": "fish_f1_report_v1",
+  "status": "draft_unchecked",
+  "target_identity": {
+    "accession_version": "target.1",
+    "name": "F3 fixture",
+    "source_database": "",
+    "source_mapping": [],
+    "taxon_id": "",
+    "transcript_id": "target.1"
+  },
+  "target_length_nt": 180,
+  "target_sha256": "84b845bf17c731d7d004d7c843ecf5f4f3f6e2e3769597e5d31e55aa47a5d94b",
+  "windows": [
+    {
+      "candidate_id": "a0bbc9682598b5ea5cb9349a",
+      "eligible_for_next_stage": true,
+      "end0": 20,
+      "gc_percent": 65.0,
+      "max_homopolymer_nt": 3,
+      "probe_5to3_dna": "CACTGGGCGTGGCATTGCGA",
+      "rejection_reasons": [],
+      "start0": 0,
+      "target_window_rna": "UCGCAAUGCCACGCCCAGUG",
+      "thermo": {
+        "delta_g37_kcal_mol": null,
+        "delta_h_kcal_mol": null,
+        "delta_s_cal_mol_k": null,
+        "model_id": "rdna_nn_1m_sugimoto1995_biopython187",
+        "reason": null,
+        "scope": "reference_only",
+        "status": "calculated_reference_only",
+        "tm_celsius": 78.24065446776291
+      }
+    },
+    {
+      "candidate_id": "1a356ab14fa46667a493a7db",
+      "eligible_for_next_stage": true,
+      "end0": 38,
+      "gc_percent": 40.0,
+      "max_homopolymer_nt": 2,
+      "probe_5to3_dna": "TAACAACGCTAAGCTTCTCA",
+      "rejection_reasons": [],
+      "start0": 18,
+      "target_window_rna": "UGAGAAGCUUAGCGUUGUUA",
+      "thermo": {
+        "delta_g37_kcal_mol": null,
+        "delta_h_kcal_mol": null,
+        "delta_s_cal_mol_k": null,
+        "model_id": "rdna_nn_1m_sugimoto1995_biopython187",
+        "reason": null,
+        "scope": "reference_only",
+        "status": "calculated_reference_only",
+        "tm_celsius": 62.835553201512425
+      }
+    },
+    {
+      "candidate_id": "344befb9574ccf68d560d764",
+      "eligible_for_next_stage": true,
+      "end0": 45,
+      "gc_percent": 55.0,
+      "max_homopolymer_nt": 2,
+      "probe_5to3_dna": "TCGCCGGTAACAACGCTAAG",
+      "rejection_reasons": [],
+      "start0": 25,
+      "target_window_rna": "CUUAGCGUUGUUACCGGCGA",
+      "thermo": {
+        "delta_g37_kcal_mol": null,
+        "delta_h_kcal_mol": null,
+        "delta_s_cal_mol_k": null,
+        "model_id": "rdna_nn_1m_sugimoto1995_biopython187",
+        "reason": null,
+        "scope": "reference_only",
+        "status": "calculated_reference_only",
+        "tm_celsius": 65.76660511602267
+      }
+    },
+    {
+      "candidate_id": "e850e4a8ccd4376876719378",
+      "eligible_for_next_stage": true,
+      "end0": 63,
+      "gc_percent": 50.0,
+      "max_homopolymer_nt": 2,
+      "probe_5to3_dna": "CACGTAGGAATCATGTCCTC",
+      "rejection_reasons": [],
+      "start0": 43,
+      "target_window_rna": "GAGGACAUGAUUCCUACGUG",
+      "thermo": {
+        "delta_g37_kcal_mol": null,
+        "delta_h_kcal_mol": null,
+        "delta_s_cal_mol_k": null,
+        "model_id": "rdna_nn_1m_sugimoto1995_biopython187",
+        "reason": null,
+        "scope": "reference_only",
+        "status": "calculated_reference_only",
+        "tm_celsius": 69.80996277273073
+      }
+    },
+    {
+      "candidate_id": "28de19a1e6c443b3d86702c4",
+      "eligible_for_next_stage": true,
+      "end0": 86,
+      "gc_percent": 65.0,
+      "max_homopolymer_nt": 2,
+      "probe_5to3_dna": "CCTACGGATACGCGCGCTTG",
+      "rejection_reasons": [],
+      "start0": 66,
+      "target_window_rna": "CAAGCGCGCGUAUCCGUAGG",
+      "thermo": {
+        "delta_g37_kcal_mol": null,
+        "delta_h_kcal_mol": null,
+        "delta_s_cal_mol_k": null,
+        "model_id": "rdna_nn_1m_sugimoto1995_biopython187",
+        "reason": null,
+        "scope": "reference_only",
+        "status": "calculated_reference_only",
+        "tm_celsius": 72.96462045639652
+      }
+    },
+    {
+      "candidate_id": "2fdb86dbe15d07b6a10173b3",
+      "eligible_for_next_stage": true,
+      "end0": 110,
+      "gc_percent": 65.0,
+      "max_homopolymer_nt": 3,
+      "probe_5to3_dna": "CAGTGGGCTGGTGAAGGCGA",
+      "rejection_reasons": [],
+      "start0": 90,
+      "target_window_rna": "UCGCCUUCACCAGCCCACUG",
+      "thermo": {
+        "delta_g37_kcal_mol": null,
+        "delta_h_kcal_mol": null,
+        "delta_s_cal_mol_k": null,
+        "model_id": "rdna_nn_1m_sugimoto1995_biopython187",
+        "reason": null,
+        "scope": "reference_only",
+        "status": "calculated_reference_only",
+        "tm_celsius": 77.7533834636132
+      }
+    },
+    {
+      "candidate_id": "b473b6193a67c4ab0cc7fae8",
+      "eligible_for_next_stage": true,
+      "end0": 136,
+      "gc_percent": 55.0,
+      "max_homopolymer_nt": 2,
+      "probe_5to3_dna": "TGCCGCATATGAGTAGCAGG",
+      "rejection_reasons": [],
+      "start0": 116,
+      "target_window_rna": "CCUGCUACUCAUAUGCGGCA",
+      "thermo": {
+        "delta_g37_kcal_mol": null,
+        "delta_h_kcal_mol": null,
+        "delta_s_cal_mol_k": null,
+        "model_id": "rdna_nn_1m_sugimoto1995_biopython187",
+        "reason": null,
+        "scope": "reference_only",
+        "status": "calculated_reference_only",
+        "tm_celsius": 74.06201721597415
+      }
+    },
+    {
+      "candidate_id": "bc04c32c08c971b3f40eb858",
+      "eligible_for_next_stage": true,
+      "end0": 170,
+      "gc_percent": 60.0,
+      "max_homopolymer_nt": 2,
+      "probe_5to3_dna": "GTTAGAAGTGCCGCTCGTGC",
+      "rejection_reasons": [],
+      "start0": 150,
+      "target_window_rna": "GCACGAGCGGCACUUCUAAC",
+      "thermo": {
+        "delta_g37_kcal_mol": null,
+        "delta_h_kcal_mol": null,
+        "delta_s_cal_mol_k": null,
+        "model_id": "rdna_nn_1m_sugimoto1995_biopython187",
+        "reason": null,
+        "scope": "reference_only",
+        "status": "calculated_reference_only",
+        "tm_celsius": 77.80134505498285
+      }
+    }
+  ]
+}

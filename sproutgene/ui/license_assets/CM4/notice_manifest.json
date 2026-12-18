@@ -1,0 +1,1467 @@
+{
+  "schema_version": 1,
+  "scope": "new CM4 verbatim notices; old Qt/Primer3 kits untouched",
+  "file_count": 131,
+  "files": [
+    {
+      "path": "GeneralPackages/QDarkStyle-3.2.3/QDarkStyle-3.2.3.dist-info/LICENSE.rst",
+      "bytes": 19175,
+      "sha256": "8abb75a74659870347ceca80e8f551ae26be6d71b26634404f3e8082ca55bef1",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "QDarkStyle",
+        "version": "3.2.3",
+        "distribution_relative_path": "QDarkStyle-3.2.3.dist-info/LICENSE.rst"
+      }
+    },
+    {
+      "path": "GeneralPackages/QtPy-2.4.3/QtPy-2.4.3.dist-info/LICENSE.txt",
+      "bytes": 1113,
+      "sha256": "59ec4225bd380e349a82e6482437ff9475eeb1c2e676a2d1185bb53315d45bf9",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "QtPy",
+        "version": "2.4.3",
+        "distribution_relative_path": "QtPy-2.4.3.dist-info/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/annotated-types-0.8.0/annotated_types-0.8.0.dist-info/licenses/LICENSE",
+      "bytes": 1083,
+      "sha256": "fe1049884b1a0d9342901e88e07f32925d24b3121d9972b6a6805fb9824b095d",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "annotated-types",
+        "version": "0.8.0",
+        "distribution_relative_path": "annotated_types-0.8.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/anyio-4.15.1/anyio-4.15.1.dist-info/licenses/LICENSE",
+      "bytes": 1081,
+      "sha256": "5361ac9dc58f2ef5fd2e9b09c68297c17f04950909bbc8023bdb82eacf22c2b0",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "anyio",
+        "version": "4.15.1",
+        "distribution_relative_path": "anyio-4.15.1.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/biopython-1.87/biopython-1.87.dist-info/licenses/LICENSE.rst",
+      "bytes": 3267,
+      "sha256": "11d1ebcaad2eb9f0f09a3df1deb4aca99a4da366ae9ae70f828c7447a24de453",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "biopython",
+        "version": "1.87",
+        "distribution_relative_path": "biopython-1.87.dist-info/licenses/LICENSE.rst"
+      }
+    },
+    {
+      "path": "GeneralPackages/certifi-2026.7.22/certifi-2026.7.22.dist-info/licenses/LICENSE",
+      "bytes": 989,
+      "sha256": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "certifi",
+        "version": "2026.7.22",
+        "distribution_relative_path": "certifi-2026.7.22.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/h11-0.16.0/h11-0.16.0.dist-info/licenses/LICENSE.txt",
+      "bytes": 1124,
+      "sha256": "37db5bb85926db28a427a25867f10b1232003aea1be69ccb851138adb8e6f361",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "h11",
+        "version": "0.16.0",
+        "distribution_relative_path": "h11-0.16.0.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/httpcore-1.0.9/httpcore-1.0.9.dist-info/licenses/LICENSE.md",
+      "bytes": 1518,
+      "sha256": "fdcb59154c74cbaba16a11242f7740bea9f23d6feb5547917d8c5f94a80392a5",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "httpcore",
+        "version": "1.0.9",
+        "distribution_relative_path": "httpcore-1.0.9.dist-info/licenses/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/httpx-0.28.1/httpx-0.28.1.dist-info/licenses/LICENSE.md",
+      "bytes": 1508,
+      "sha256": "4ec59d544f12b5f539a3a716fd321ac58ccd8030b465221f2c880200cdf28d8d",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "httpx",
+        "version": "0.28.1",
+        "distribution_relative_path": "httpx-0.28.1.dist-info/licenses/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/idna-3.18/idna-3.18.dist-info/licenses/LICENSE.md",
+      "bytes": 1541,
+      "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "idna",
+        "version": "3.18",
+        "distribution_relative_path": "idna-3.18.dist-info/licenses/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/networkx-3.6.1/networkx-3.6.1.dist-info/licenses/LICENSE.txt",
+      "bytes": 1763,
+      "sha256": "3cf7c3a179d817b23b8b8568211769fefdf93797d207d984b8b2fa24d0220b33",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "networkx",
+        "version": "3.6.1",
+        "distribution_relative_path": "networkx-3.6.1.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/LICENSE.txt",
+      "bytes": 46826,
+      "sha256": "649a589ab31076e79e9ce62ba24eae9959598124176640dbc95f87bd10f34fcf",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+      "bytes": 1018,
+      "sha256": "fbc539f47d0cf83bc61378080fb873d5c14630126cacbfe754035c3926daa5ec",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+      "bytes": 690,
+      "sha256": "3f2c1ffa76383a55ae0aac01c9737cd70050dff63e1f026694fbe9d662573c98",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/_core/src/highway/LICENSE",
+      "bytes": 20785,
+      "sha256": "e340270d4f64384569a91d546acb5b094d69ce47f0c015db77abb74dc6f815af",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/src/highway/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+      "bytes": 1414,
+      "sha256": "f7b14309e5f54e5022b26448eefd419988ada2aec01d3c1162d84a0ea8f21f2c",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+      "bytes": 1514,
+      "sha256": "211e7d737d6179a08f791ebb0a99897ce7cd2457410c542876d125576edfe910",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE",
+      "bytes": 1543,
+      "sha256": "c17011467b4fe6e20fbfbeda4df09e58c2bca5480a063e55735a4000a379aad9",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md",
+      "bytes": 1498,
+      "sha256": "a85ca13fdf90160b64a0698215868c13b74d835ad0a4e2ba44713b8c5058a056",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+      "bytes": 2266,
+      "sha256": "a14cc25e10d40a3aa705b7de2fb764a6535d8ee9b2db4e1724900585457dfd55",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/ma/LICENSE",
+      "bytes": 1593,
+      "sha256": "05f3b88351988ecfad10abe92c0c50e5875c6452d5009a0084cc291551ffcca6",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/ma/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/random/LICENSE.md",
+      "bytes": 3511,
+      "sha256": "103166b62b80443afb9eb3488e052ea06be0cff566b908f199e561fde49af19f",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/random/src/distributions/LICENSE.md",
+      "bytes": 2745,
+      "sha256": "469778be8f33d54e1bcaab28c281cc472916d2d273f835e55bc487d30503face",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/distributions/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md",
+      "bytes": 2926,
+      "sha256": "0e111337b25494a773106695f0e799f642b8567aaacca4f116a74a8177179156",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md",
+      "bytes": 1154,
+      "sha256": "e7d4f4fb20358f314210a892ae17351e04993813646f697ec387385ca2a36918",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/random/src/philox/LICENSE.md",
+      "bytes": 1509,
+      "sha256": "6f5828a57223d4cc7f8ea505a2623e7b978b242752c1515e355f46ba2cec1800",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/philox/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md",
+      "bytes": 1226,
+      "sha256": "9d4098846018319cd68e228ee6220361787f73bccbf00237a85e4fc9621b998f",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy-2.4.6.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md",
+      "bytes": 332,
+      "sha256": "268b0ca06759d31ea3ca68dd35f20e877916e927b1c2a835e4592a3c4354b1f9",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy-2.4.6.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy/_core/include/numpy/random/LICENSE.txt",
+      "bytes": 1018,
+      "sha256": "fbc539f47d0cf83bc61378080fb873d5c14630126cacbfe754035c3926daa5ec",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy/_core/include/numpy/random/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy/ma/LICENSE",
+      "bytes": 1593,
+      "sha256": "05f3b88351988ecfad10abe92c0c50e5875c6452d5009a0084cc291551ffcca6",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy/ma/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/numpy-2.4.6/numpy/random/LICENSE.md",
+      "bytes": 3511,
+      "sha256": "103166b62b80443afb9eb3488e052ea06be0cff566b908f199e561fde49af19f",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "numpy",
+        "version": "2.4.6",
+        "distribution_relative_path": "numpy/random/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/opencloning-linkml-1.0.0/opencloning_linkml-1.0.0.dist-info/licenses/LICENSE",
+      "bytes": 1087,
+      "sha256": "5138bc7f4b23981fbb6175971809500d76f9bf6d93d9d460c70a1ed32f5e49b7",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "opencloning-linkml",
+        "version": "1.0.0",
+        "distribution_relative_path": "opencloning_linkml-1.0.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/packaging-26.0/packaging-26.0.dist-info/licenses/LICENSE",
+      "bytes": 197,
+      "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "packaging",
+        "version": "26.0",
+        "distribution_relative_path": "packaging-26.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/packaging-26.0/packaging-26.0.dist-info/licenses/LICENSE.APACHE",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "packaging",
+        "version": "26.0",
+        "distribution_relative_path": "packaging-26.0.dist-info/licenses/LICENSE.APACHE"
+      }
+    },
+    {
+      "path": "GeneralPackages/packaging-26.0/packaging-26.0.dist-info/licenses/LICENSE.BSD",
+      "bytes": 1344,
+      "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "packaging",
+        "version": "26.0",
+        "distribution_relative_path": "packaging-26.0.dist-info/licenses/LICENSE.BSD"
+      }
+    },
+    {
+      "path": "GeneralPackages/pillow-12.3.0/pillow-12.3.0.dist-info/licenses/LICENSE",
+      "bytes": 70307,
+      "sha256": "dda12a98c1979cf3d94df1cff45d27a4cb3f04a60c76f76902ac54cac03ec0ce",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "pillow",
+        "version": "12.3.0",
+        "distribution_relative_path": "pillow-12.3.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/prettytable-3.18.0/prettytable-3.18.0.dist-info/licenses/LICENSE",
+      "bytes": 1612,
+      "sha256": "0c8adcc204c8af6cdfdf7887dfd1f99c29901f6c1d505a78bba96efa4fb2cb05",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "prettytable",
+        "version": "3.18.0",
+        "distribution_relative_path": "prettytable-3.18.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/pydantic-2.13.4/pydantic-2.13.4.dist-info/licenses/LICENSE",
+      "bytes": 1129,
+      "sha256": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "pydantic",
+        "version": "2.13.4",
+        "distribution_relative_path": "pydantic-2.13.4.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/pydantic_core-2.46.4/pydantic_core-2.46.4.dist-info/licenses/LICENSE",
+      "bytes": 1080,
+      "sha256": "2afdd30d54b4d62b6f488a6bcc1546e84ec5061f13f4209c03d012348783795a",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "pydantic_core",
+        "version": "2.46.4",
+        "distribution_relative_path": "pydantic_core-2.46.4.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/pydivsufsort-0.0.20/pydivsufsort-0.0.20.dist-info/licenses/LICENSE",
+      "bytes": 1054,
+      "sha256": "56a8d1e4882a02fbbc9a46fe0d2faf86f41fc83500bec8628d41c8934c1fdd20",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "pydivsufsort",
+        "version": "0.0.20",
+        "distribution_relative_path": "pydivsufsort-0.0.20.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/pydna-5.5.16/pydna-5.5.16.dist-info/licenses/LICENSE.txt",
+      "bytes": 1737,
+      "sha256": "db50e89c30a9c9073a3ef1990314fdcb0e808115427e13cddb8018f0c05224c8",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "pydna",
+        "version": "5.5.16",
+        "distribution_relative_path": "pydna-5.5.16.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/pyinstaller-6.21.0/pyinstaller-6.21.0.dist-info/licenses/COPYING.txt",
+      "bytes": 32138,
+      "sha256": "dcf75fdb959db1e3b41c0f8505069d2ece781b5ec6b3d0a4d30975cfc6580245",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "pyinstaller",
+        "version": "6.21.0",
+        "distribution_relative_path": "pyinstaller-6.21.0.dist-info/licenses/COPYING.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/regex-2026.7.19/regex-2026.7.19.dist-info/licenses/LICENSE.txt",
+      "bytes": 11584,
+      "sha256": "bff55ef4cdcc8c14ce259f8e8ab60e264418440d6335f4dc138273fbd506144d",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "regex",
+        "version": "2026.7.19",
+        "distribution_relative_path": "regex-2026.7.19.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/scipy-1.17.1/scipy-1.17.1.dist-info/LICENSE.txt",
+      "bytes": 46841,
+      "sha256": "60a7d05d729ed5c763852a324a1cb4223d665d4ad3f4b8a0c130ae5c60c93e49",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "scipy",
+        "version": "1.17.1",
+        "distribution_relative_path": "scipy-1.17.1.dist-info/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/scipy-1.17.1/scipy/_lib/_uarray/LICENSE",
+      "bytes": 1514,
+      "sha256": "c80c39b5fce06ba4897e14e0b0a88b54458334d951eb1361402ffad2cfb863b4",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "scipy",
+        "version": "1.17.1",
+        "distribution_relative_path": "scipy/_lib/_uarray/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/scipy-1.17.1/scipy/fft/_pocketfft/LICENSE.md",
+      "bytes": 1498,
+      "sha256": "c254b2b5fd30ae3c89d36ba061730563b9760fca04f1b746a1b2c3157da2c789",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "scipy",
+        "version": "1.17.1",
+        "distribution_relative_path": "scipy/fft/_pocketfft/LICENSE.md"
+      }
+    },
+    {
+      "path": "GeneralPackages/scipy-1.17.1/scipy/integrate/LICENSE_DOP",
+      "bytes": 3572,
+      "sha256": "ed9bf58c6d74d3fad9d92d1d67d9bff8141d8ab60de784516b0711364fd43357",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "scipy",
+        "version": "1.17.1",
+        "distribution_relative_path": "scipy/integrate/LICENSE_DOP"
+      }
+    },
+    {
+      "path": "GeneralPackages/scipy-1.17.1/scipy/spatial/qhull_src/COPYING_QHULL.txt",
+      "bytes": 1720,
+      "sha256": "106d55c931fd6a84822e5345d900273d059f1c27310d02567ccb313c5d18c55d",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "scipy",
+        "version": "1.17.1",
+        "distribution_relative_path": "scipy/spatial/qhull_src/COPYING_QHULL.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/seguid-0.2.1/seguid-0.2.1.dist-info/LICENSE.txt",
+      "bytes": 1092,
+      "sha256": "a66350aa58875d7f82dede519967ecefd382a193d7d9a21c8a63b10b51374d8c",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "seguid",
+        "version": "0.2.1",
+        "distribution_relative_path": "seguid-0.2.1.dist-info/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools-84.0.0.dist-info/licenses/LICENSE",
+      "bytes": 1023,
+      "sha256": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools-84.0.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/autocommand-2.2.2.dist-info/LICENSE",
+      "bytes": 7634,
+      "sha256": "ade78d04982d69972d444a8e14a94f87a2334dd3855cc80348ea8e240aa0df2d",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/autocommand-2.2.2.dist-info/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/backports.tarfile-1.2.0.dist-info/LICENSE",
+      "bytes": 1023,
+      "sha256": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/backports.tarfile-1.2.0.dist-info/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/importlib_metadata-8.7.1.dist-info/licenses/LICENSE",
+      "bytes": 10278,
+      "sha256": "458502e12d97bbf64438606a20044aa85eb05fb0a8a807bb35dbec253fd1fc04",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/importlib_metadata-8.7.1.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/jaraco.text-4.0.0.dist-info/LICENSE",
+      "bytes": 1023,
+      "sha256": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/jaraco.text-4.0.0.dist-info/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/jaraco_context-6.1.0.dist-info/licenses/LICENSE",
+      "bytes": 1076,
+      "sha256": "9755a18519666e5f0f4cae3daad3d7012bcae48a600b31237d75e9fe134e6683",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/jaraco_context-6.1.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/jaraco_functools-4.4.0.dist-info/licenses/LICENSE",
+      "bytes": 1076,
+      "sha256": "5a57cb4db85e2a2dd88c290628908add57e3451449e0a9a71fdfb38776fd759d",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/jaraco_functools-4.4.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/more_itertools-10.8.0.dist-info/licenses/LICENSE",
+      "bytes": 1053,
+      "sha256": "09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/more_itertools-10.8.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/packaging-26.0.dist-info/licenses/LICENSE",
+      "bytes": 197,
+      "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/packaging-26.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/packaging-26.0.dist-info/licenses/LICENSE.APACHE",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/packaging-26.0.dist-info/licenses/LICENSE.APACHE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/packaging-26.0.dist-info/licenses/LICENSE.BSD",
+      "bytes": 1344,
+      "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/packaging-26.0.dist-info/licenses/LICENSE.BSD"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/platformdirs-4.4.0.dist-info/licenses/LICENSE",
+      "bytes": 1089,
+      "sha256": "29e0fd62e929850e86eb28c3fdccf0cefdf4fa94879011cffb3d0d4bed6d4db6",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/platformdirs-4.4.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/tomli-2.4.0.dist-info/licenses/LICENSE",
+      "bytes": 1072,
+      "sha256": "b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/tomli-2.4.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/wheel-0.46.3.dist-info/licenses/LICENSE.txt",
+      "bytes": 1107,
+      "sha256": "30c23618679108f3e8ea1d2a658c7ca417bdfc891c98ef1a89fa4ff0c9828654",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/wheel-0.46.3.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/_vendor/zipp-3.23.0.dist-info/licenses/LICENSE",
+      "bytes": 1076,
+      "sha256": "5a57cb4db85e2a2dd88c290628908add57e3451449e0a9a71fdfb38776fd759d",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/_vendor/zipp-3.23.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/config/NOTICE",
+      "bytes": 493,
+      "sha256": "2dddf08818297a3b89d43d95ff659d8da85741108c9136dfa3a4d856c0623bd8",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/config/NOTICE"
+      }
+    },
+    {
+      "path": "GeneralPackages/setuptools-84.0.0/setuptools/config/_validate_pyproject/NOTICE",
+      "bytes": 18737,
+      "sha256": "09c9bcea95ca086f8bc5bed174e40bc835b297d40fb5f86bbbb570fe0a5581a7",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "setuptools",
+        "version": "84.0.0",
+        "distribution_relative_path": "setuptools/config/_validate_pyproject/NOTICE"
+      }
+    },
+    {
+      "path": "GeneralPackages/typing-inspection-0.4.2/typing_inspection-0.4.2.dist-info/licenses/LICENSE",
+      "bytes": 1090,
+      "sha256": "804b59b25f2c31bd278f9202a19ae49a3945aa2664387e2d0a128c7cacc61ec3",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "typing-inspection",
+        "version": "0.4.2",
+        "distribution_relative_path": "typing_inspection-0.4.2.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/typing_extensions-4.16.0/typing_extensions-4.16.0.dist-info/licenses/LICENSE",
+      "bytes": 13936,
+      "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "typing_extensions",
+        "version": "4.16.0",
+        "distribution_relative_path": "typing_extensions-4.16.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/wcwidth-0.8.2/wcwidth-0.8.2.dist-info/licenses/LICENSE",
+      "bytes": 1322,
+      "sha256": "70b98a95a2144eb70af8017fa8c6d95ce247e40867436e8bc649e137fe13d21a",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "wcwidth",
+        "version": "0.8.2",
+        "distribution_relative_path": "wcwidth-0.8.2.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "GeneralPackages/wheel-0.48.0/wheel-0.48.0.dist-info/licenses/LICENSE.txt",
+      "bytes": 1107,
+      "sha256": "30c23618679108f3e8ea1d2a658c7ca417bdfc891c98ef1a89fa4ff0c9828654",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "wheel",
+        "version": "0.48.0",
+        "distribution_relative_path": "wheel-0.48.0.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "GeneralPackages/xmltodict-1.0.4/xmltodict-1.0.4.dist-info/licenses/LICENSE",
+      "bytes": 1085,
+      "sha256": "d66d5eb8f83a0ba21d3dd04318b8817588e8764daabea852d1035e3f07ffda55",
+      "origin": {
+        "kind": "same-environment distribution license",
+        "package": "xmltodict",
+        "version": "1.0.4",
+        "distribution_relative_path": "xmltodict-1.0.4.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "PythonRuntime/CPython-3.11.15-LICENSE.txt",
+      "bytes": 13936,
+      "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "origin": {
+        "kind": "actual CPython license",
+        "version": "3.11.15",
+        "build": "h478e877_1"
+      }
+    },
+    {
+      "path": "PythonRuntime/bzip2-1.0.8-h80987f9_6/LICENSE",
+      "bytes": 1896,
+      "sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3",
+      "origin": {
+        "kind": "exact conda build cache license",
+        "name": "bzip2",
+        "version": "1.0.8",
+        "build": "h80987f9_6",
+        "package_url": "https://repo.anaconda.com/pkgs/main/osx-arm64/bzip2-1.0.8-h80987f9_6.conda",
+        "package_sha256": "a99e7ae89274837bfa706a7f8bcb970520d909a84b9fa1d63ddce1305d96121c"
+      }
+    },
+    {
+      "path": "PythonRuntime/libexpat-2.8.2-h50f4ffc_1/COPYING",
+      "bytes": 1144,
+      "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+      "origin": {
+        "kind": "exact conda build cache license",
+        "name": "libexpat",
+        "version": "2.8.2",
+        "build": "h50f4ffc_1",
+        "package_url": "https://repo.anaconda.com/pkgs/main/osx-arm64/libexpat-2.8.2-h50f4ffc_1.conda",
+        "package_sha256": "d2b958fc81089a8eb887c55d6dfef29e70405d7bea758012c7694a554ad8a574"
+      }
+    },
+    {
+      "path": "PythonRuntime/libffi-3.4.8-h4a3ca97_3/LICENSE",
+      "bytes": 1132,
+      "sha256": "67894089811f93fca47a76f85e017da6f8582d4ba0905963c6e0f1ad6df7a195",
+      "origin": {
+        "kind": "exact conda build cache license",
+        "name": "libffi",
+        "version": "3.4.8",
+        "build": "h4a3ca97_3",
+        "package_url": "https://repo.anaconda.com/pkgs/main/osx-arm64/libffi-3.4.8-h4a3ca97_3.conda",
+        "package_sha256": "7526776e86af792dd19f5a231012b31459f555a40ea1263924073808f9af5ca4"
+      }
+    },
+    {
+      "path": "PythonRuntime/libzlib-1.3.2-hb4cf58c_0/LICENSE",
+      "bytes": 1002,
+      "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+      "origin": {
+        "kind": "exact conda build cache license",
+        "name": "libzlib",
+        "version": "1.3.2",
+        "build": "hb4cf58c_0",
+        "package_url": "https://repo.anaconda.com/pkgs/main/osx-arm64/libzlib-1.3.2-hb4cf58c_0.conda",
+        "package_sha256": "b2bffcb648bc7c524d48f817b2bbb1a25c6cd002eda850f60aae953209c3b8b1"
+      }
+    },
+    {
+      "path": "PythonRuntime/openssl-3.6.4-h55eecbc_0/LICENSE.txt",
+      "bytes": 10175,
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+      "origin": {
+        "kind": "exact conda build cache license",
+        "name": "openssl",
+        "version": "3.6.4",
+        "build": "h55eecbc_0",
+        "package_url": "https://conda.anaconda.org/conda-forge/osx-arm64/openssl-3.6.4-h55eecbc_0.conda",
+        "package_sha256": "f23239eacd75c4c50705e68fae1aa3292da473e6a3a4abe2330f1e6afa680704"
+      }
+    },
+    {
+      "path": "PythonRuntime/python-3.11.15-h478e877_1/LICENSE",
+      "bytes": 13936,
+      "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "origin": {
+        "kind": "exact conda build cache license",
+        "name": "python",
+        "version": "3.11.15",
+        "build": "h478e877_1",
+        "package_url": "https://repo.anaconda.com/pkgs/main/osx-arm64/python-3.11.15-h478e877_1.conda",
+        "package_sha256": "13849ef34be4cc7a90435ae5d9f77cc1c0a4480fb1a960aadd971fcaa9395f3a"
+      }
+    },
+    {
+      "path": "PythonRuntime/sqlite-3.53.2-h1cce5ff_0/LICENSE.md",
+      "bytes": 263,
+      "sha256": "9c6479123f32a1ed50d9a0af203dfe8972e65035b0cdeef436b5f8d0924517fe",
+      "origin": {
+        "kind": "exact conda build cache license",
+        "name": "sqlite",
+        "version": "3.53.2",
+        "build": "h1cce5ff_0",
+        "package_url": "https://repo.anaconda.com/pkgs/main/osx-arm64/sqlite-3.53.2-h1cce5ff_0.conda",
+        "package_sha256": "3060d8f3e47681f259f640775a9950726f35bc92a7ccd14ca1864be7b2203b29"
+      }
+    },
+    {
+      "path": "PythonRuntime/tk-8.6.15-hcd8a7d5_0/tcl8.6.15/license.terms",
+      "bytes": 2255,
+      "sha256": "c0a69a2bfd757361ec7e6143973b103c90409316b49e9c88db26ad6388e79f16",
+      "origin": {
+        "kind": "exact conda build cache license",
+        "name": "tk",
+        "version": "8.6.15",
+        "build": "hcd8a7d5_0",
+        "package_url": "https://repo.anaconda.com/pkgs/main/osx-arm64/tk-8.6.15-hcd8a7d5_0.conda",
+        "package_sha256": "d2f8bd6a7c62e4a5104134aff22c983b9b50970b9bbf731214504c613ced8042"
+      }
+    },
+    {
+      "path": "PythonRuntime/xz-5.8.2-h8bbcb1d_0/COPYING",
+      "bytes": 3119,
+      "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8",
+      "origin": {
+        "kind": "exact conda build cache license",
+        "name": "xz",
+        "version": "5.8.2",
+        "build": "h8bbcb1d_0",
+        "package_url": "https://repo.anaconda.com/pkgs/main/osx-arm64/xz-5.8.2-h8bbcb1d_0.conda",
+        "package_sha256": "6d98eb8d7f2517e8a870dd44d25519215e2330a88e750ea21b2be9b1b9052fc7"
+      }
+    },
+    {
+      "path": "REBASE/NOTICE.md",
+      "bytes": 3235,
+      "sha256": "1df1eefcf46a6da9d285d7b4cd96a3a5caafbcd72e03af08623f49d264073cb3",
+      "origin": {
+        "kind": "CM3 reviewed REBASE policy notice",
+        "policy_urls": [
+          "http://rebase.neb.com/rebase/rebhelp.html",
+          "http://rebase.neb.com/rebase/link_REBASE.DOC"
+        ],
+        "actual_data_version": "Biopython 1.87; REBASE EMBOSS 404 (2024)"
+      }
+    },
+    {
+      "path": "Seqviz/LICENSE",
+      "bytes": 1075,
+      "sha256": "1537ba853f3c416479349b8a36a8d05afa6d1f00611d3f8f7c435ec91dc009c1",
+      "origin": {
+        "kind": "fixed upstream original license",
+        "commit": "fbbf76b",
+        "copyright": "Copyright (c) 2019 Lattice Automation",
+        "url": "https://github.com/Lattice-Automation/seqviz"
+      }
+    },
+    {
+      "path": "SourceNotices/certifi-2026.7.22/LICENSE",
+      "bytes": 989,
+      "sha256": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/a3/c2/24167ea9858356b47a87a50d39908bfdb72ceeefe0041586e704e5376b3a/certifi-2026.7.22.tar.gz",
+        "archive_sha256": "741e2c3b351ddf169a738da9f2c048608ff7f2c5cc02f1ebc6b118bb090d5d55",
+        "member": "certifi-2026.7.22/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/pydivsufsort-0.0.20/LICENSE",
+      "bytes": 1054,
+      "sha256": "56a8d1e4882a02fbbc9a46fe0d2faf86f41fc83500bec8628d41c8934c1fdd20",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/08/86/bcaee95362b408a203d2dd3b48d65582a81b6262e26aa496d4e79d678fda/pydivsufsort-0.0.20.tar.gz",
+        "archive_sha256": "685a5791fae5e200ce8b7a4e5d515b6153ffde7175331bd0df81a421108ad4df",
+        "member": "pydivsufsort-0.0.20/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/pydivsufsort-0.0.20/libdivsufsort/LICENSE",
+      "bytes": 1097,
+      "sha256": "29f948fde0da0929ee6ed6bf82a96114b992d54a5d906c77a42473df520da764",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/08/86/bcaee95362b408a203d2dd3b48d65582a81b6262e26aa496d4e79d678fda/pydivsufsort-0.0.20.tar.gz",
+        "archive_sha256": "685a5791fae5e200ce8b7a4e5d515b6153ffde7175331bd0df81a421108ad4df",
+        "member": "pydivsufsort-0.0.20/libdivsufsort/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/pyfiglet-0.8.post1/LICENSE",
+      "bytes": 1292,
+      "sha256": "f38156bc6734858a1263372de28890460f23f1c6d1c0563e79867df182824a9d",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/f9/02/48293654fb2e4fdeb4d927f00a380230a832744b6c9af757373a72d018d1/pyfiglet-0.8.post1.tar.gz",
+        "archive_sha256": "c6c2321755d09267b438ec7b936825a4910fec696292139e664ca8670e103639",
+        "member": "pyfiglet-0.8.post1/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/LICENSE.txt",
+      "bytes": 1531,
+      "sha256": "221e59f5e910fd7f94e44f0dac77436a11338c285c6346232e4a850a50da0e94",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/LICENSE.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/LICENSES_bundled.txt",
+      "bytes": 6908,
+      "sha256": "2b8c28c9310859d15728bb6976072c532de8c15b9a11c6a774a23dabb326fadc",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/LICENSES_bundled.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/doc/source/_static/scipy-mathjax/LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/doc/source/_static/scipy-mathjax/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/headers/scipy/integrate/_lebedev.py.txt",
+      "bytes": 262106,
+      "sha256": "9dfe2476c3cece2672694bbf9dabee87a3228eccaf123cbe15f8d184198dc4dc",
+      "origin": {
+        "kind": "verbatim source containing referenced copyright/license header",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/integrate/_lebedev.py"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/headers/scipy/interpolate/_bary_rational.py.txt",
+      "bytes": 29413,
+      "sha256": "edf5ede3c267aa3a66d52c573156b8126ec3c0c1b6d33b43aa1a4b2c39cba9e7",
+      "origin": {
+        "kind": "verbatim source containing referenced copyright/license header",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/interpolate/_bary_rational.py"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/headers/scipy/io/_fast_matrix_market/src/pystreambuf.h.txt",
+      "bytes": 20218,
+      "sha256": "017cbea09dcbeade28614de7987d4e5122de2406e1e6715e4fa74d3f2c6791f4",
+      "origin": {
+        "kind": "verbatim source containing referenced copyright/license header",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/io/_fast_matrix_market/src/pystreambuf.h"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/headers/scipy/optimize/__lbfgsb.c.txt",
+      "bytes": 127782,
+      "sha256": "0519789db86a2f80398b6c8e14d081fcd95b6136574388b36751042ea8861f5d",
+      "origin": {
+        "kind": "verbatim source containing referenced copyright/license header",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/optimize/__lbfgsb.c"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/headers/scipy/stats/libnpyrandom/logfactorial.c.txt",
+      "bytes": 5235,
+      "sha256": "9607a229c5486b65ddb24292679fb017265d8bd11305f1e5185429ecd8e6ac6a",
+      "origin": {
+        "kind": "verbatim source containing referenced copyright/license header",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/stats/libnpyrandom/logfactorial.c"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/headers/scipy/stats/libnpyrandom/logfactorial.h.txt",
+      "bytes": 1660,
+      "sha256": "1c51c5a9c411851d4ba4c107912630d9428ec5c3b9f4edb919fedcb85b905b2e",
+      "origin": {
+        "kind": "verbatim source containing referenced copyright/license header",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/stats/libnpyrandom/logfactorial.h"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/_build_utils/tempita/LICENSE.txt",
+      "bytes": 1072,
+      "sha256": "743b0f4a0087fe3607167113fffab6f2ca069c8da321763697ab5d0d8411634a",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/_build_utils/tempita/LICENSE.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/_lib/_uarray/LICENSE",
+      "bytes": 1514,
+      "sha256": "c80c39b5fce06ba4897e14e0b0a88b54458334d951eb1361402ffad2cfb863b4",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/_lib/_uarray/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/_lib/array_api_compat/LICENSE",
+      "bytes": 1097,
+      "sha256": "4ffd978e3fa18d058d98c66771cfea7ed634aaf7023cf9612b8b55eee9a8f0fe",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/_lib/array_api_compat/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/_lib/array_api_extra/LICENSE",
+      "bytes": 1097,
+      "sha256": "58494398fe147fdce76a68b2decd4c08ce3a1ea237b6d6785001c15f822c6ed6",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/_lib/array_api_extra/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/_lib/cobyqa/LICENSE",
+      "bytes": 1525,
+      "sha256": "d7e29c31c4d834b015e35dd114531ab1a423d24f3a22a47a437c559d7be5c299",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/_lib/cobyqa/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/_lib/cobyqa/doc/source/license.rst",
+      "bytes": 72,
+      "sha256": "51360f9096b34021dee78d8a34869f3c8d740fda65ea2a9eeda6d477cc8cc61d",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/_lib/cobyqa/doc/source/license.rst"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/_lib/pocketfft/LICENSE.md",
+      "bytes": 1498,
+      "sha256": "a85ca13fdf90160b64a0698215868c13b74d835ad0a4e2ba44713b8c5058a056",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/_lib/pocketfft/LICENSE.md"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/_lib/pyprima/LICENCE.txt",
+      "bytes": 1533,
+      "sha256": "997379b2c1bf53a391d2fd3295dce75bf3c94ed28d64882ede30d1b518cb0dd6",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/_lib/pyprima/LICENCE.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/_lib/unuran/license.txt",
+      "bytes": 14404,
+      "sha256": "8d62d5c8e1752ee5c3d3a0f8fd0dd0b45865c243fa282cf5e63f00288a01c5ee",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/_lib/unuran/license.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/fft/_pocketfft/LICENSE.md",
+      "bytes": 1498,
+      "sha256": "c254b2b5fd30ae3c89d36ba061730563b9760fca04f1b746a1b2c3157da2c789",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/fft/_pocketfft/LICENSE.md"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/integrate/src/LICENSE_DOP",
+      "bytes": 3572,
+      "sha256": "ed9bf58c6d74d3fad9d92d1d67d9bff8141d8ab60de784516b0711364fd43357",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/integrate/src/LICENSE_DOP"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/io/_fast_matrix_market/LICENSE.txt",
+      "bytes": 1275,
+      "sha256": "4421977664ada9a02087ab1b031b50335f02b500e2cb58a1757074f31b4a89f5",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/io/_fast_matrix_market/LICENSE.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/io/_fast_matrix_market/fast_matrix_market/dependencies/fast_float/LICENSE-MIT",
+      "bytes": 1079,
+      "sha256": "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/io/_fast_matrix_market/fast_matrix_market/dependencies/fast_float/LICENSE-MIT"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/io/_fast_matrix_market/fast_matrix_market/dependencies/ryu/LICENSE-Boost",
+      "bytes": 1338,
+      "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/io/_fast_matrix_market/fast_matrix_market/dependencies/ryu/LICENSE-Boost"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/ndimage/LICENSE.txt",
+      "bytes": 1389,
+      "sha256": "606209a000716c5f66e33e180ce08434b96ed17db4975ab9723c6b5fbcc89609",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/ndimage/LICENSE.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/optimize/_direct/COPYING",
+      "bytes": 1543,
+      "sha256": "a7669da81aac1b0539f161cf93d6a94956d24ff476537e0b0579925997eec3f0",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/optimize/_direct/COPYING"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/optimize/tnc/LICENSE",
+      "bytes": 1085,
+      "sha256": "3df9207af2fdb861af0ae3b22026f163b9bcfab4e525dc4943afe2ffa3f77624",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/optimize/tnc/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/sparse/linalg/_dsolve/SuperLU/License.txt",
+      "bytes": 1681,
+      "sha256": "f0cedf52503b2d42b83411a0a16e6fefac346dfad8fddc66f50050150123470c",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/sparse/linalg/_dsolve/SuperLU/License.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/sparse/linalg/_eigen/arpack/arnaud/ARPACK_LICENSE.txt",
+      "bytes": 4256,
+      "sha256": "53c82c54b92d94ef8c2ffee82e12135c6c3fdf23c3949d7bf6315282b14d6b8b",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/sparse/linalg/_eigen/arpack/arnaud/ARPACK_LICENSE.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/sparse/linalg/_eigen/arpack/arnaud/LICENSE",
+      "bytes": 1466,
+      "sha256": "f49da99252dee2c12dbd5c71762b0724063f4531de193fbcece550ad9a3b6354",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/sparse/linalg/_eigen/arpack/arnaud/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/sparse/linalg/_propack/PROPACK/LICENSE",
+      "bytes": 1466,
+      "sha256": "f49da99252dee2c12dbd5c71762b0724063f4531de193fbcece550ad9a3b6354",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/sparse/linalg/_propack/PROPACK/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/sparse/linalg/_propack/PROPACK/PROPACK_LICENSE.txt",
+      "bytes": 2061,
+      "sha256": "7f961824c2570a623cb1420269cd4336807776379ac161771aacbecfdcf176c0",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/sparse/linalg/_propack/PROPACK/PROPACK_LICENSE.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/spatial/COPYING_QHULL.txt",
+      "bytes": 1720,
+      "sha256": "106d55c931fd6a84822e5345d900273d059f1c27310d02567ccb313c5d18c55d",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/spatial/COPYING_QHULL.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/scipy/stats/biasedurn/license.txt",
+      "bytes": 1217,
+      "sha256": "c2bf3b1e5a5cde539b9f8e38b5c870f49db0b5f01c7f9cdd1d1291bafc81d22f",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/scipy/stats/biasedurn/license.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/subprojects/boost_math/math/LICENSE",
+      "bytes": 1338,
+      "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/subprojects/boost_math/math/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/subprojects/highs/LICENSE.txt",
+      "bytes": 1062,
+      "sha256": "10b39dba7b7731175f0705398b6db4320b64add1bd2ed9f9ec5b512a9ef1bd95",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/subprojects/highs/LICENSE.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/subprojects/highs/extern/LICENCE_1_0.txt",
+      "bytes": 1337,
+      "sha256": "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/subprojects/highs/extern/LICENCE_1_0.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/subprojects/highs/extern/filereaderlp/LICENSE",
+      "bytes": 1061,
+      "sha256": "4374bb8064e5302f5ac6b82fd3e153a36670f04d0a6ee1bc55b3dc3faee923cc",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/subprojects/highs/extern/filereaderlp/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/subprojects/highs/extern/pdqsort/license.txt",
+      "bytes": 874,
+      "sha256": "323fc18e35fcf058d69d684022ef844f206cb8fefb2bac1298fa1767e0b9ae38",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/subprojects/highs/extern/pdqsort/license.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/subprojects/qhull_r/libqhull_r/COPYING.txt",
+      "bytes": 1720,
+      "sha256": "106d55c931fd6a84822e5345d900273d059f1c27310d02567ccb313c5d18c55d",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/subprojects/qhull_r/libqhull_r/COPYING.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/subprojects/xsf/LICENSE",
+      "bytes": 1492,
+      "sha256": "632f86f8bd24a264ac49c002f39866f407a38e8cbd8a6568df7596cc7fbe0048",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/subprojects/xsf/LICENSE"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/subprojects/xsf/LICENSES_bundled.txt",
+      "bytes": 6112,
+      "sha256": "e28d89b1e6c248e98d1f02c946f52556e76e8757bec371cf5a67bffe7aa43cac",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/subprojects/xsf/LICENSES_bundled.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/tools/wheels/LICENSE_linux.txt",
+      "bytes": 45307,
+      "sha256": "135b7566c658fe132e7420da53fdab371832e59141cac8d4d46f003f893c79db",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/tools/wheels/LICENSE_linux.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/tools/wheels/LICENSE_osx.txt",
+      "bytes": 45310,
+      "sha256": "2db415b2b99947431123d34d9acc333d348ae7efbc638fe9e995d4c18b336342",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/tools/wheels/LICENSE_osx.txt"
+      }
+    },
+    {
+      "path": "SourceNotices/scipy-1.17.1/tools/wheels/LICENSE_win32.txt",
+      "bytes": 44313,
+      "sha256": "32c5843894ae53c0968c412aeadde812fbc5fe106749462b49ec183bf246c159",
+      "origin": {
+        "kind": "official PyPI source archive member",
+        "url": "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz",
+        "archive_sha256": "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0",
+        "member": "scipy-1.17.1/tools/wheels/LICENSE_win32.txt"
+      }
+    }
+  ]
+}

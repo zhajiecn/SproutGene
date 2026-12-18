@@ -1,0 +1,586 @@
+{
+  "cases": [
+    {
+      "request": {
+        "id": "sdk_default",
+        "profile": "sdk",
+        "seq_args": {
+          "SEQUENCE_TEMPLATE": "GGACAGAACGCAGTGACACAAGACCCAATGACAGAACAGAGTAAGGTTTTCACATCTGCCCTGCATTAACGCCTTAAGCCAACCGCAACATTCTAAATCATCTCGAAACGCAGGAACGCGCCTATACATCAACGGGAGGCCTTTAGGCCCCCGGCGCACTGGAGTCTTGTAAGTTAAACCGAGCTCCTTGAGAGTCTACCCCGCCCAAAAGCGGATCAATATGAGCCTTGAACGTCCCCGTGTCCGCGCATGTACCAATTTGTACGGAACCGGTTTTTCGTTCCGGGAGCTGGCGGTTGATGGCGAGTCAGGCAAGCCCACACGTAAGCAAAATACGGGCTGCAGCTTAGTAGACCACAGCATGGAAGGTGAAATCCTTACATCAGTTTAACCTTAGTGTATGTGCCCCCTGAGCCTACAACCTCAGAGTGACCTCCGGTGTTGGCTGTAGATCTATTGGCACAAAGCCCGTGCTGATGTCGCGGCCGCTCCCTGGGGATCATCTTGCACCTTGCCTTCCTGTACGGTGATCTTGACGCTGGCTACATATTACGATCTCGTTGGTAACACTGGTGGAGGGGGGAAGATCGAGCCATCTATGCCTAATTACCTAGCTTCCGGGGCGGTACCAGAATCCCGAAATTCTCATCGAAAACTGATAGCTCAGCGGCCATGAAGTTTGTTGATTGTTAAGAGCTAGGTCCTGCCAGAACTTGACTCGTTAGCGTGGGGTAACGTTTTTCTGGATACCCATTGCGGAGGTGAGAATGCGGCACACGCATTTGCTGCTTTTATTTAGATTGTGCCTACCCGTATAGGCCGGTCTACGCACTTGCTACCAATAGAGTCTTCGTGAAAAGACACCCAAACTTGTAACTACGCGCGACCATGCCATAGACCCTTAGACCATTACTTAAAATCGAACAATCACATGAGGTCAGGGACGAGTCATCTCTCCTGTGCGCGGTACGTGACCCGCCTCTTACTTTGACTGTACCGCAGGCACGTCATGCAAAGTAAGAGTGCCGCTGGGTGCGGGAACGTGAGCAAACACTCTTTACCTGCCGGATCATATGTATTCCGCGGCATGATGACTTGTGCAGTTGTTTTCTCTTAATCTAGAGAGAGGACTACGCGGGATTCATCGGGTTTGTGATGCACGCCGCGTACAGAACCGTATAGATCGATATGACCTTTCAC"
+        },
+        "global_args": {
+          "PRIMER_OPT_SIZE": 20,
+          "PRIMER_MIN_SIZE": 18,
+          "PRIMER_MAX_SIZE": 25,
+          "PRIMER_MIN_TM": 55.0,
+          "PRIMER_OPT_TM": 60.0,
+          "PRIMER_MAX_TM": 65.0,
+          "PRIMER_MIN_GC": 40.0,
+          "PRIMER_MAX_GC": 65.0,
+          "PRIMER_PRODUCT_SIZE_RANGE": [
+            [
+              100,
+              500
+            ]
+          ],
+          "PRIMER_NUM_RETURN": 3
+        }
+      },
+      "original_binding_observation": {
+        "status": "returned",
+        "value": {
+          "PRIMER_LEFT_EXPLAIN": "considered 8716, GC content failed 2148, low tm 750, high tm 1143, long poly-x seq 19, ok 4656",
+          "PRIMER_RIGHT_EXPLAIN": "considered 8714, GC content failed 2227, low tm 740, high tm 1225, high hairpin stability 3, long poly-x seq 20, ok 4499",
+          "PRIMER_PAIR_EXPLAIN": "considered 15, unacceptable product size 12, ok 3",
+          "PRIMER_LEFT_NUM_RETURNED": 3,
+          "PRIMER_RIGHT_NUM_RETURNED": 3,
+          "PRIMER_INTERNAL_NUM_RETURNED": 0,
+          "PRIMER_PAIR_NUM_RETURNED": 3,
+          "PRIMER_PAIR": [
+            {
+              "PENALTY": 0.06335893572060058,
+              "COMPL_ANY_TH": 9.062732129058304,
+              "COMPL_END_TH": 10.879747386997565,
+              "PRODUCT_SIZE": 479,
+              "PRODUCT_TM": 87.83524169048347
+            },
+            {
+              "PENALTY": 0.06690480860720527,
+              "COMPL_ANY_TH": 0.0,
+              "COMPL_END_TH": 5.224359999184742,
+              "PRODUCT_SIZE": 212,
+              "PRODUCT_TM": 86.90285503589647
+            },
+            {
+              "PENALTY": 0.06782674217015483,
+              "COMPL_ANY_TH": 0.0,
+              "COMPL_END_TH": 0.0,
+              "PRODUCT_SIZE": 470,
+              "PRODUCT_TM": 87.68286306480053
+            }
+          ],
+          "PRIMER_LEFT": [
+            {
+              "PENALTY": 0.034058649901794524,
+              "SEQUENCE": "CCTGCCAGAACTTGACTCGT",
+              "COORDS": [
+                702,
+                20
+              ],
+              "TM": 59.965941350098205,
+              "GC_PERCENT": 55.0,
+              "SELF_ANY_TH": 0.0,
+              "SELF_END_TH": 0.0,
+              "HAIRPIN_TH": 0.0,
+              "END_STABILITY": 4.18
+            },
+            {
+              "PENALTY": 0.03760452278839921,
+              "SEQUENCE": "CGTGACCCGCCTCTTACTTT",
+              "COORDS": [
+                969,
+                20
+              ],
+              "TM": 60.0376045227884,
+              "GC_PERCENT": 55.0,
+              "SELF_ANY_TH": 0.0,
+              "SELF_END_TH": 0.0,
+              "HAIRPIN_TH": 0.0,
+              "END_STABILITY": 2.66
+            },
+            {
+              "PENALTY": 0.03852645635134877,
+              "SEQUENCE": "ACTTGACTCGTTAGCGTGGG",
+              "COORDS": [
+                711,
+                20
+              ],
+              "TM": 60.03852645635135,
+              "GC_PERCENT": 55.0,
+              "SELF_ANY_TH": 6.025711033417224,
+              "SELF_END_TH": 0.0,
+              "HAIRPIN_TH": 39.49038643093883,
+              "END_STABILITY": 4.61
+            }
+          ],
+          "PRIMER_RIGHT": [
+            {
+              "PENALTY": 0.02930028581880606,
+              "SEQUENCE": "TATACGGTTCTGTACGCGGC",
+              "COORDS": [
+                1180,
+                20
+              ],
+              "TM": 59.970699714181194,
+              "GC_PERCENT": 55.0,
+              "SELF_ANY_TH": 12.470057630148915,
+              "SELF_END_TH": 3.04702988112507,
+              "HAIRPIN_TH": 0.0,
+              "END_STABILITY": 6.53
+            },
+            {
+              "PENALTY": 0.02930028581880606,
+              "SEQUENCE": "TATACGGTTCTGTACGCGGC",
+              "COORDS": [
+                1180,
+                20
+              ],
+              "TM": 59.970699714181194,
+              "GC_PERCENT": 55.0,
+              "SELF_ANY_TH": 12.470057630148915,
+              "SELF_END_TH": 3.04702988112507,
+              "HAIRPIN_TH": 0.0,
+              "END_STABILITY": 6.53
+            },
+            {
+              "PENALTY": 0.02930028581880606,
+              "SEQUENCE": "TATACGGTTCTGTACGCGGC",
+              "COORDS": [
+                1180,
+                20
+              ],
+              "TM": 59.970699714181194,
+              "GC_PERCENT": 55.0,
+              "SELF_ANY_TH": 12.470057630148915,
+              "SELF_END_TH": 3.04702988112507,
+              "HAIRPIN_TH": 0.0,
+              "END_STABILITY": 6.53
+            }
+          ],
+          "PRIMER_INTERNAL": [],
+          "PRIMER_PAIR_0_PENALTY": 0.06335893572060058,
+          "PRIMER_LEFT_0_PENALTY": 0.034058649901794524,
+          "PRIMER_RIGHT_0_PENALTY": 0.02930028581880606,
+          "PRIMER_LEFT_0_SEQUENCE": "CCTGCCAGAACTTGACTCGT",
+          "PRIMER_RIGHT_0_SEQUENCE": "TATACGGTTCTGTACGCGGC",
+          "PRIMER_LEFT_0": [
+            702,
+            20
+          ],
+          "PRIMER_RIGHT_0": [
+            1180,
+            20
+          ],
+          "PRIMER_LEFT_0_TM": 59.965941350098205,
+          "PRIMER_RIGHT_0_TM": 59.970699714181194,
+          "PRIMER_LEFT_0_GC_PERCENT": 55.0,
+          "PRIMER_RIGHT_0_GC_PERCENT": 55.0,
+          "PRIMER_LEFT_0_SELF_ANY_TH": 0.0,
+          "PRIMER_RIGHT_0_SELF_ANY_TH": 12.470057630148915,
+          "PRIMER_LEFT_0_SELF_END_TH": 0.0,
+          "PRIMER_RIGHT_0_SELF_END_TH": 3.04702988112507,
+          "PRIMER_LEFT_0_HAIRPIN_TH": 0.0,
+          "PRIMER_RIGHT_0_HAIRPIN_TH": 0.0,
+          "PRIMER_LEFT_0_END_STABILITY": 4.18,
+          "PRIMER_RIGHT_0_END_STABILITY": 6.53,
+          "PRIMER_PAIR_0_COMPL_ANY_TH": 9.062732129058304,
+          "PRIMER_PAIR_0_COMPL_END_TH": 10.879747386997565,
+          "PRIMER_PAIR_0_PRODUCT_SIZE": 479,
+          "PRIMER_PAIR_0_PRODUCT_TM": 87.83524169048347,
+          "PRIMER_PAIR_1_PENALTY": 0.06690480860720527,
+          "PRIMER_LEFT_1_PENALTY": 0.03760452278839921,
+          "PRIMER_RIGHT_1_PENALTY": 0.02930028581880606,
+          "PRIMER_LEFT_1_SEQUENCE": "CGTGACCCGCCTCTTACTTT",
+          "PRIMER_RIGHT_1_SEQUENCE": "TATACGGTTCTGTACGCGGC",
+          "PRIMER_LEFT_1": [
+            969,
+            20
+          ],
+          "PRIMER_RIGHT_1": [
+            1180,
+            20
+          ],
+          "PRIMER_LEFT_1_TM": 60.0376045227884,
+          "PRIMER_RIGHT_1_TM": 59.970699714181194,
+          "PRIMER_LEFT_1_GC_PERCENT": 55.0,
+          "PRIMER_RIGHT_1_GC_PERCENT": 55.0,
+          "PRIMER_LEFT_1_SELF_ANY_TH": 0.0,
+          "PRIMER_RIGHT_1_SELF_ANY_TH": 12.470057630148915,
+          "PRIMER_LEFT_1_SELF_END_TH": 0.0,
+          "PRIMER_RIGHT_1_SELF_END_TH": 3.04702988112507,
+          "PRIMER_LEFT_1_HAIRPIN_TH": 0.0,
+          "PRIMER_RIGHT_1_HAIRPIN_TH": 0.0,
+          "PRIMER_LEFT_1_END_STABILITY": 2.66,
+          "PRIMER_RIGHT_1_END_STABILITY": 6.53,
+          "PRIMER_PAIR_1_COMPL_ANY_TH": 0.0,
+          "PRIMER_PAIR_1_COMPL_END_TH": 5.224359999184742,
+          "PRIMER_PAIR_1_PRODUCT_SIZE": 212,
+          "PRIMER_PAIR_1_PRODUCT_TM": 86.90285503589647,
+          "PRIMER_PAIR_2_PENALTY": 0.06782674217015483,
+          "PRIMER_LEFT_2_PENALTY": 0.03852645635134877,
+          "PRIMER_RIGHT_2_PENALTY": 0.02930028581880606,
+          "PRIMER_LEFT_2_SEQUENCE": "ACTTGACTCGTTAGCGTGGG",
+          "PRIMER_RIGHT_2_SEQUENCE": "TATACGGTTCTGTACGCGGC",
+          "PRIMER_LEFT_2": [
+            711,
+            20
+          ],
+          "PRIMER_RIGHT_2": [
+            1180,
+            20
+          ],
+          "PRIMER_LEFT_2_TM": 60.03852645635135,
+          "PRIMER_RIGHT_2_TM": 59.970699714181194,
+          "PRIMER_LEFT_2_GC_PERCENT": 55.0,
+          "PRIMER_RIGHT_2_GC_PERCENT": 55.0,
+          "PRIMER_LEFT_2_SELF_ANY_TH": 6.025711033417224,
+          "PRIMER_RIGHT_2_SELF_ANY_TH": 12.470057630148915,
+          "PRIMER_LEFT_2_SELF_END_TH": 0.0,
+          "PRIMER_RIGHT_2_SELF_END_TH": 3.04702988112507,
+          "PRIMER_LEFT_2_HAIRPIN_TH": 39.49038643093883,
+          "PRIMER_RIGHT_2_HAIRPIN_TH": 0.0,
+          "PRIMER_LEFT_2_END_STABILITY": 4.61,
+          "PRIMER_RIGHT_2_END_STABILITY": 6.53,
+          "PRIMER_PAIR_2_COMPL_ANY_TH": 0.0,
+          "PRIMER_PAIR_2_COMPL_END_TH": 0.0,
+          "PRIMER_PAIR_2_PRODUCT_SIZE": 470,
+          "PRIMER_PAIR_2_PRODUCT_TM": 87.68286306480053
+        },
+        "seconds": 0.005130333942361176
+      },
+      "independent_coordinate_checks": [
+        {
+          "pair_index": 0,
+          "left_span0": [
+            702,
+            722
+          ],
+          "right_span0": [
+            1161,
+            1181
+          ],
+          "right_endpoint_semantics": "rightmost / 5-prime reference coordinate, not 3-prime",
+          "forward_slice_equal": true,
+          "reverse_complement_slice_equal": true,
+          "product_size_equal": true,
+          "bounds_valid": true
+        },
+        {
+          "pair_index": 1,
+          "left_span0": [
+            969,
+            989
+          ],
+          "right_span0": [
+            1161,
+            1181
+          ],
+          "right_endpoint_semantics": "rightmost / 5-prime reference coordinate, not 3-prime",
+          "forward_slice_equal": true,
+          "reverse_complement_slice_equal": true,
+          "product_size_equal": true,
+          "bounds_valid": true
+        },
+        {
+          "pair_index": 2,
+          "left_span0": [
+            711,
+            731
+          ],
+          "right_span0": [
+            1161,
+            1181
+          ],
+          "right_endpoint_semantics": "rightmost / 5-prime reference coordinate, not 3-prime",
+          "forward_slice_equal": true,
+          "reverse_complement_slice_equal": true,
+          "product_size_equal": true,
+          "bounds_valid": true
+        }
+      ],
+      "effective_c_settings_dump": "=============\nBEGIN GLOBAL ARGS\n  primer_task 5\n  pick_left_primer 1\n  pick_right_primer 1\n  pick_internal_oligo 0\n  file_flag 0\n  first_base_index 0\n  liberal_base 0\n  num_return 3\n  pick_anyway 0\n  lib_ambiguity_codes_consensus 0\n  quality_range_min 0\n  quality_range_max 100\n  tm_santalucia 1\n  salt_corrections 1\n  annealing_temp -10.000000\n  max_end_stability 100.000000\n  gc_clamp 0\n  max_end_gc 5\n  lowercase_masking 0\n  thermodynamic_oligo_alignment 1\n  thermodynamic_template_alignment 0\n  outside_penalty 0.000000\n  inside_penalty -1.000000\n  number of product size ranges: 1\n  product size ranges:\n  100 - 500 \n  product_opt_size -2147483648\n  product_max_tm 1000000.000000\n  product_min_tm -1000000.000000\n  product_opt_tm 0.000000\n  pair_max_template_mispriming -100.000000\n  pair_max_template_mispriming_th -100.000000\n  pair_repeat_compl 24.000000\n  pair_compl_any 8.000000\n  pair_compl_end 3.000000\n  pair_compl_any_th 47.000000\n  pair_compl_end_th 47.000000\n  min_left_three_prime_distance -1\n  min_internal_three_prime_distance -1\n  min_right_three_prime_distance -1\n  min_5_prime_overlap_of_junction 7\n  min_3_prime_overlap_of_junction 4\n  min_5_internal_overlap_of_junction 3\n  min_3_internal_overlap_of_junction 3\n  mask_template 0\n  failure_rate 0.100000\n  nucl_masked_in_5p_direction 1\n  nucl_masked_in_3p_direction 0\n  list_prefix homo_sapiens\n  dump 0\n  begin pr_pair_weights\n    primer_quality 1.000000\n    io_quality 0.000000\n    diff_tm 0.000000\n    compl_any 0.000000\n    compl_end 0.000000\n    compl_any_th 0.000000\n    compl_end_th 0.000000\n    product_tm_lt 0.000000\n    product_tm_gt 0.000000\n    product_size_lt 0.000000\n    product_size_gt 0.000000\n    repeat_sim 0.000000\n    template_mispriming 0.000000\n    template_mispriming_th 0.000000\n  end pair_weights\n\n\n=============\nBEGIN primer_args\nbegin oligo_weights\ntemp_gt 1.000000\ntemp_lt 1.000000\nbound_gt 0.000000\nbound_lt 0.000000\ngc_content_gt 0.000000\ngc_content_lt 0.000000\ncompl_any 0.000000\ncompl_end 0.000000\ncompl_any_th 0.000000\ncompl_end_th 0.000000\nhairpin 0.000000\nrepeat_sim 0.000000\nlength_lt 1.000000\nlength_gt 1.000000\nseq_quality 0.000000\nend_quality 0.000000\npos_penalty 1.000000\nend_stability 0.000000\nnum_ns 0.000000\ntemplate_mispriming 0.000000\ntemplate_mispriming_th 0.000000\nfailure_rate 0.000000\nend oligo_weights\nopt_tm 60.000000\nmin_tm 55.000000\nmax_tm 65.000000\nopt_bound 97.000000\nmin_bound -10.000000\nmax_bound 110.000000\nopt_gc_content -2147483648.000000\nmax_gc 65.000000\nmin_gc 40.000000\ndivalent_conc 1.500000\ndntp_conc 0.600000\ndna_conc 50.000000\ndmso_conc 0.000000\ndmso_fact 0.600000\nformamide_conc 0.000000\nnum_ns_accepted 0\nopt_size 20\nmin_size 18\nmax_size 25\nmax_poly_x 5\nmin_end_quality 0\nmin_quality 0\nmax_self_any 8.000000\nmax_self_end 3.000000\nmax_self_any_th 47.000000\nmax_self_end_th 47.000000\nmax_hairpin 47.000000\nmax_repeat_compl 12.000000\nmax_template_mispriming -100.000000\nmax_template_mispriming_th -100.000000\nend primer args\nbegin internal oligo args (p->o_args.)\n  begin internal oligo_weights (p->o_args.weights.)\n    temp_gt 1.000000\n    temp_lt 1.000000\n    bound_gt 0.000000\n    bound_lt 0.000000\n    gc_content_gt 0.000000\n    gc_content_lt 0.000000\n    compl_any 0.000000\n    compl_end 0.000000\n    compl_any_th 0.000000\n    compl_end_th 0.000000\n    hairpin 0.000000\n    repeat_sim 0.000000\n    length_lt 1.000000\n    length_gt 1.000000\n    seq_quality 0.000000\n    end_quality 0.000000\n    pos_penalty 0.000000\n    end_stability 0.000000\n    num_ns 0.000000\n  end internal oligo_weights\n  opt_tm 60.000000\n  min_tm 57.000000\n  max_tm 63.000000\n  opt_bound 97.000000\n  min_bound -10.000000\n  max_bound 110.000000\n  opt_gc_content -2147483648.000000\n  max_gc 80.000000\n  min_gc 20.000000\n  divalent_conc 0.000000\n  dntp_conc 0.000000\n  dna_conc 50.000000\n  dmso_conc 0.000000\n  dmso_fact 0.600000\n  formamide_conc 0.000000\n  num_ns_accepted 0\n  opt_size 20\n  min_size 18\n  max_size 27\n  max_poly_x 5\n  min_end_quality 0\n  min_quality 0\n  max_self_any 12.000000\n  max_self_end 12.000000\n  max_repeat_compl 12.000000\n  end internal oligo args\n\nEND GLOBAL ARGS\n=============\n\n=============\nBEGIN SEQUENCE ARGS\nsequence_primer_pair_ok_regions 0\nincl_s 0\nincl_l -1\nstart_codon_pos -2000000\nn_quality 0\nquality_storage_size 0\n*sequence GGACAGAACGCAGTGACACAAGACCCAATGACAGAACAGAGTAAGGTTTTCACATCTGCCCTGCATTAACGCCTTAAGCCAACCGCAACATTCTAAATCATCTCGAAACGCAGGAACGCGCCTATACATCAACGGGAGGCCTTTAGGCCCCCGGCGCACTGGAGTCTTGTAAGTTAAACCGAGCTCCTTGAGAGTCTACCCCGCCCAAAAGCGGATCAATATGAGCCTTGAACGTCCCCGTGTCCGCGCATGTACCAATTTGTACGGAACCGGTTTTTCGTTCCGGGAGCTGGCGGTTGATGGCGAGTCAGGCAAGCCCACACGTAAGCAAAATACGGGCTGCAGCTTAGTAGACCACAGCATGGAAGGTGAAATCCTTACATCAGTTTAACCTTAGTGTATGTGCCCCCTGAGCCTACAACCTCAGAGTGACCTCCGGTGTTGGCTGTAGATCTATTGGCACAAAGCCCGTGCTGATGTCGCGGCCGCTCCCTGGGGATCATCTTGCACCTTGCCTTCCTGTACGGTGATCTTGACGCTGGCTACATATTACGATCTCGTTGGTAACACTGGTGGAGGGGGGAAGATCGAGCCATCTATGCCTAATTACCTAGCTTCCGGGGCGGTACCAGAATCCCGAAATTCTCATCGAAAACTGATAGCTCAGCGGCCATGAAGTTTGTTGATTGTTAAGAGCTAGGTCCTGCCAGAACTTGACTCGTTAGCGTGGGGTAACGTTTTTCTGGATACCCATTGCGGAGGTGAGAATGCGGCACACGCATTTGCTGCTTTTATTTAGATTGTGCCTACCCGTATAGGCCGGTCTACGCACTTGCTACCAATAGAGTCTTCGTGAAAAGACACCCAAACTTGTAACTACGCGCGACCATGCCATAGACCCTTAGACCATTACTTAAAATCGAACAATCACATGAGGTCAGGGACGAGTCATCTCTCCTGTGCGCGGTACGTGACCCGCCTCTTACTTTGACTGTACCGCAGGCACGTCATGCAAAGTAAGAGTGCCGCTGGGTGCGGGAACGTGAGCAAACACTCTTTACCTGCCGGATCATATGTATTCCGCGGCATGATGACTTGTGCAGTTGTTTTCTCTTAATCTAGAGAGAGGACTACGCGGGATTCATCGGGTTTGTGATGCACGCCGCGTACAGAACCGTATAGATCGATATGACCTTTCAC\n*sequence_name (null)\n*sequence_file (null)\n*trimmed_seq (null)\n*trimmed_orig_seq (null)\n*trimmed_masked_seq (null)\n*trimmed_masked_seq_r (null)\n*upcased_seq (null)\n*upcased_seq_r (null)\n*left_input (null)\n*right_input (null)\n*internal_input (null)\nforce_left_start -1000000\nforce_left_end -1000000\nforce_right_start -1000000\nforce_right_end -1000000\nEND SEQUENCE ARGS\n=============\n\nCurrent masker parameters:\n    masking_direction = rev\n    failure_rate = 0.100000\n    abs_cutoff = 0\n    m5p = 1\n    m3p = 0\n    print_sequence = 0\n    do_soft_masking = 1\n    masking_char = \u0000\n    nlists = 2\n    intercept = -4.336000\n",
+      "effective_c_settings_dump_sha256": "35fa4a16b429d33d3791f6e1969e14c18e2bcb0384af2fc9e019d26d27894333",
+      "logging_output_identity_verified": true
+    },
+    {
+      "request": {
+        "id": "sdk_opt23",
+        "profile": "sdk",
+        "seq_args": {
+          "SEQUENCE_TEMPLATE": "GGACAGAACGCAGTGACACAAGACCCAATGACAGAACAGAGTAAGGTTTTCACATCTGCCCTGCATTAACGCCTTAAGCCAACCGCAACATTCTAAATCATCTCGAAACGCAGGAACGCGCCTATACATCAACGGGAGGCCTTTAGGCCCCCGGCGCACTGGAGTCTTGTAAGTTAAACCGAGCTCCTTGAGAGTCTACCCCGCCCAAAAGCGGATCAATATGAGCCTTGAACGTCCCCGTGTCCGCGCATGTACCAATTTGTACGGAACCGGTTTTTCGTTCCGGGAGCTGGCGGTTGATGGCGAGTCAGGCAAGCCCACACGTAAGCAAAATACGGGCTGCAGCTTAGTAGACCACAGCATGGAAGGTGAAATCCTTACATCAGTTTAACCTTAGTGTATGTGCCCCCTGAGCCTACAACCTCAGAGTGACCTCCGGTGTTGGCTGTAGATCTATTGGCACAAAGCCCGTGCTGATGTCGCGGCCGCTCCCTGGGGATCATCTTGCACCTTGCCTTCCTGTACGGTGATCTTGACGCTGGCTACATATTACGATCTCGTTGGTAACACTGGTGGAGGGGGGAAGATCGAGCCATCTATGCCTAATTACCTAGCTTCCGGGGCGGTACCAGAATCCCGAAATTCTCATCGAAAACTGATAGCTCAGCGGCCATGAAGTTTGTTGATTGTTAAGAGCTAGGTCCTGCCAGAACTTGACTCGTTAGCGTGGGGTAACGTTTTTCTGGATACCCATTGCGGAGGTGAGAATGCGGCACACGCATTTGCTGCTTTTATTTAGATTGTGCCTACCCGTATAGGCCGGTCTACGCACTTGCTACCAATAGAGTCTTCGTGAAAAGACACCCAAACTTGTAACTACGCGCGACCATGCCATAGACCCTTAGACCATTACTTAAAATCGAACAATCACATGAGGTCAGGGACGAGTCATCTCTCCTGTGCGCGGTACGTGACCCGCCTCTTACTTTGACTGTACCGCAGGCACGTCATGCAAAGTAAGAGTGCCGCTGGGTGCGGGAACGTGAGCAAACACTCTTTACCTGCCGGATCATATGTATTCCGCGGCATGATGACTTGTGCAGTTGTTTTCTCTTAATCTAGAGAGAGGACTACGCGGGATTCATCGGGTTTGTGATGCACGCCGCGTACAGAACCGTATAGATCGATATGACCTTTCAC"
+        },
+        "global_args": {
+          "PRIMER_OPT_SIZE": 23,
+          "PRIMER_MIN_SIZE": 21,
+          "PRIMER_MAX_SIZE": 28,
+          "PRIMER_MIN_TM": 55.0,
+          "PRIMER_OPT_TM": 60.0,
+          "PRIMER_MAX_TM": 65.0,
+          "PRIMER_MIN_GC": 40.0,
+          "PRIMER_MAX_GC": 65.0,
+          "PRIMER_PRODUCT_SIZE_RANGE": [
+            [
+              100,
+              500
+            ]
+          ],
+          "PRIMER_NUM_RETURN": 3
+        }
+      },
+      "original_binding_observation": {
+        "status": "returned",
+        "value": {
+          "PRIMER_LEFT_EXPLAIN": "considered 8690, GC content failed 1951, low tm 51, high tm 2928, high hairpin stability 1, long poly-x seq 23, ok 3736",
+          "PRIMER_RIGHT_EXPLAIN": "considered 8686, GC content failed 2001, low tm 61, high tm 3020, long poly-x seq 23, ok 3581",
+          "PRIMER_PAIR_EXPLAIN": "considered 29, unacceptable product size 25, ok 4",
+          "PRIMER_LEFT_NUM_RETURNED": 3,
+          "PRIMER_RIGHT_NUM_RETURNED": 3,
+          "PRIMER_INTERNAL_NUM_RETURNED": 0,
+          "PRIMER_PAIR_NUM_RETURNED": 3,
+          "PRIMER_PAIR": [
+            {
+              "PENALTY": 0.009682618913416263,
+              "COMPL_ANY_TH": 0.0,
+              "COMPL_END_TH": 0.0,
+              "PRODUCT_SIZE": 492,
+              "PRODUCT_TM": 87.73994661435943
+            },
+            {
+              "PENALTY": 0.06102702845203112,
+              "COMPL_ANY_TH": 0.0,
+              "COMPL_END_TH": 0.0,
+              "PRODUCT_SIZE": 231,
+              "PRODUCT_TM": 87.33824668826927
+            },
+            {
+              "PENALTY": 0.062261517288618506,
+              "COMPL_ANY_TH": 0.0,
+              "COMPL_END_TH": 0.0,
+              "PRODUCT_SIZE": 234,
+              "PRODUCT_TM": 87.97227932230189
+            }
+          ],
+          "PRIMER_LEFT": [
+            {
+              "PENALTY": 0.008048515248788135,
+              "SEQUENCE": "ATGCCTAATTACCTAGCTTCCGG",
+              "COORDS": [
+                598,
+                23
+              ],
+              "TM": 59.99195148475121,
+              "GC_PERCENT": 47.82608695652174,
+              "SELF_ANY_TH": 0.0,
+              "SELF_END_TH": 0.0,
+              "HAIRPIN_TH": 0.0,
+              "END_STABILITY": 5.14
+            },
+            {
+              "PENALTY": 0.05939292478740299,
+              "SEQUENCE": "GACACCCAAACTTGTAACTACGC",
+              "COORDS": [
+                859,
+                23
+              ],
+              "TM": 60.0593929247874,
+              "GC_PERCENT": 47.82608695652174,
+              "SELF_ANY_TH": 0.0,
+              "SELF_END_TH": 0.0,
+              "HAIRPIN_TH": 0.0,
+              "END_STABILITY": 4.42
+            },
+            {
+              "PENALTY": 0.05421300203983037,
+              "SEQUENCE": "TTAACCTTAGTGTATGTGCCCCC",
+              "COORDS": [
+                387,
+                23
+              ],
+              "TM": 60.05421300203983,
+              "GC_PERCENT": 47.82608695652174,
+              "SELF_ANY_TH": 0.0,
+              "SELF_END_TH": 0.0,
+              "HAIRPIN_TH": 0.0,
+              "END_STABILITY": 5.4
+            }
+          ],
+          "PRIMER_RIGHT": [
+            {
+              "PENALTY": 0.0016341036646281282,
+              "SEQUENCE": "CATGCCGCGGAATACATATGATC",
+              "COORDS": [
+                1089,
+                23
+              ],
+              "TM": 59.99836589633537,
+              "GC_PERCENT": 47.82608695652174,
+              "SELF_ANY_TH": 33.47792035125798,
+              "SELF_END_TH": 6.452641531338713,
+              "HAIRPIN_TH": 0.0,
+              "END_STABILITY": 2.92
+            },
+            {
+              "PENALTY": 0.0016341036646281282,
+              "SEQUENCE": "CATGCCGCGGAATACATATGATC",
+              "COORDS": [
+                1089,
+                23
+              ],
+              "TM": 59.99836589633537,
+              "GC_PERCENT": 47.82608695652174,
+              "SELF_ANY_TH": 33.47792035125798,
+              "SELF_END_TH": 6.452641531338713,
+              "HAIRPIN_TH": 0.0,
+              "END_STABILITY": 2.92
+            },
+            {
+              "PENALTY": 0.008048515248788135,
+              "SEQUENCE": "CCGGAAGCTAGGTAATTAGGCAT",
+              "COORDS": [
+                620,
+                23
+              ],
+              "TM": 59.99195148475121,
+              "GC_PERCENT": 47.82608695652174,
+              "SELF_ANY_TH": 0.0,
+              "SELF_END_TH": 0.0,
+              "HAIRPIN_TH": 0.0,
+              "END_STABILITY": 4.4
+            }
+          ],
+          "PRIMER_INTERNAL": [],
+          "PRIMER_PAIR_0_PENALTY": 0.009682618913416263,
+          "PRIMER_LEFT_0_PENALTY": 0.008048515248788135,
+          "PRIMER_RIGHT_0_PENALTY": 0.0016341036646281282,
+          "PRIMER_LEFT_0_SEQUENCE": "ATGCCTAATTACCTAGCTTCCGG",
+          "PRIMER_RIGHT_0_SEQUENCE": "CATGCCGCGGAATACATATGATC",
+          "PRIMER_LEFT_0": [
+            598,
+            23
+          ],
+          "PRIMER_RIGHT_0": [
+            1089,
+            23
+          ],
+          "PRIMER_LEFT_0_TM": 59.99195148475121,
+          "PRIMER_RIGHT_0_TM": 59.99836589633537,
+          "PRIMER_LEFT_0_GC_PERCENT": 47.82608695652174,
+          "PRIMER_RIGHT_0_GC_PERCENT": 47.82608695652174,
+          "PRIMER_LEFT_0_SELF_ANY_TH": 0.0,
+          "PRIMER_RIGHT_0_SELF_ANY_TH": 33.47792035125798,
+          "PRIMER_LEFT_0_SELF_END_TH": 0.0,
+          "PRIMER_RIGHT_0_SELF_END_TH": 6.452641531338713,
+          "PRIMER_LEFT_0_HAIRPIN_TH": 0.0,
+          "PRIMER_RIGHT_0_HAIRPIN_TH": 0.0,
+          "PRIMER_LEFT_0_END_STABILITY": 5.14,
+          "PRIMER_RIGHT_0_END_STABILITY": 2.92,
+          "PRIMER_PAIR_0_COMPL_ANY_TH": 0.0,
+          "PRIMER_PAIR_0_COMPL_END_TH": 0.0,
+          "PRIMER_PAIR_0_PRODUCT_SIZE": 492,
+          "PRIMER_PAIR_0_PRODUCT_TM": 87.73994661435943,
+          "PRIMER_PAIR_1_PENALTY": 0.06102702845203112,
+          "PRIMER_LEFT_1_PENALTY": 0.05939292478740299,
+          "PRIMER_RIGHT_1_PENALTY": 0.0016341036646281282,
+          "PRIMER_LEFT_1_SEQUENCE": "GACACCCAAACTTGTAACTACGC",
+          "PRIMER_RIGHT_1_SEQUENCE": "CATGCCGCGGAATACATATGATC",
+          "PRIMER_LEFT_1": [
+            859,
+            23
+          ],
+          "PRIMER_RIGHT_1": [
+            1089,
+            23
+          ],
+          "PRIMER_LEFT_1_TM": 60.0593929247874,
+          "PRIMER_RIGHT_1_TM": 59.99836589633537,
+          "PRIMER_LEFT_1_GC_PERCENT": 47.82608695652174,
+          "PRIMER_RIGHT_1_GC_PERCENT": 47.82608695652174,
+          "PRIMER_LEFT_1_SELF_ANY_TH": 0.0,
+          "PRIMER_RIGHT_1_SELF_ANY_TH": 33.47792035125798,
+          "PRIMER_LEFT_1_SELF_END_TH": 0.0,
+          "PRIMER_RIGHT_1_SELF_END_TH": 6.452641531338713,
+          "PRIMER_LEFT_1_HAIRPIN_TH": 0.0,
+          "PRIMER_RIGHT_1_HAIRPIN_TH": 0.0,
+          "PRIMER_LEFT_1_END_STABILITY": 4.42,
+          "PRIMER_RIGHT_1_END_STABILITY": 2.92,
+          "PRIMER_PAIR_1_COMPL_ANY_TH": 0.0,
+          "PRIMER_PAIR_1_COMPL_END_TH": 0.0,
+          "PRIMER_PAIR_1_PRODUCT_SIZE": 231,
+          "PRIMER_PAIR_1_PRODUCT_TM": 87.33824668826927,
+          "PRIMER_PAIR_2_PENALTY": 0.062261517288618506,
+          "PRIMER_LEFT_2_PENALTY": 0.05421300203983037,
+          "PRIMER_RIGHT_2_PENALTY": 0.008048515248788135,
+          "PRIMER_LEFT_2_SEQUENCE": "TTAACCTTAGTGTATGTGCCCCC",
+          "PRIMER_RIGHT_2_SEQUENCE": "CCGGAAGCTAGGTAATTAGGCAT",
+          "PRIMER_LEFT_2": [
+            387,
+            23
+          ],
+          "PRIMER_RIGHT_2": [
+            620,
+            23
+          ],
+          "PRIMER_LEFT_2_TM": 60.05421300203983,
+          "PRIMER_RIGHT_2_TM": 59.99195148475121,
+          "PRIMER_LEFT_2_GC_PERCENT": 47.82608695652174,
+          "PRIMER_RIGHT_2_GC_PERCENT": 47.82608695652174,
+          "PRIMER_LEFT_2_SELF_ANY_TH": 0.0,
+          "PRIMER_RIGHT_2_SELF_ANY_TH": 0.0,
+          "PRIMER_LEFT_2_SELF_END_TH": 0.0,
+          "PRIMER_RIGHT_2_SELF_END_TH": 0.0,
+          "PRIMER_LEFT_2_HAIRPIN_TH": 0.0,
+          "PRIMER_RIGHT_2_HAIRPIN_TH": 0.0,
+          "PRIMER_LEFT_2_END_STABILITY": 5.4,
+          "PRIMER_RIGHT_2_END_STABILITY": 4.4,
+          "PRIMER_PAIR_2_COMPL_ANY_TH": 0.0,
+          "PRIMER_PAIR_2_COMPL_END_TH": 0.0,
+          "PRIMER_PAIR_2_PRODUCT_SIZE": 234,
+          "PRIMER_PAIR_2_PRODUCT_TM": 87.97227932230189
+        },
+        "seconds": 0.005954041029326618
+      },
+      "independent_coordinate_checks": [
+        {
+          "pair_index": 0,
+          "left_span0": [
+            598,
+            621
+          ],
+          "right_span0": [
+            1067,
+            1090
+          ],
+          "right_endpoint_semantics": "rightmost / 5-prime reference coordinate, not 3-prime",
+          "forward_slice_equal": true,
+          "reverse_complement_slice_equal": true,
+          "product_size_equal": true,
+          "bounds_valid": true
+        },
+        {
+          "pair_index": 1,
+          "left_span0": [
+            859,
+            882
+          ],
+          "right_span0": [
+            1067,
+            1090
+          ],
+          "right_endpoint_semantics": "rightmost / 5-prime reference coordinate, not 3-prime",
+          "forward_slice_equal": true,
+          "reverse_complement_slice_equal": true,
+          "product_size_equal": true,
+          "bounds_valid": true
+        },
+        {
+          "pair_index": 2,
+          "left_span0": [
+            387,
+            410
+          ],
+          "right_span0": [
+            598,
+            621
+          ],
+          "right_endpoint_semantics": "rightmost / 5-prime reference coordinate, not 3-prime",
+          "forward_slice_equal": true,
+          "reverse_complement_slice_equal": true,
+          "product_size_equal": true,
+          "bounds_valid": true
+        }
+      ],
+      "effective_c_settings_dump": "=============\nBEGIN GLOBAL ARGS\n  primer_task 5\n  pick_left_primer 1\n  pick_right_primer 1\n  pick_internal_oligo 0\n  file_flag 0\n  first_base_index 0\n  liberal_base 0\n  num_return 3\n  pick_anyway 0\n  lib_ambiguity_codes_consensus 0\n  quality_range_min 0\n  quality_range_max 100\n  tm_santalucia 1\n  salt_corrections 1\n  annealing_temp -10.000000\n  max_end_stability 100.000000\n  gc_clamp 0\n  max_end_gc 5\n  lowercase_masking 0\n  thermodynamic_oligo_alignment 1\n  thermodynamic_template_alignment 0\n  outside_penalty 0.000000\n  inside_penalty -1.000000\n  number of product size ranges: 1\n  product size ranges:\n  100 - 500 \n  product_opt_size -2147483648\n  product_max_tm 1000000.000000\n  product_min_tm -1000000.000000\n  product_opt_tm 0.000000\n  pair_max_template_mispriming -100.000000\n  pair_max_template_mispriming_th -100.000000\n  pair_repeat_compl 24.000000\n  pair_compl_any 8.000000\n  pair_compl_end 3.000000\n  pair_compl_any_th 47.000000\n  pair_compl_end_th 47.000000\n  min_left_three_prime_distance -1\n  min_internal_three_prime_distance -1\n  min_right_three_prime_distance -1\n  min_5_prime_overlap_of_junction 7\n  min_3_prime_overlap_of_junction 4\n  min_5_internal_overlap_of_junction 3\n  min_3_internal_overlap_of_junction 3\n  mask_template 0\n  failure_rate 0.100000\n  nucl_masked_in_5p_direction 1\n  nucl_masked_in_3p_direction 0\n  list_prefix homo_sapiens\n  dump 0\n  begin pr_pair_weights\n    primer_quality 1.000000\n    io_quality 0.000000\n    diff_tm 0.000000\n    compl_any 0.000000\n    compl_end 0.000000\n    compl_any_th 0.000000\n    compl_end_th 0.000000\n    product_tm_lt 0.000000\n    product_tm_gt 0.000000\n    product_size_lt 0.000000\n    product_size_gt 0.000000\n    repeat_sim 0.000000\n    template_mispriming 0.000000\n    template_mispriming_th 0.000000\n  end pair_weights\n\n\n=============\nBEGIN primer_args\nbegin oligo_weights\ntemp_gt 1.000000\ntemp_lt 1.000000\nbound_gt 0.000000\nbound_lt 0.000000\ngc_content_gt 0.000000\ngc_content_lt 0.000000\ncompl_any 0.000000\ncompl_end 0.000000\ncompl_any_th 0.000000\ncompl_end_th 0.000000\nhairpin 0.000000\nrepeat_sim 0.000000\nlength_lt 1.000000\nlength_gt 1.000000\nseq_quality 0.000000\nend_quality 0.000000\npos_penalty 1.000000\nend_stability 0.000000\nnum_ns 0.000000\ntemplate_mispriming 0.000000\ntemplate_mispriming_th 0.000000\nfailure_rate 0.000000\nend oligo_weights\nopt_tm 60.000000\nmin_tm 55.000000\nmax_tm 65.000000\nopt_bound 97.000000\nmin_bound -10.000000\nmax_bound 110.000000\nopt_gc_content -2147483648.000000\nmax_gc 65.000000\nmin_gc 40.000000\ndivalent_conc 1.500000\ndntp_conc 0.600000\ndna_conc 50.000000\ndmso_conc 0.000000\ndmso_fact 0.600000\nformamide_conc 0.000000\nnum_ns_accepted 0\nopt_size 23\nmin_size 21\nmax_size 28\nmax_poly_x 5\nmin_end_quality 0\nmin_quality 0\nmax_self_any 8.000000\nmax_self_end 3.000000\nmax_self_any_th 47.000000\nmax_self_end_th 47.000000\nmax_hairpin 47.000000\nmax_repeat_compl 12.000000\nmax_template_mispriming -100.000000\nmax_template_mispriming_th -100.000000\nend primer args\nbegin internal oligo args (p->o_args.)\n  begin internal oligo_weights (p->o_args.weights.)\n    temp_gt 1.000000\n    temp_lt 1.000000\n    bound_gt 0.000000\n    bound_lt 0.000000\n    gc_content_gt 0.000000\n    gc_content_lt 0.000000\n    compl_any 0.000000\n    compl_end 0.000000\n    compl_any_th 0.000000\n    compl_end_th 0.000000\n    hairpin 0.000000\n    repeat_sim 0.000000\n    length_lt 1.000000\n    length_gt 1.000000\n    seq_quality 0.000000\n    end_quality 0.000000\n    pos_penalty 0.000000\n    end_stability 0.000000\n    num_ns 0.000000\n  end internal oligo_weights\n  opt_tm 60.000000\n  min_tm 57.000000\n  max_tm 63.000000\n  opt_bound 97.000000\n  min_bound -10.000000\n  max_bound 110.000000\n  opt_gc_content -2147483648.000000\n  max_gc 80.000000\n  min_gc 20.000000\n  divalent_conc 0.000000\n  dntp_conc 0.000000\n  dna_conc 50.000000\n  dmso_conc 0.000000\n  dmso_fact 0.600000\n  formamide_conc 0.000000\n  num_ns_accepted 0\n  opt_size 20\n  min_size 18\n  max_size 27\n  max_poly_x 5\n  min_end_quality 0\n  min_quality 0\n  max_self_any 12.000000\n  max_self_end 12.000000\n  max_repeat_compl 12.000000\n  end internal oligo args\n\nEND GLOBAL ARGS\n=============\n\n=============\nBEGIN SEQUENCE ARGS\nsequence_primer_pair_ok_regions 0\nincl_s 0\nincl_l -1\nstart_codon_pos -2000000\nn_quality 0\nquality_storage_size 0\n*sequence GGACAGAACGCAGTGACACAAGACCCAATGACAGAACAGAGTAAGGTTTTCACATCTGCCCTGCATTAACGCCTTAAGCCAACCGCAACATTCTAAATCATCTCGAAACGCAGGAACGCGCCTATACATCAACGGGAGGCCTTTAGGCCCCCGGCGCACTGGAGTCTTGTAAGTTAAACCGAGCTCCTTGAGAGTCTACCCCGCCCAAAAGCGGATCAATATGAGCCTTGAACGTCCCCGTGTCCGCGCATGTACCAATTTGTACGGAACCGGTTTTTCGTTCCGGGAGCTGGCGGTTGATGGCGAGTCAGGCAAGCCCACACGTAAGCAAAATACGGGCTGCAGCTTAGTAGACCACAGCATGGAAGGTGAAATCCTTACATCAGTTTAACCTTAGTGTATGTGCCCCCTGAGCCTACAACCTCAGAGTGACCTCCGGTGTTGGCTGTAGATCTATTGGCACAAAGCCCGTGCTGATGTCGCGGCCGCTCCCTGGGGATCATCTTGCACCTTGCCTTCCTGTACGGTGATCTTGACGCTGGCTACATATTACGATCTCGTTGGTAACACTGGTGGAGGGGGGAAGATCGAGCCATCTATGCCTAATTACCTAGCTTCCGGGGCGGTACCAGAATCCCGAAATTCTCATCGAAAACTGATAGCTCAGCGGCCATGAAGTTTGTTGATTGTTAAGAGCTAGGTCCTGCCAGAACTTGACTCGTTAGCGTGGGGTAACGTTTTTCTGGATACCCATTGCGGAGGTGAGAATGCGGCACACGCATTTGCTGCTTTTATTTAGATTGTGCCTACCCGTATAGGCCGGTCTACGCACTTGCTACCAATAGAGTCTTCGTGAAAAGACACCCAAACTTGTAACTACGCGCGACCATGCCATAGACCCTTAGACCATTACTTAAAATCGAACAATCACATGAGGTCAGGGACGAGTCATCTCTCCTGTGCGCGGTACGTGACCCGCCTCTTACTTTGACTGTACCGCAGGCACGTCATGCAAAGTAAGAGTGCCGCTGGGTGCGGGAACGTGAGCAAACACTCTTTACCTGCCGGATCATATGTATTCCGCGGCATGATGACTTGTGCAGTTGTTTTCTCTTAATCTAGAGAGAGGACTACGCGGGATTCATCGGGTTTGTGATGCACGCCGCGTACAGAACCGTATAGATCGATATGACCTTTCAC\n*sequence_name (null)\n*sequence_file (null)\n*trimmed_seq (null)\n*trimmed_orig_seq (null)\n*trimmed_masked_seq (null)\n*trimmed_masked_seq_r (null)\n*upcased_seq (null)\n*upcased_seq_r (null)\n*left_input (null)\n*right_input (null)\n*internal_input (null)\nforce_left_start -1000000\nforce_left_end -1000000\nforce_right_start -1000000\nforce_right_end -1000000\nEND SEQUENCE ARGS\n=============\n\nCurrent masker parameters:\n    masking_direction = rev\n    failure_rate = 0.100000\n    abs_cutoff = 0\n    m5p = 1\n    m3p = 0\n    print_sequence = 0\n    do_soft_masking = 1\n    masking_char = \u0000\n    nlists = 2\n    intercept = -4.336000\n",
+      "effective_c_settings_dump_sha256": "056f065eaf8bd59ec98340b58e97ce942d05bf6c92c70a9310918b8815ce5cc4",
+      "logging_output_identity_verified": true
+    }
+  ]
+}

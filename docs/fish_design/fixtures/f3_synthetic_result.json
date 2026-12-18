@@ -1,0 +1,376 @@
+{
+  "algorithm": "exact_subset_v1",
+  "conflicts": [],
+  "decisions": [
+    {
+      "candidate_id": "a0bbc9682598b5ea5cb9349a",
+      "conflicts_with_selected": [
+        {
+          "candidate_id": "1a356ab14fa46667a493a7db",
+          "reasons": [
+            "overlap_or_spacing"
+          ]
+        }
+      ],
+      "decision": "not_selected",
+      "end0": 20,
+      "gc_deviation_from_50": 15.0,
+      "individual_rank": 6,
+      "locked": false,
+      "positive_offtarget_ids": [],
+      "probe_5to3_dna": "CACTGGGCGTGGCATTGCGA",
+      "reasons": [
+        "conflicts_with_selected"
+      ],
+      "reference_tm_deviation": null,
+      "review_required": false,
+      "selected": false,
+      "selected_order1": null,
+      "specificity_verdict": "no_rule_hit",
+      "start0": 0,
+      "structure": {
+        "hairpin_stem_nt": 3,
+        "homodimer_contiguous_nt": 3
+      }
+    },
+    {
+      "candidate_id": "1a356ab14fa46667a493a7db",
+      "conflicts_with_selected": [],
+      "decision": "selected",
+      "end0": 38,
+      "gc_deviation_from_50": 10.0,
+      "individual_rank": 5,
+      "locked": false,
+      "positive_offtarget_ids": [],
+      "probe_5to3_dna": "TAACAACGCTAAGCTTCTCA",
+      "reasons": [
+        "selected_by_objective"
+      ],
+      "reference_tm_deviation": null,
+      "review_required": false,
+      "selected": true,
+      "selected_order1": 1,
+      "specificity_verdict": "no_rule_hit",
+      "start0": 18,
+      "structure": {
+        "hairpin_stem_nt": 2,
+        "homodimer_contiguous_nt": 6
+      }
+    },
+    {
+      "candidate_id": "344befb9574ccf68d560d764",
+      "conflicts_with_selected": [
+        {
+          "candidate_id": "1a356ab14fa46667a493a7db",
+          "reasons": [
+            "overlap_or_spacing"
+          ]
+        }
+      ],
+      "decision": "not_selected",
+      "end0": 45,
+      "gc_deviation_from_50": 5.0,
+      "individual_rank": 2,
+      "locked": false,
+      "positive_offtarget_ids": [],
+      "probe_5to3_dna": "TCGCCGGTAACAACGCTAAG",
+      "reasons": [
+        "conflicts_with_selected"
+      ],
+      "reference_tm_deviation": null,
+      "review_required": false,
+      "selected": false,
+      "selected_order1": null,
+      "specificity_verdict": "no_rule_hit",
+      "start0": 25,
+      "structure": {
+        "hairpin_stem_nt": 2,
+        "homodimer_contiguous_nt": 4
+      }
+    },
+    {
+      "candidate_id": "e850e4a8ccd4376876719378",
+      "conflicts_with_selected": [],
+      "decision": "not_selected",
+      "end0": 63,
+      "gc_deviation_from_50": 0.0,
+      "individual_rank": 1,
+      "locked": false,
+      "positive_offtarget_ids": [],
+      "probe_5to3_dna": "CACGTAGGAATCATGTCCTC",
+      "reasons": [
+        "target_count_reached"
+      ],
+      "reference_tm_deviation": null,
+      "review_required": false,
+      "selected": false,
+      "selected_order1": null,
+      "specificity_verdict": "no_rule_hit",
+      "start0": 43,
+      "structure": {
+        "hairpin_stem_nt": 4,
+        "homodimer_contiguous_nt": 4
+      }
+    },
+    {
+      "candidate_id": "28de19a1e6c443b3d86702c4",
+      "conflicts_with_selected": [],
+      "decision": "selected",
+      "end0": 86,
+      "gc_deviation_from_50": 15.0,
+      "individual_rank": 8,
+      "locked": false,
+      "positive_offtarget_ids": [],
+      "probe_5to3_dna": "CCTACGGATACGCGCGCTTG",
+      "reasons": [
+        "selected_by_objective"
+      ],
+      "reference_tm_deviation": null,
+      "review_required": false,
+      "selected": true,
+      "selected_order1": 2,
+      "specificity_verdict": "no_rule_hit",
+      "start0": 66,
+      "structure": {
+        "hairpin_stem_nt": 2,
+        "homodimer_contiguous_nt": 6
+      }
+    },
+    {
+      "candidate_id": "2fdb86dbe15d07b6a10173b3",
+      "conflicts_with_selected": [],
+      "decision": "not_selected",
+      "end0": 110,
+      "gc_deviation_from_50": 15.0,
+      "individual_rank": 7,
+      "locked": false,
+      "positive_offtarget_ids": [],
+      "probe_5to3_dna": "CAGTGGGCTGGTGAAGGCGA",
+      "reasons": [
+        "target_count_reached"
+      ],
+      "reference_tm_deviation": null,
+      "review_required": false,
+      "selected": false,
+      "selected_order1": null,
+      "specificity_verdict": "no_rule_hit",
+      "start0": 90,
+      "structure": {
+        "hairpin_stem_nt": 3,
+        "homodimer_contiguous_nt": 3
+      }
+    },
+    {
+      "candidate_id": "b473b6193a67c4ab0cc7fae8",
+      "conflicts_with_selected": [],
+      "decision": "selected",
+      "end0": 136,
+      "gc_deviation_from_50": 5.0,
+      "individual_rank": 3,
+      "locked": false,
+      "positive_offtarget_ids": [],
+      "probe_5to3_dna": "TGCCGCATATGAGTAGCAGG",
+      "reasons": [
+        "selected_by_objective"
+      ],
+      "reference_tm_deviation": null,
+      "review_required": false,
+      "selected": true,
+      "selected_order1": 3,
+      "specificity_verdict": "no_rule_hit",
+      "start0": 116,
+      "structure": {
+        "hairpin_stem_nt": 3,
+        "homodimer_contiguous_nt": 6
+      }
+    },
+    {
+      "candidate_id": "bc04c32c08c971b3f40eb858",
+      "conflicts_with_selected": [],
+      "decision": "selected",
+      "end0": 170,
+      "gc_deviation_from_50": 10.0,
+      "individual_rank": 4,
+      "locked": false,
+      "positive_offtarget_ids": [],
+      "probe_5to3_dna": "GTTAGAAGTGCCGCTCGTGC",
+      "reasons": [
+        "selected_by_objective"
+      ],
+      "reference_tm_deviation": null,
+      "review_required": false,
+      "selected": true,
+      "selected_order1": 4,
+      "specificity_verdict": "no_rule_hit",
+      "start0": 150,
+      "structure": {
+        "hairpin_stem_nt": 2,
+        "homodimer_contiguous_nt": 2
+      }
+    }
+  ],
+  "input_identity": {
+    "background": {
+      "allowed_target_ids": [
+        "target.1"
+      ],
+      "background_id": "fixture",
+      "background_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "coverage": {
+        "all_required_complete": true
+      },
+      "index_version": "BLAST+fixture",
+      "rules_version": "offtarget_rules_v0"
+    },
+    "f1_content_sha256": "61d568c1ce6c9f2f1f18b0adbf8992aa1ca118f23e9342d71e1ead408fb525f0",
+    "f1_report_id": "498f59f278ba859d34d206382513400f28c80a4b7ca4969759e190494e9d3701",
+    "f2_content_sha256": [
+      "1f05f498ca67d65fae85a6e46b051ab1978ec5d0c48e83d79fae6b303776bf06"
+    ],
+    "target_length_nt": 180,
+    "target_sha256": "84b845bf17c731d7d004d7c843ecf5f4f3f6e2e3769597e5d31e55aa47a5d94b"
+  },
+  "interactions": [
+    {
+      "candidate_ids": [
+        "1a356ab14fa46667a493a7db",
+        "28de19a1e6c443b3d86702c4"
+      ],
+      "longest_complement_nt": 4,
+      "scope": "sequence_only_not_delta_g"
+    },
+    {
+      "candidate_ids": [
+        "1a356ab14fa46667a493a7db",
+        "b473b6193a67c4ab0cc7fae8"
+      ],
+      "longest_complement_nt": 4,
+      "scope": "sequence_only_not_delta_g"
+    },
+    {
+      "candidate_ids": [
+        "1a356ab14fa46667a493a7db",
+        "bc04c32c08c971b3f40eb858"
+      ],
+      "longest_complement_nt": 5,
+      "scope": "sequence_only_not_delta_g"
+    },
+    {
+      "candidate_ids": [
+        "28de19a1e6c443b3d86702c4",
+        "b473b6193a67c4ab0cc7fae8"
+      ],
+      "longest_complement_nt": 4,
+      "scope": "sequence_only_not_delta_g"
+    },
+    {
+      "candidate_ids": [
+        "28de19a1e6c443b3d86702c4",
+        "bc04c32c08c971b3f40eb858"
+      ],
+      "longest_complement_nt": 3,
+      "scope": "sequence_only_not_delta_g"
+    },
+    {
+      "candidate_ids": [
+        "b473b6193a67c4ab0cc7fae8",
+        "bc04c32c08c971b3f40eb858"
+      ],
+      "longest_complement_nt": 3,
+      "scope": "sequence_only_not_delta_g"
+    }
+  ],
+  "issues": [
+    "f1_experimental_condition_tm_not_validated",
+    "sequence_only_structure_not_thermodynamic_validation"
+  ],
+  "metrics": {
+    "below_minimum": false,
+    "count": 4,
+    "covered_bins": 7,
+    "covered_nt": 80,
+    "eligible_pool_count": 8,
+    "gc_deviation": 40.0,
+    "input_candidate_count": 8,
+    "minimum_count": 2,
+    "objective_order": [
+      "count",
+      "negative_shared_offtarget_excess",
+      "negative_review_count",
+      "covered_bins",
+      "span_nt",
+      "covered_nt",
+      "negative_reference_tm_deviation",
+      "negative_gc_deviation",
+      "negative_structure_score"
+    ],
+    "objective_value": [
+      4,
+      0,
+      0,
+      7,
+      152,
+      80,
+      0,
+      -40.0,
+      -29
+    ],
+    "optimality_proven": true,
+    "reference_tm_deviation": 0,
+    "requested_count": 4,
+    "review_count": 0,
+    "screening_missing_count": 0,
+    "shared_offtarget_excess": 0,
+    "shortfall": 0,
+    "span_nt": 152,
+    "structure_score": 29,
+    "target_coverage_fraction": 0.4444444444444444
+  },
+  "result_id": "25d762c54ce6fdb652c053d461d20ce33e4c1bc705d6ecfaf4a908603ee15226",
+  "rules": {
+    "coverage_bins": 8,
+    "exact_limit": 18,
+    "excluded_ids": [],
+    "hairpin_reject_at_nt": null,
+    "locked_ids": [],
+    "max_shared_offtarget_probes": null,
+    "min_gap_nt": 2,
+    "minimum_count": 2,
+    "pair_reject_at_nt": null,
+    "self_reject_at_nt": null,
+    "target_count": 4,
+    "tm_mode": "disabled",
+    "version": "fish_set_rules_v1"
+  },
+  "schema_version": "fish_f3_selection_v1",
+  "selected_ids": [
+    "1a356ab14fa46667a493a7db",
+    "28de19a1e6c443b3d86702c4",
+    "b473b6193a67c4ab0cc7fae8",
+    "bc04c32c08c971b3f40eb858"
+  ],
+  "selection_status": "complete",
+  "shared_offtargets": {},
+  "status": "incomplete",
+  "thermodynamics": {
+    "conditions": {
+      "dmso_percent_vv": 0.0,
+      "edta_mM": 0.0,
+      "formamide_percent_vv": 0.0,
+      "magnesium_mM": 0.0,
+      "matched_duplex": true,
+      "model_id": "rdna_nn_1m_sugimoto1995_biopython187",
+      "modified": false,
+      "ph": null,
+      "phosphate_mM": 0.0,
+      "potassium_mM": 0.0,
+      "probe_concentration_nM": 4000.0,
+      "sodium_mM": 1000.0,
+      "target_concentration_nM": 4000.0
+    },
+    "experimental_validation": "not_validated",
+    "model_id": "rdna_nn_1m_sugimoto1995_biopython187",
+    "reference_center_celsius": null,
+    "status": "not_used_for_selection"
+  }
+}

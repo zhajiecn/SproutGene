@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "retrieved_at_utc": "2026-10-08T01:45:21.128473+00:00",
+  "purpose": "independent codon counts from public fixed reference CDS; not Kazusa-derived values",
+  "data_policy_urls": [
+    "https://www.insdc.org/policy/",
+    "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+  ],
+  "hosts": [
+    {
+      "host_id": "e_coli",
+      "species_taxid": 562,
+      "legacy_host_taxid": 83333,
+      "organism_taxid": 511145,
+      "organism": "Escherichia coli str. K-12 substr. MG1655",
+      "strain": "K-12 substr. MG1655",
+      "assembly": "GCF_000005845.2",
+      "assembly_name": "ASM584v2",
+      "translation_table": 11,
+      "directory": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/",
+      "prefix": "GCF_000005845.2_ASM584v2",
+      "format": "fasta",
+      "sequence_suffix": "_cds_from_genomic.fna.gz",
+      "annotation_pin": "Annotation submitted by NCBI RefSeq 2026-09-02; input checksum",
+      "official_checksum_file": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/md5checksums.txt",
+        "last_modified": "Fri, 04 Sep 2026 21:13:08 GMT",
+        "etag": null,
+        "path": "docs/commercial_readiness/data/cds_inputs/GCF_000005845.2_ASM584v2_md5checksums.txt",
+        "bytes": 1167,
+        "md5": "3badd2fe0ad427354913d2b553e5340b",
+        "sha256": "433d33545422cffdb762278ecc30256c3c45e8bff9f7859f103ba33f57bc6337"
+      },
+      "files": [
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/GCF_000005845.2_ASM584v2_assembly_report.txt",
+          "last_modified": "Fri, 04 Sep 2026 21:13:05 GMT",
+          "etag": null,
+          "path": "docs/commercial_readiness/data/cds_inputs/GCF_000005845.2_ASM584v2_assembly_report.txt",
+          "bytes": 1112,
+          "md5": "412317ea727482fc007c07d2d01c09ba",
+          "sha256": "ca161bcfe8d1842b2160ca3fa20b480956d8242895115c53f5f819a11e895362",
+          "official_md5": "412317ea727482fc007c07d2d01c09ba"
+        },
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/GCF_000005845.2_ASM584v2_cds_from_genomic.fna.gz",
+          "last_modified": "Fri, 04 Sep 2026 21:13:05 GMT",
+          "etag": null,
+          "path": "docs/commercial_readiness/data/cds_inputs/GCF_000005845.2_ASM584v2_cds_from_genomic.fna.gz",
+          "bytes": 1479753,
+          "md5": "8800d3da1d7f2e7bb2e4a51ab1246701",
+          "sha256": "8b7b48b7b905313082141db4b77807b7aafebca7a5c40bbd42832baacd1cfd9b",
+          "official_md5": "8800d3da1d7f2e7bb2e4a51ab1246701"
+        }
+      ]
+    },
+    {
+      "host_id": "human",
+      "species_taxid": 9606,
+      "legacy_host_taxid": 9606,
+      "organism_taxid": 9606,
+      "organism": "Homo sapiens",
+      "strain": "GRCh38 reference mosaic, not an individual or tissue",
+      "assembly": "GCF_000001405.40",
+      "assembly_name": "GRCh38.p14",
+      "translation_table": 1,
+      "directory": "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/110/GCF_000001405.40_GRCh38.p14/",
+      "prefix": "GCF_000001405.40_GRCh38.p14",
+      "format": "fasta",
+      "sequence_suffix": "_cds_from_genomic.fna.gz",
+      "annotation_pin": "NCBI Homo sapiens Annotation Release 110; input checksum",
+      "official_checksum_file": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/110/GCF_000001405.40_GRCh38.p14/md5checksums.txt",
+        "last_modified": "Fri, 06 Jan 2023 11:18:05 GMT",
+        "etag": null,
+        "path": "docs/commercial_readiness/data/cds_inputs/GCF_000001405.40_GRCh38.p14_md5checksums.txt",
+        "bytes": 205868,
+        "md5": "72cbe763d8fcc744fa88a86fe0528cac",
+        "sha256": "20460fce850f910dc744ee8b77f6ae61389f1be6c33fb66f175985d4ec663ee0"
+      },
+      "files": [
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/110/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_assembly_report.txt",
+          "last_modified": "Fri, 15 Apr 2022 10:10:43 GMT",
+          "etag": null,
+          "path": "docs/commercial_readiness/data/cds_inputs/GCF_000001405.40_GRCh38.p14_assembly_report.txt",
+          "bytes": 79219,
+          "md5": "073e01acec1c43398074c61e3628bf45",
+          "sha256": "dd10b1a30fba2f84e64e6779ce6007e19d9924aaca3b99e72b9ad9cf43686ccc",
+          "official_md5": "073e01acec1c43398074c61e3628bf45"
+        },
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/110/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_cds_from_genomic.fna.gz",
+          "last_modified": "Tue, 12 Apr 2022 11:59:59 GMT",
+          "etag": null,
+          "path": "docs/commercial_readiness/data/cds_inputs/GCF_000001405.40_GRCh38.p14_cds_from_genomic.fna.gz",
+          "bytes": 27872494,
+          "md5": "c69cdc8e9230faedbf710c3c6bc9f9d6",
+          "sha256": "efd3b5dca152353088c76bd45119b399a1569a782b6a3d714be59888c70e3cea",
+          "official_md5": "c69cdc8e9230faedbf710c3c6bc9f9d6"
+        }
+      ]
+    },
+    {
+      "host_id": "s_cerevisiae",
+      "species_taxid": 4932,
+      "legacy_host_taxid": 4932,
+      "organism_taxid": 559292,
+      "organism": "Saccharomyces cerevisiae S288C",
+      "strain": "S288C",
+      "assembly": "GCF_000146045.2",
+      "assembly_name": "R64",
+      "translation_table": 1,
+      "directory": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/",
+      "prefix": "GCF_000146045.2_R64",
+      "format": "fasta",
+      "sequence_suffix": "_cds_from_genomic.fna.gz",
+      "annotation_pin": "SGD R64-5-1 2026-07-10; input checksum",
+      "official_checksum_file": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/md5checksums.txt",
+        "last_modified": "Sat, 11 Jul 2026 00:51:49 GMT",
+        "etag": null,
+        "path": "docs/commercial_readiness/data/cds_inputs/GCF_000146045.2_R64_md5checksums.txt",
+        "bytes": 6046,
+        "md5": "8a1d8c22193c28803703017d10aa4746",
+        "sha256": "faaed4109ac4412d716f2b0bc2dbce15299133671e3f22f2c95a58d3a890347e"
+      },
+      "files": [
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_assembly_report.txt",
+          "last_modified": "Sat, 11 Jul 2026 00:51:46 GMT",
+          "etag": null,
+          "path": "docs/commercial_readiness/data/cds_inputs/GCF_000146045.2_R64_assembly_report.txt",
+          "bytes": 2603,
+          "md5": "dc747ca264896255e63aa1f05d56dcee",
+          "sha256": "6534526baea6bdaae69c1a2ec1339d9f15d4ba0fe65ad58e8579cad3d0af2a0c",
+          "official_md5": "dc747ca264896255e63aa1f05d56dcee"
+        },
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_cds_from_genomic.fna.gz",
+          "last_modified": "Sat, 11 Jul 2026 00:51:46 GMT",
+          "etag": null,
+          "path": "docs/commercial_readiness/data/cds_inputs/GCF_000146045.2_R64_cds_from_genomic.fna.gz",
+          "bytes": 3026445,
+          "md5": "cdd083d7b301e312804ea773f12953d4",
+          "sha256": "462f7658206ed614caeb045c54f3a3fa8ee7f176a88269155de851bbb8834f6a",
+          "official_md5": "cdd083d7b301e312804ea773f12953d4"
+        }
+      ]
+    },
+    {
+      "host_id": "p_pastoris",
+      "species_taxid": 4922,
+      "legacy_host_taxid": 4922,
+      "organism_taxid": 4922,
+      "organism": "Komagataella pastoris",
+      "strain": "ATCC 28485 = CBS 704 = DSMZ 70382",
+      "assembly": "GCA_001708105.1",
+      "assembly_name": "ASM170810v1",
+      "translation_table": 1,
+      "directory": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/708/105/GCA_001708105.1_ASM170810v1/",
+      "prefix": "GCA_001708105.1_ASM170810v1",
+      "format": "fasta",
+      "sequence_suffix": "_cds_from_genomic.fna.gz",
+      "annotation_pin": "Annotation submitted by Massachusetts Institute of Technology 2016-08-12; input checksum",
+      "official_checksum_file": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/708/105/GCA_001708105.1_ASM170810v1/md5checksums.txt",
+        "last_modified": "Sat, 19 Oct 2024 04:22:48 GMT",
+        "etag": null,
+        "path": "docs/commercial_readiness/data/cds_inputs/GCA_001708105.1_ASM170810v1_md5checksums.txt",
+        "bytes": 1130,
+        "md5": "6b014f26011e61a8b6296f6093f809bb",
+        "sha256": "3b1915e454220739be9c262da3a4ae51cf076e2583a83668da41b5d41058428c"
+      },
+      "files": [
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/708/105/GCA_001708105.1_ASM170810v1/GCA_001708105.1_ASM170810v1_assembly_report.txt",
+          "last_modified": "Sat, 19 Oct 2024 04:22:43 GMT",
+          "etag": null,
+          "path": "docs/commercial_readiness/data/cds_inputs/GCA_001708105.1_ASM170810v1_assembly_report.txt",
+          "bytes": 2060,
+          "md5": "2653682efe0301eb459a097ba8b7c57f",
+          "sha256": "ac8c0605742f9dc9cd0d34716dda6184cbe842c3c640d6260a999c8a2e906dfc",
+          "official_md5": "2653682efe0301eb459a097ba8b7c57f"
+        },
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/708/105/GCA_001708105.1_ASM170810v1/GCA_001708105.1_ASM170810v1_cds_from_genomic.fna.gz",
+          "last_modified": "Fri, 22 Dec 2017 13:39:12 GMT",
+          "etag": null,
+          "path": "docs/commercial_readiness/data/cds_inputs/GCA_001708105.1_ASM170810v1_cds_from_genomic.fna.gz",
+          "bytes": 2447431,
+          "md5": "94e41e19f51853f60c0116214283ab9d",
+          "sha256": "e7b1e56acc22303c9ca8ef1ab1ef109d353de43f3e212fcde69902202a2f2320",
+          "official_md5": "94e41e19f51853f60c0116214283ab9d"
+        }
+      ]
+    }
+  ]
+}

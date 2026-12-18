@@ -1,0 +1,42 @@
+[
+  {
+    "id": "linear-forward",
+    "sequence": "ATGAAATAGGAATTC",
+    "topology": "linear",
+    "annotation": {"parts": [[0, 9]], "strand": 1, "expected_sequence": "ATGAAATAG"},
+    "cds": {"parts": [[0, 9]], "strand": 1, "expected_translation": "MK*"},
+    "primer": {"sequence": "ATGAAA", "strand": 1, "parts": [[0, 6]]},
+    "enzyme": "EcoRI",
+    "expected": {"enzyme_sites": 1}
+  },
+  {
+    "id": "circular-cross-origin",
+    "sequence": "CAAAAAAAAAAAAAAAAAAAAAAAAGAATT",
+    "topology": "circular",
+    "annotation": {"parts": [[25, 30], [0, 4]], "strand": 1, "expected_sequence": "GAATTCAAA"},
+    "cds": {"parts": [[25, 30], [0, 4]], "strand": 1, "expected_translation": "EFK"},
+    "primer": {"sequence": "GAATTC", "strand": 1, "parts": [[25, 30], [0, 1]]},
+    "enzyme": "EcoRI",
+    "expected": {"enzyme_sites": 1}
+  },
+  {
+    "id": "linear-reverse-cds",
+    "sequence": "TTATTTCAT",
+    "topology": "linear",
+    "annotation": {"parts": [[0, 9]], "strand": -1, "expected_sequence": "ATGAAATAA"},
+    "cds": {"parts": [[0, 9]], "strand": -1, "expected_translation": "MK*"},
+    "primer": {"sequence": "ATGAAA", "strand": -1, "parts": [[3, 9]]},
+    "enzyme": "EcoRI",
+    "expected": {"enzyme_sites": 0}
+  },
+  {
+    "id": "circular-type-iis-reverse",
+    "sequence": "AAAAAAAAAAAAAAAAAAAAGAGACCAAAAAAAAAAAAAAAAAAAA",
+    "topology": "circular",
+    "annotation": {"parts": [[20, 26]], "strand": 1, "expected_sequence": "GAGACC"},
+    "cds": {"parts": [[20, 26]], "strand": 1, "expected_translation": "ET"},
+    "primer": {"sequence": "GAGACC", "strand": 1, "parts": [[20, 26]]},
+    "enzyme": "BsaI",
+    "expected": {"enzyme_sites": 1, "strand": -1, "fcut": 15, "rcut": 19}
+  }
+]

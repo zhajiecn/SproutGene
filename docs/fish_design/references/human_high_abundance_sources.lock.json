@@ -1,0 +1,39 @@
+{
+  "schema_version": "fish_high_abundance_sources_lock_v1",
+  "taxon_id": 9606,
+  "assembly_context": "GRCh38/hg38; GENCODE Human Release 47 GRCh38.p14",
+  "retrieved_on": "2026-09-24",
+  "sources": {
+    "gtrnadb_hg38_mature": {
+      "path": "raw/hg38-mature-tRNAs.fa",
+      "url": "https://gtrnadb.ucsc.edu/GtRNAdb2/genomes/eukaryota/Hsapi38/hg38-mature-tRNAs.fa",
+      "source_page": "https://gtrnadb.ucsc.edu/GtRNAdb2/genomes/eukaryota/Hsapi38/Hsapi38-seq.html",
+      "last_modified_http": "2019-09-03T20:19:03Z",
+      "sha256": "1b4a5f3be176ca11debbc045ebeb0da12619005669877df428ab8fd533688adc",
+      "expected_records": 432,
+      "meaning": "GtRNAdb high-confidence predicted mature nuclear tRNA; file does not consistently include terminal CCA"
+    },
+    "ncbi_refseq_rrna": {
+      "path": "raw/ncbi_rrna_refseq_2026-09-24.fasta",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+      "sha256": "23710bb626cce6e22f5ab3d92ed1f88261a86513659bef8e6a755924912c7ae4",
+      "expected_records": 25,
+      "accession_groups": {
+        "5S": ["NR_023363.1", "NR_023364.1", "NR_023365.1", "NR_023366.1", "NR_023367.1", "NR_023368.1", "NR_023369.1", "NR_023370.1", "NR_023371.1", "NR_023372.1", "NR_023373.1", "NR_023374.1", "NR_023375.1", "NR_023376.1", "NR_023377.1", "NR_023378.1", "NR_023379.1"],
+        "mature_5_8S_18S_28S_N5": ["NR_003285.3", "NR_003286.4", "NR_003287.4"],
+        "45S_precursor_N1_N5": ["NR_145819.1", "NR_146144.1", "NR_146151.1", "NR_146117.1", "NR_046235.3"]
+      }
+    },
+    "gencode_v47_mito_rna": {
+      "path": "raw/gencode_v47_mito_rna.fasta",
+      "parent_url": "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.transcripts.fa.gz",
+      "parent_source_sha256": "cffa0e4c05569bc7741f8c2f9cf3147ae4962151173ab5ee45abc07c52659060",
+      "extraction": "FASTA header biotype field exactly Mt_rRNA or Mt_tRNA",
+      "sha256": "7aab98baf02eab3a7e65d19dcb80f8ca4a0447051078f500805e9121871321d0",
+      "expected_records": 24,
+      "expected_mt_rrna": 2,
+      "expected_mt_trna": 22
+    }
+  },
+  "derivation_rule": "Keep each source sequence; for every tRNA lacking terminal CCA, append the shortest suffix needed to end in CCA and retain it as a separately identified derived record. No nucleotide modifications or sample variants are inferred."
+}

@@ -1,0 +1,146 @@
+{
+  "format": "sgene",
+  "version": "1.4",
+  "document_kind": "sequence",
+  "created": "2026-09-29T08:01:41.756392+00:00",
+  "sequence": {
+    "name": "人工环状DNA示例",
+    "id": "HELP_SYNTHETIC_DNA",
+    "description": "Artificial software teaching example; no experimental validation",
+    "length": 1500,
+    "bases": "TGTCTCGTAAGTTTTCACTTCCGGTCACTTGGCTTCAGATGCGTTTCACCGAATTCACGGCCCCGTGCAATCGTAACAGCATGGTGCGCTATAAAACGATATGGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTGCTTAAATTACGATTCTCTGCGAATCTCGCGCAGATAAAAGGTGAGGCATTGCCACCGACGATCGTCTTTCTAAGTCTCGAGCTACAAGCGAGCTCCTTAGCAATAAGTCCTCGCGTTTCCGGCGCTTACATAGGTGTGTATCATGTACCCAACTATAGAACCCAGTAATTGGCGCCCCTCTTTGGAGGATATGCCTCCGAAACTCTTAAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCCATTGGCTCCCGCATTTTAAGGGGACACCACGCCCATGAGATAAACCTTAAACCAGTTTTCCAAGTTTACTGTTTGGCCACAGAGAGGTCTTGTTCAAACGTGGTAAGGCCTGAGTGGCCGTCACGGTGCTTTTATTAGACTCCGCTCTATGGCTCTACCCGACGGCGGTATCTAATCGATTATATATTGGACCCCTGCGTTCGGCCCCGCGCAGGTCCCAAGGGTAGTTAACTCCTTATCGAGAGTGGCCTTGACCCGGGTAAATCCACTGTTAAAAGGGTGGGGCCCCCTCCATTTCTGGTCGAATCGTATCAGGCTGCCGGTGGCAAACCAAACGTAAACTCTCTATGTTAGAGACGCTACGTATGTACCAGCATTACTCGTATGGATCACGCCGACCTGTCTAACCCTCTGCCTGCGCCAGCACTAGTCACAATGCGACACGATTCGCACAAGAGGGGCAGTATTTTCATAGCAATATTCACCGACAGCGTATGGCACATCACACTATATTTTTGACGACATCGAACAATAGAATCCTGGGAGACGACCTCACCAGTTGAACGTATGTATTGTGAGAGTCATTGCTTAACTGGTGCAGGAAGTACCACACGTCTTGTGGAGCTCTGATATCCAGAACTGTACTATCATTCGTCGTAACCGCTGCGTCTGAACTAAGCTTTGCGCGGGCAACATCTATATCTCGCTGTCCCGAACGTCTT",
+    "circular": true,
+    "molecule_type": "DNA",
+    "annotations": {
+      "molecule_type": "DNA",
+      "topology": "circular"
+    },
+    "letter_annotations": {}
+  },
+  "features": [
+    {
+      "type": "CDS",
+      "id": "<unknown id>",
+      "location": {
+        "kind": "simple",
+        "start": {
+          "type": "ExactPosition",
+          "position": 100
+        },
+        "end": {
+          "type": "ExactPosition",
+          "position": 400
+        },
+        "strand": 1,
+        "ref": null,
+        "ref_db": null
+      },
+      "qualifiers": {
+        "label": [
+          "正向示例 CDS"
+        ],
+        "codon_start": [
+          "1"
+        ],
+        "transl_table": [
+          "1"
+        ]
+      }
+    },
+    {
+      "type": "CDS",
+      "id": "<unknown id>",
+      "location": {
+        "kind": "simple",
+        "start": {
+          "type": "ExactPosition",
+          "position": 600
+        },
+        "end": {
+          "type": "ExactPosition",
+          "position": 780
+        },
+        "strand": -1,
+        "ref": null,
+        "ref_db": null
+      },
+      "qualifiers": {
+        "label": [
+          "反向示例 CDS"
+        ],
+        "codon_start": [
+          "1"
+        ],
+        "transl_table": [
+          "1"
+        ]
+      }
+    },
+    {
+      "type": "promoter",
+      "id": "<unknown id>",
+      "location": {
+        "kind": "simple",
+        "start": {
+          "type": "ExactPosition",
+          "position": 400
+        },
+        "end": {
+          "type": "ExactPosition",
+          "position": 480
+        },
+        "strand": 1,
+        "ref": null,
+        "ref_db": null
+      },
+      "qualifiers": {
+        "label": [
+          "示例启动子"
+        ]
+      }
+    },
+    {
+      "type": "misc_feature",
+      "id": "<unknown id>",
+      "location": {
+        "kind": "compound",
+        "operator": "join",
+        "parts": [
+          {
+            "kind": "simple",
+            "start": {
+              "type": "ExactPosition",
+              "position": 1470
+            },
+            "end": {
+              "type": "ExactPosition",
+              "position": 1500
+            },
+            "strand": 1,
+            "ref": null,
+            "ref_db": null
+          },
+          {
+            "kind": "simple",
+            "start": {
+              "type": "ExactPosition",
+              "position": 0
+            },
+            "end": {
+              "type": "ExactPosition",
+              "position": 90
+            },
+            "strand": 1,
+            "ref": null,
+            "ref_db": null
+          }
+        ]
+      },
+      "qualifiers": {
+        "label": [
+          "跨原点示例片段"
+        ]
+      }
+    }
+  ]
+}

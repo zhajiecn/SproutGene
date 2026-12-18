@@ -1,0 +1,22 @@
+{
+  "contract_version": 1,
+  "mutations": [
+    "empty_read",
+    "rna_U",
+    "gap_in_raw",
+    "quality_length",
+    "negative_quality",
+    "boolean_quality",
+    "quality_over_255",
+    "empty_trim",
+    "trim_outside",
+    "bad_hash",
+    "duplicate_read_id",
+    "unknown_schema",
+    "boolean_revision",
+    "bad_peak",
+    "unequal_channels",
+    "unknown_model_field"
+  ],
+  "scope": "Examples with malformed present data rejected by future typed model; valid missing data allowed explicitly"
+}

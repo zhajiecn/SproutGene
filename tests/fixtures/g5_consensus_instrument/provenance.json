@@ -1,0 +1,31 @@
+{
+  "version": "Biopython tag biopython-187",
+  "retrieved_date": "2026-10-04",
+  "scope": "Public instrument-format parser fixtures only; not independently confirmed sample/reference consensus truth",
+  "sources": [
+    {
+      "file": "3730.ab1",
+      "url": "https://raw.githubusercontent.com/biopython/biopython/biopython-187/Tests/Abi/3730.ab1",
+      "sha256": "e4663e4db40232576ccdda5b878dddb01ef80a3d1b032941ba053146ce53f77b",
+      "bytes": 299987
+    },
+    {
+      "file": "310.ab1",
+      "url": "https://raw.githubusercontent.com/biopython/biopython/biopython-187/Tests/Abi/310.ab1",
+      "sha256": "0a395d39520d24a89af4c77dd55fd7fb632e732a6da807ceb6ead0c2465cb887",
+      "bytes": 222099
+    },
+    {
+      "file": "upstream_test_SeqIO_AbiIO.py",
+      "url": "https://raw.githubusercontent.com/biopython/biopython/biopython-187/Tests/test_SeqIO_AbiIO.py",
+      "sha256": "176596db165951ef83fc9b1a5cde0dff32f78983cc7977075eb14e8dac7d3b28",
+      "bytes": 577980
+    },
+    {
+      "file": "LICENSE.rst",
+      "url": "https://raw.githubusercontent.com/biopython/biopython/biopython-187/LICENSE.rst",
+      "sha256": "11d1ebcaad2eb9f0f09a3df1deb4aca99a4da366ae9ae70f828c7447a24de453",
+      "bytes": 3267
+    }
+  ]
+}

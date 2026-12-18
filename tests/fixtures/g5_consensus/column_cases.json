@@ -1,0 +1,366 @@
+{
+  "contract_version": 1,
+  "quality_cutoff": 20,
+  "cases": [
+    {
+      "id": "C01_uncovered",
+      "reference_base": "T",
+      "observations": [],
+      "expected_base": "N",
+      "expected_state": "uncovered"
+    },
+    {
+      "id": "C02_single_high",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "A",
+      "expected_state": "single_high_quality"
+    },
+    {
+      "id": "C03_bidirectional",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "A",
+          "quality": 35,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "A",
+      "expected_state": "bidirectional_support"
+    },
+    {
+      "id": "C04_same_direction",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "C",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "C",
+          "quality": 35,
+          "strand": 1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "C",
+      "expected_state": "same_direction_support"
+    },
+    {
+      "id": "C05_high_conflict",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "G",
+          "quality": 30,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "R",
+      "expected_state": "high_quality_conflict"
+    },
+    {
+      "id": "C06_no_majority_override",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "C",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "C",
+          "quality": 35,
+          "strand": -1,
+          "mixed": false
+        },
+        {
+          "source_id": "r3",
+          "base": "T",
+          "quality": 20,
+          "strand": 1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "Y",
+      "expected_state": "high_quality_conflict"
+    },
+    {
+      "id": "C07_low_only",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": 19,
+          "strand": 1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "N",
+      "expected_state": "low_quality_only"
+    },
+    {
+      "id": "C08_boundary_Q20",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "G",
+          "quality": 20,
+          "strand": 1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "G",
+      "expected_state": "single_high_quality"
+    },
+    {
+      "id": "C09_plain_single",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": null,
+          "strand": 1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "A",
+      "expected_state": "quality_unknown"
+    },
+    {
+      "id": "C10_plain_agree",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": null,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "A",
+          "quality": null,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "A",
+      "expected_state": "quality_unknown"
+    },
+    {
+      "id": "C11_plain_conflict",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": null,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "C",
+          "quality": null,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "M",
+      "expected_state": "unresolved_quality_conflict"
+    },
+    {
+      "id": "C12_high_plain_conflict",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "C",
+          "quality": null,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "M",
+      "expected_state": "unresolved_quality_conflict"
+    },
+    {
+      "id": "C13_low_disagreement",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "A",
+          "quality": 30,
+          "strand": -1,
+          "mixed": false
+        },
+        {
+          "source_id": "r3",
+          "base": "C",
+          "quality": 10,
+          "strand": 1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "A",
+      "expected_state": "bidirectional_support"
+    },
+    {
+      "id": "C14_duplicate_source",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": 30,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "A",
+      "expected_state": "single_high_quality"
+    },
+    {
+      "id": "C15_N_not_vote",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "N",
+          "quality": 40,
+          "strand": 1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "N",
+      "expected_state": "ambiguous_only"
+    },
+    {
+      "id": "C16_mixed_peak",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "A",
+          "quality": 40,
+          "strand": 1,
+          "mixed": true
+        }
+      ],
+      "expected_base": "N",
+      "expected_state": "mixed_peak_only"
+    },
+    {
+      "id": "C17_quality_zero",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r1",
+          "base": "G",
+          "quality": 0,
+          "strand": 1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "N",
+      "expected_state": "low_quality_only"
+    },
+    {
+      "id": "C18_four_way",
+      "reference_base": "T",
+      "observations": [
+        {
+          "source_id": "r0",
+          "base": "A",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r1",
+          "base": "C",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "G",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r3",
+          "base": "T",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        }
+      ],
+      "expected_base": "N",
+      "expected_state": "high_quality_conflict"
+    }
+  ]
+}

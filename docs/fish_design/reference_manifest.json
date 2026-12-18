@@ -1,0 +1,72 @@
+{
+  "manifest_version": "fish_reference_manifest_v1",
+  "frozen_on": "2026-09-23",
+  "reference_species": {
+    "scientific_name": "Homo sapiens",
+    "ncbi_taxon_id": 9606,
+    "role": "first_public_validation_species_only"
+  },
+  "public_target_fixture": {
+    "id": "human_ACTB_NM_001101.5",
+    "status": "downloaded_and_sequence_verified",
+    "accession_version": "NM_001101.5",
+    "gene_symbol": "ACTB",
+    "gene_id_ncbi": "60",
+    "sequence_representation": "cdna_t",
+    "topology": "linear",
+    "length_nt": 1812,
+    "fasta_path": "fixtures/ACTB_NM_001101.5.fasta",
+    "source_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NM_001101.5&rettype=fasta&retmode=text",
+    "record_url": "https://www.ncbi.nlm.nih.gov/nuccore/NM_001101.5",
+    "sequence_sha256_uppercase_t": "f0b97a3e13dbfab10737c0d8ff56874ff0a3e2d8a48c1f985449701a4fbf9f4e",
+    "file_sha256": "7b2a35bd7f51eeabe624ae5e38bd68c4d869a27d5d4740743d41ad3c5394b906",
+    "mane_ensembl_transcript_version": "ENST00000646664.1",
+    "mane_mapping_source": "NCBI NM_001101.5 GenBank flatfile comment",
+    "background_sequence_equivalence_checked": false,
+    "allowed_target_ids_after_mapping_verification": ["ENST00000646664.1"]
+  },
+  "planned_full_background": {
+    "id": "gencode_human_v47_grch38p14_chr_transcripts",
+    "status": "selected_not_downloaded_not_indexed",
+    "release": "GENCODE Human Release 47",
+    "assembly": "GRCh38.p14",
+    "content": "all transcript sequences on reference chromosomes, not coding-only subset",
+    "url": "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.transcripts.fa.gz",
+    "source_page": "https://www.gencodegenes.org/human/release_47.html",
+    "download_sha256": null,
+    "uncompressed_fasta_sha256": null,
+    "sequence_count": null,
+    "index_tool_version": null,
+    "id_mapping_status": "pending_refseq_to_gencode_sequence_comparison",
+    "usable_for_screened_status": false
+  },
+  "other_background_classes": {
+    "rrna": "not_covered_by_full_background_claim; independent source pending F2",
+    "trna": "not_covered_by_full_background_claim; independent source pending F2",
+    "sample_specific_variants": "not_covered; user-supplied data would require separate manifest"
+  },
+  "synthetic_background_fixture": {
+    "id": "fish_synthetic_background_v1",
+    "status": "local_fixture_verified",
+    "fasta_path": "fixtures/synthetic_background.fasta",
+    "file_sha256": "40fb9190dd5f71239dc5bf4d18353b9aacedf8e0e49b0b42168f12dad1433d6c",
+    "sequence_count": 4,
+    "allowed_target_ids": ["tx_target.1"],
+    "includes_forbidden_same_gene_isoform": true,
+    "includes_forbidden_exact_paralog": true,
+    "includes_high_abundance_control": true,
+    "not_a_real_transcriptome": true
+  },
+  "contract_fixture": {
+    "path": "fixtures/f0_cases.json",
+    "file_sha256": "746db0f484eb22f3e8e900de9aa16bf60bb4649a60bc0b18d0d900e7f14b305f",
+    "schema_version": "fish_f0_fixture_v1"
+  },
+  "f2_entry_gate": [
+    "download full selected transcriptome and verify checksum",
+    "build versioned transcript ID mapping and confirm NM_001101.5/ENST00000646664.1 sequence identity",
+    "record rRNA/tRNA coverage explicitly",
+    "build local search index and verify expected target hit",
+    "keep screened=false while any required background is missing or truncated"
+  ]
+}

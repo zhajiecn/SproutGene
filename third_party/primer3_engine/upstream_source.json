@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "retrieved_at_utc": "2026-10-07T16:05:32.102535+00:00",
+  "repository": "https://github.com/primer3-org/primer3",
+  "tag": "v2.6.1",
+  "tag_resolution_method": "git ls-remote official public repository refs/tags/v2.6.1",
+  "commit": "7f9f17d6012f404e83bbf0f931a4d06eb4af465b",
+  "source_url": "https://codeload.github.com/primer3-org/primer3/tar.gz/7f9f17d6012f404e83bbf0f931a4d06eb4af465b",
+  "archive": "third_party/primer3_engine/archives/primer3-v2.6.1-7f9f17d6012f404e83bbf0f931a4d06eb4af465b.tar.gz",
+  "archive_sha256": "c981e42765ceb525f56607c6a7cf989ac5068483731c6e083b1e9fb22816463b",
+  "archive_size_bytes": 32862705,
+  "license_primary": "GPL-2.0-or-later; Amplicon3 GPL-3.0-or-later; per-file notices retained",
+  "github_api_status": "403 public rate limit; no credentials used; resolved via public git transport"
+}

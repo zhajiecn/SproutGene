@@ -1,0 +1,134 @@
+{
+  "contract_version": 1,
+  "scope": "Handwritten exact-placement subcases, not complete affine or near-optimal mapper tests; short fixture override only",
+  "cases": [
+    {
+      "id": "P01_forward",
+      "reference": "ATGCCAGTTCGA",
+      "read": "ATGCCA",
+      "topology": "linear",
+      "expected": [
+        [
+          0,
+          6,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "P02_reverse",
+      "reference": "ATGCCAGTTCGA",
+      "read": "TCGAAC",
+      "topology": "linear",
+      "expected": [
+        [
+          6,
+          6,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "P03_repeat",
+      "reference": "ATGCCATGCC",
+      "read": "ATGCC",
+      "topology": "linear",
+      "expected": [
+        [
+          0,
+          5,
+          1
+        ],
+        [
+          5,
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "P04_palindrome",
+      "reference": "TGAATTCC",
+      "read": "GAATTC",
+      "topology": "linear",
+      "expected": [
+        [
+          1,
+          6,
+          1
+        ],
+        [
+          1,
+          6,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "P05_origin_forward",
+      "reference": "ATGCCAGTTCGA",
+      "read": "GAATGC",
+      "topology": "circular",
+      "expected": [
+        [
+          10,
+          6,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "P06_origin_reverse",
+      "reference": "ATGCCAGTTCGA",
+      "read": "GCATTC",
+      "topology": "circular",
+      "expected": [
+        [
+          10,
+          6,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "P07_linear_no_wrap",
+      "reference": "ATGCCAGTTCGA",
+      "read": "GAATGC",
+      "topology": "linear",
+      "expected": []
+    },
+    {
+      "id": "P08_whole_circle",
+      "reference": "ATGCCA",
+      "read": "ATGCCA",
+      "topology": "circular",
+      "expected": [
+        [
+          0,
+          6,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "P09_duplicate_lap",
+      "reference": "ATGCCA",
+      "read": "CCAATG",
+      "topology": "circular",
+      "expected": [
+        [
+          3,
+          6,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "P10_no_hit",
+      "reference": "ATGCCAGTTCGA",
+      "read": "GGGGGG",
+      "topology": "linear",
+      "expected": []
+    }
+  ]
+}

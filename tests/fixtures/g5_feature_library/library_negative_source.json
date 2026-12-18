@@ -1,0 +1,39 @@
+{
+  "format": "sproutgene.feature_templates",
+  "schema_version": 1,
+  "library_revision": 1,
+  "templates": [
+    {
+      "template_id": "5ca20b5e-79b3-4a8c-bcb3-7f8590370002",
+      "template_version": 1,
+      "name": "合成负链来源模板",
+      "sequence": "AACCGT",
+      "sequence_sha256": "85796bb240c34a7e857f022e7cc28b832253e550e0c7e7a8228cdc4de9c3e4d8",
+      "feature_type": "promoter",
+      "strand_policy": "oriented",
+      "sequence_orientation": "feature_5to3",
+      "qualifiers": {
+        "note": [
+          "合成验收夹具，不代表真实启动子功能"
+        ]
+      },
+      "source": {
+        "kind": "feature",
+        "project_id": "G5-source-negative",
+        "sequence_version": "G5-source-negative:0",
+        "sequence_sha256": "da5762f5dd4002f9cd3e6d14189eece384f561565f3db54744d1dbaea98a6fd4",
+        "parts": [
+          {
+            "start0": 2,
+            "end0": 8
+          }
+        ],
+        "strand": -1,
+        "excluded_qualifiers": {},
+        "sequence_length": 10
+      },
+      "created_at": "2026-10-02T00:00:00Z",
+      "updated_at": "2026-10-02T00:00:00Z"
+    }
+  ]
+}

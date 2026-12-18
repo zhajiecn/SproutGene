@@ -1,0 +1,171 @@
+{
+  "contract_version": 1,
+  "cases": [
+    {
+      "id": "M01_uncovered_mask",
+      "reference": "ATGCCAGTTCGA",
+      "aligned_reference": "ATGCCAGTTCGA",
+      "aligned_product": "NNGCCAGTTCNN",
+      "expected_product": "NNGCCAGTTCNN",
+      "expected_map": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "M02_insertion",
+      "reference": "ATGCCAGT",
+      "aligned_reference": "ATGC-CAGT",
+      "aligned_product": "ATGCTCAGT",
+      "expected_product": "ATGCTCAGT",
+      "expected_map": [
+        0,
+        1,
+        2,
+        3,
+        null,
+        4,
+        5,
+        6,
+        7
+      ],
+      "event": {
+        "kind": "insertion",
+        "anchor0": 4,
+        "sequence": "T",
+        "flanks0": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "M03_deletion",
+      "reference": "ATGCCAGT",
+      "aligned_reference": "ATGCCAGT",
+      "aligned_product": "ATGC-AGT",
+      "expected_product": "ATGCAGT",
+      "expected_map": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        7
+      ],
+      "event": {
+        "kind": "deletion",
+        "start0": 4,
+        "end0": 5,
+        "flanks0": [
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "id": "M04_origin_lift",
+      "reference": "ATGCCAGTTCGA",
+      "aligned_reference": "GAATGC",
+      "aligned_product": "GAATGC",
+      "expected_product": "GAATGC",
+      "expected_map": [
+        10,
+        11,
+        0,
+        1,
+        2,
+        3
+      ],
+      "lifted_start0": 10,
+      "scope": "Cross-origin read evidence only; full product remains reference-origin projection"
+    },
+    {
+      "id": "M05_reverse_raw_index",
+      "raw_sequence": "TCGAACTG",
+      "trim0": [
+        1,
+        7
+      ],
+      "strand": -1,
+      "expected_oriented": "AGTTCG",
+      "expected_raw_indices": [
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "phred": [
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "expected_oriented_phred": [
+        47,
+        46,
+        45,
+        44,
+        43,
+        42
+      ],
+      "peak_locations": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17,
+        20,
+        23
+      ],
+      "expected_peak_samples": [
+        20,
+        17,
+        14,
+        11,
+        8,
+        5
+      ]
+    },
+    {
+      "id": "M06_low_ends",
+      "raw_sequence": "ATGCCAGT",
+      "phred": [
+        5,
+        19,
+        20,
+        35,
+        10,
+        20,
+        19,
+        5
+      ],
+      "expected_trim0": [
+        2,
+        6
+      ],
+      "expected_kept": "GCCA",
+      "expected_low_internal_raw_indices": [
+        4
+      ]
+    }
+  ]
+}

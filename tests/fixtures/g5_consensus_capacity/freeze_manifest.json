@@ -1,0 +1,23 @@
+{
+  "profile": "capacity-baseline-v1-public",
+  "case_count": 25,
+  "hashes": {
+    "tests/fixtures/g5_consensus_capacity/cases.json": "eb88f63b824e08b68521f67b66676a7410348429d8051b494fb873bee545233b"
+  },
+  "scientific_truth": false,
+  "default_limits": {
+    "max_reference_bases": 20000,
+    "max_read_bases": 2000,
+    "max_sources": 32,
+    "max_candidates": 32,
+    "max_direction_cells": 25000000,
+    "max_total_cells": 100000000,
+    "max_matrix_bytes": 536870912,
+    "max_traceback_nodes": 200000,
+    "max_frontier_nodes": 100000,
+    "task_timeout_seconds": 120,
+    "read_timeout_seconds": 30,
+    "max_file_bytes": 20971520,
+    "max_evidence_bytes": 67108864
+  }
+}

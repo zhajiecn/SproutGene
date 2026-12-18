@@ -1,0 +1,191 @@
+{
+  "contract_version": 1,
+  "scope": "Handwritten event decision subcases, not indel alignment engine",
+  "cases": [
+    {
+      "id": "E01_insert_bidirectional",
+      "kind": "insertion",
+      "support": [
+        {
+          "source_id": "r1",
+          "base": "T",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "T",
+          "quality": 30,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "both_flanks_high": true,
+      "unique": true,
+      "spanning_disagreement": false,
+      "expected": "auto_supported"
+    },
+    {
+      "id": "E02_delete_bidirectional",
+      "kind": "deletion",
+      "support": [
+        {
+          "source_id": "r1",
+          "base": "-",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "-",
+          "quality": 30,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "both_flanks_high": true,
+      "unique": true,
+      "spanning_disagreement": false,
+      "expected": "auto_supported"
+    },
+    {
+      "id": "E03_single",
+      "kind": "insertion",
+      "support": [
+        {
+          "source_id": "r1",
+          "base": "T",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        }
+      ],
+      "both_flanks_high": true,
+      "unique": true,
+      "spanning_disagreement": false,
+      "expected": "needs_review"
+    },
+    {
+      "id": "E04_spanning_conflict",
+      "kind": "deletion",
+      "support": [
+        {
+          "source_id": "r1",
+          "base": "-",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "-",
+          "quality": 30,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "both_flanks_high": true,
+      "unique": true,
+      "spanning_disagreement": true,
+      "expected": "needs_review"
+    },
+    {
+      "id": "E05_missing_flank",
+      "kind": "deletion",
+      "support": [
+        {
+          "source_id": "r1",
+          "base": "-",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "-",
+          "quality": 30,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "both_flanks_high": false,
+      "unique": true,
+      "spanning_disagreement": false,
+      "expected": "needs_review"
+    },
+    {
+      "id": "E06_repeat_gap",
+      "kind": "insertion",
+      "support": [
+        {
+          "source_id": "r1",
+          "base": "T",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "T",
+          "quality": 30,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "both_flanks_high": true,
+      "unique": false,
+      "spanning_disagreement": false,
+      "expected": "needs_review"
+    },
+    {
+      "id": "E07_quality_missing",
+      "kind": "insertion",
+      "support": [
+        {
+          "source_id": "r1",
+          "base": "T",
+          "quality": null,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r2",
+          "base": "T",
+          "quality": null,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "both_flanks_high": true,
+      "unique": true,
+      "spanning_disagreement": false,
+      "expected": "needs_review"
+    },
+    {
+      "id": "E08_duplicate_source",
+      "kind": "insertion",
+      "support": [
+        {
+          "source_id": "r1",
+          "base": "T",
+          "quality": 30,
+          "strand": 1,
+          "mixed": false
+        },
+        {
+          "source_id": "r1",
+          "base": "T",
+          "quality": 30,
+          "strand": -1,
+          "mixed": false
+        }
+      ],
+      "both_flanks_high": true,
+      "unique": true,
+      "spanning_disagreement": false,
+      "expected": "needs_review"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": "fish_f0_fixture_v1",
+  "coordinate_system": "zero_based_half_open",
+  "orientation_cases": [
+    {
+      "id": "rna_nonpal_20",
+      "representation": "rna_u",
+      "raw_sequence": "AUGCCAUUGAAGCUACGUAA",
+      "region": [0, 20],
+      "expected_target_rna": "AUGCCAUUGAAGCUACGUAA",
+      "expected_target_t": "ATGCCATTGAAGCTACGTAA",
+      "expected_aligned_probe_3to5_dna": "TACGGTAACTTCGATGCATT",
+      "expected_probe_5to3_dna": "TTACGTAGCTTCAATGGCAT",
+      "expected_display_interval": [1, 20]
+    },
+    {
+      "id": "cdna_same_target",
+      "representation": "cdna_t",
+      "raw_sequence": "ATGCCATTGAAGCTACGTAA",
+      "region": [0, 20],
+      "expected_target_rna": "AUGCCAUUGAAGCUACGUAA",
+      "expected_target_t": "ATGCCATTGAAGCTACGTAA",
+      "expected_aligned_probe_3to5_dna": "TACGGTAACTTCGATGCATT",
+      "expected_probe_5to3_dna": "TTACGTAGCTTCAATGGCAT",
+      "expected_display_interval": [1, 20]
+    }
+  ],
+  "rejection_cases": [
+    {
+      "id": "mixed_u_t",
+      "representation": "rna_u",
+      "raw_sequence": "AUGCTAUUGAAGCUACGUAA",
+      "expected_reason": "mixed_u_t_requires_explicit_correction"
+    },
+    {
+      "id": "invalid_character",
+      "representation": "rna_u",
+      "raw_sequence": "AUGCXAUUGAAGCUACGUAA",
+      "expected_reason": "invalid_character"
+    },
+    {
+      "id": "ambiguous_position_kept",
+      "representation": "rna_u",
+      "raw_sequence": "AUGCNAUUGAAGCUACGUAA",
+      "region": [0, 20],
+      "expected_reason": "ambiguous_base",
+      "expected_length_after_normalization": 20,
+      "expected_ambiguous_zero_based_positions": [4]
+    },
+    {
+      "id": "circular_rna_unsupported",
+      "representation": "rna_u",
+      "raw_sequence": "AUGCCAUUGAAGCUACGUAA",
+      "topology": "circular",
+      "expected_reason": "unsupported_topology"
+    }
+  ],
+  "source_mapping_cases": [
+    {
+      "id": "negative_strand_feature",
+      "genomic_dna_5to3": "TTTACGTCATGGAAA",
+      "segments_zero_based_half_open": [[3, 12]],
+      "strand": -1,
+      "expected_extracted_rna_5to3": "CCAUGACGU",
+      "expected_source_bases_zero_based_in_transcript_order": [11, 10, 9, 8, 7, 6, 5, 4, 3]
+    },
+    {
+      "id": "negative_strand_spliced_feature",
+      "genomic_dna_5to3": "AACGATTCGTTGCAAA",
+      "segments_zero_based_half_open": [[2, 6], [10, 14]],
+      "strand": -1,
+      "expected_extracted_rna_5to3": "UGCAAUCG",
+      "expected_source_bases_zero_based_in_transcript_order": [13, 12, 11, 10, 5, 4, 3, 2]
+    }
+  ],
+  "background_cases": [
+    {
+      "id": "synthetic_complete_with_forbidden_exact",
+      "manifest_id": "fish_synthetic_background_v1",
+      "expected_target_id": "tx_target.1",
+      "allowed_target_ids": ["tx_target.1"],
+      "forbidden_exact_id": "tx_paralog.1",
+      "forbidden_isoform_id": "tx_isoform.1",
+      "expected_status": "hard_reject_forbidden_exact"
+    },
+    {
+      "id": "background_missing",
+      "manifest_id": null,
+      "expected_status": "incomplete",
+      "must_not_report": "screened"
+    }
+  ]
+}

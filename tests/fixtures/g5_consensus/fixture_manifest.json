@@ -1,0 +1,15 @@
+{
+  "forward_synthetic.ab1": "a546408b093724b4fd7fd312b7aee6e0bdbd33f1cc3fab456c4d86c46b2d2c22",
+  "reverse_synthetic.ab1": "31a59e3a0cbbf1f49b4572d4245aa2195b40a30523c66460a5222239cb8dee45",
+  "missing_quality_synthetic.ab1": "b78b3d488e72a6937b7bf9cc582a157de7551e7ee07c78dfddd738a2b9f387d1",
+  "missing_trace_synthetic.ab1": "616768ced9736c20aa631adf4fbf45aa66f00e288a8d4981321d404a4ef739f6",
+  "reads_plain.fasta": "70c7844b3790df3d63fb18342997136ee089ccc23202ea432b1a1e2da7fe52d1",
+  "reads_example.json": "c620d253f2886c17de0478c969fa5ad0661bedf7dc42f843e71148c17f8a1a5e",
+  "placement_cases.json": "3b12094b0f3ced72bc44da7ebc5f9f82fd82799f1f15fda33cce261061d1f7b1",
+  "column_cases.json": "1fdba591d5062d56a2d79b318704ece00ec243f0c66942014017869a9ba43b05",
+  "mapping_cases.json": "b0af71628684a282a33efa13ddee911f941869775eb1bea7724612eb6990d933",
+  "invalid_read_cases.json": "24482674f94c30d967c39b88cd258b611dca4c850f4594977351722c9c30d525",
+  "indel_cases.json": "2272153620e6a079579edc31c00651516638a7a1be81e08834b4764bb5264a56",
+  "acceptance_scenarios.json": "7d836bb9bca311b96301006da3b0804c886947d51487079f106a7eb52f003ba3",
+  "bundle_example.json": "4ccc34013b72dc0216500689c0c4964034c54f5b74c10059b0a1f87778123702"
+}

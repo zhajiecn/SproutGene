@@ -1,0 +1,36 @@
+{
+  "version": "6.11.1",
+  "archives": [
+    {
+      "filename": "pyside-setup-everywhere-src-6.11.1.tar.xz",
+      "bytes": 17963432,
+      "sha256": "6ffd9835bb0dd2c56f061d62f1616bb1707cfc0202b80e3165d6be087f3965e2",
+      "official_archive_url": "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.11.1-src/pyside-setup-everywhere-src-6.11.1.tar.xz",
+      "recipient_path": "SproutGene-QtCorrespondingSource-6.11.1/archives/pyside-setup-everywhere-src-6.11.1.tar.xz"
+    },
+    {
+      "filename": "qtbase-everywhere-src-6.11.1.tar.xz",
+      "bytes": 50648500,
+      "sha256": "d9594a31228aa23ad6b531719a29b45f0f3989fe6c136d45767ea179f233c1ac",
+      "official_archive_url": "https://download.qt.io/official_releases/qt/6.11/6.11.1/submodules/qtbase-everywhere-src-6.11.1.tar.xz",
+      "recipient_path": "SproutGene-QtCorrespondingSource-6.11.1/archives/qtbase-everywhere-src-6.11.1.tar.xz"
+    },
+    {
+      "filename": "qtsvg-everywhere-src-6.11.1.tar.xz",
+      "bytes": 2336944,
+      "sha256": "7f3cf02f4824bf03c2c5859ea6db173bf1482a1daf24e6cdf7bc78cfa26a8a94",
+      "official_archive_url": "https://download.qt.io/official_releases/qt/6.11/6.11.1/submodules/qtsvg-everywhere-src-6.11.1.tar.xz",
+      "recipient_path": "SproutGene-QtCorrespondingSource-6.11.1/archives/qtsvg-everywhere-src-6.11.1.tar.xz"
+    },
+    {
+      "filename": "qtimageformats-everywhere-src-6.11.1.tar.xz",
+      "bytes": 2032792,
+      "sha256": "b2bf6c6845ac175ed7f819145483ba4676f617aaa6a5012c8efee63c8bbac413",
+      "official_archive_url": "https://download.qt.io/official_releases/qt/6.11/6.11.1/submodules/qtimageformats-everywhere-src-6.11.1.tar.xz",
+      "recipient_path": "SproutGene-QtCorrespondingSource-6.11.1/archives/qtimageformats-everywhere-src-6.11.1.tar.xz"
+    }
+  ],
+  "source_location": "Application sibling source delivery folder; supply both together",
+  "signing_scope": "ad-hoc macOS arm64 only; future signing/channel must be revalidated",
+  "not_whole_app_closed_source_license_clearance": true
+}

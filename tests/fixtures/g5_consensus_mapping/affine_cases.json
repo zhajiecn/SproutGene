@@ -1,0 +1,2455 @@
+{
+  "contract_version": 1,
+  "oracle": "interval/edit-path exhaustive enumeration",
+  "seed": 510042,
+  "synthetic_short_read_parameters": true,
+  "parameters": {
+    "match": 2,
+    "mismatch": -3,
+    "gap_open": -2,
+    "gap_extend": -1,
+    "ambiguous": 0,
+    "near_score_delta": 2,
+    "min_aligned_bases": 1,
+    "min_identity": 0.5,
+    "profile": "sanger-reference-consensus-v1"
+  },
+  "cases": [
+    {
+      "id": "MAP01",
+      "reference": "ACGT",
+      "query": "AGT",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "==I",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": -1,
+          "operations": "==D=",
+          "score": 4.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "=D==",
+          "score": 4.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "I==",
+          "score": 2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP02",
+      "reference": "AAAA",
+      "query": "AAA",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "===",
+          "score": 6.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "==D=",
+          "score": 4.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "=D==",
+          "score": 4.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "===",
+          "score": 6.0
+        }
+      ]
+    },
+    {
+      "id": "MAP03",
+      "reference": "ACAC",
+      "query": "ACA",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "===",
+          "score": 6.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "===",
+          "score": 6.0
+        }
+      ]
+    },
+    {
+      "id": "MAP04",
+      "reference": "ATGC",
+      "query": "NGC",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "UD==",
+          "score": 2.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "U==",
+          "score": 4.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "==I",
+          "score": 2.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "I==",
+          "score": 2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP05",
+      "reference": "ATGC",
+      "query": "ATGC",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "====",
+          "score": 8.0
+        },
+        {
+          "start0": 2,
+          "span": 4,
+          "strand": -1,
+          "operations": "====",
+          "score": 8.0
+        }
+      ]
+    },
+    {
+      "id": "MAP06",
+      "reference": "AGCT",
+      "query": "AGCT",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": -1,
+          "operations": "====",
+          "score": 8.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "====",
+          "score": 8.0
+        }
+      ]
+    },
+    {
+      "id": "MAP07",
+      "reference": "AACG",
+      "query": "AAG",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "==I",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "==D=",
+          "score": 4.0
+        }
+      ]
+    },
+    {
+      "id": "MAP08",
+      "reference": "ACGT",
+      "query": "AGGT",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "==II",
+          "score": 1.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": -1,
+          "operations": "==DI=",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": -1,
+          "operations": "==ID=",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": -1,
+          "operations": "==X=",
+          "score": 3.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": -1,
+          "operations": "=I=D=",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "=D=I=",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "=DI==",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "=ID==",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "=X==",
+          "score": 3.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "II==",
+          "score": 1.0
+        }
+      ]
+    },
+    {
+      "id": "MAP09",
+      "reference": "CGG",
+      "query": "GTG",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "=I=",
+          "score": 2.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=DI=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=ID=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=X=",
+          "score": 1.0
+        }
+      ]
+    },
+    {
+      "id": "MAP10",
+      "reference": "ACCT",
+      "query": "GCN",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "UI=",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "UDI=",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "UID=",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "ID=U",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": -1,
+          "operations": "II=",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=I",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": -1,
+          "operations": "UI=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "I=U",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "I=DU",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "ID=U",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": -1,
+          "operations": "II=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=I",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "I=U",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "id": "MAP11",
+      "reference": "TCC",
+      "query": "AGA",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "==I",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "==DI",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "==X",
+          "score": 1.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "=D=I",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "I=D=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "ID==",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "X==",
+          "score": 1.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "I==",
+          "score": 2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP12",
+      "reference": "GAT",
+      "query": "TN",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "U=",
+          "score": 2.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": -1,
+          "operations": "I=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": 1,
+          "operations": "=I",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "id": "MAP13",
+      "reference": "TATGT",
+      "query": "NG",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "UD=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "U=",
+          "score": 2.0
+        },
+        {
+          "start0": 3,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "id": "MAP14",
+      "reference": "TGC",
+      "query": "NAGT",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 1,
+          "strand": -1,
+          "operations": "II=I",
+          "score": -3.0
+        },
+        {
+          "start0": 0,
+          "span": 1,
+          "strand": 1,
+          "operations": "III=",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "II=U",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "UI=I",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "II=DU",
+          "score": -3.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": 1,
+          "operations": "II=I",
+          "score": -3.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": -1,
+          "operations": "I=II",
+          "score": -3.0
+        }
+      ]
+    },
+    {
+      "id": "MAP15",
+      "reference": "CCCTT",
+      "query": "CGT",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "=DI=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "=ID=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "=X=",
+          "score": 1.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "=I=",
+          "score": 2.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=DI=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=ID=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=X=",
+          "score": 1.0
+        }
+      ]
+    },
+    {
+      "id": "MAP16",
+      "reference": "CGGCA",
+      "query": "TNGA",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=UI",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "IU=I",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 5,
+          "strand": -1,
+          "operations": "I=DDU=",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 5,
+          "strand": -1,
+          "operations": "I=DUD=",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 5,
+          "strand": -1,
+          "operations": "I=UDD=",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 5,
+          "strand": 1,
+          "operations": "IDU=D=",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 5,
+          "strand": 1,
+          "operations": "IU=DD=",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 5,
+          "strand": 1,
+          "operations": "IUD=D=",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 5,
+          "strand": 1,
+          "operations": "XU=D=",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "IU=I",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 4,
+          "strand": 1,
+          "operations": "II=DD=",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 4,
+          "strand": 1,
+          "operations": "IU=D=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "ID=I=",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "X=I=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "II=D=",
+          "score": -1.0
+        },
+        {
+          "start0": 3,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=I=",
+          "score": 0.0
+        },
+        {
+          "start0": 3,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=UI",
+          "score": -2.0
+        },
+        {
+          "start0": 3,
+          "span": 2,
+          "strand": -1,
+          "operations": "IIU=",
+          "score": -1.0
+        },
+        {
+          "start0": 3,
+          "span": 2,
+          "strand": 1,
+          "operations": "IUI=",
+          "score": -2.0
+        },
+        {
+          "start0": 4,
+          "span": 1,
+          "strand": -1,
+          "operations": "III=",
+          "score": -2.0
+        },
+        {
+          "start0": 4,
+          "span": 1,
+          "strand": 1,
+          "operations": "III=",
+          "score": -2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP17",
+      "reference": "TCCTA",
+      "query": "TGNG",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": -1,
+          "operations": "=I=I",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 4,
+          "strand": -1,
+          "operations": "=DUI=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 4,
+          "strand": -1,
+          "operations": "=I=D=",
+          "score": 2.0
+        },
+        {
+          "start0": 1,
+          "span": 4,
+          "strand": -1,
+          "operations": "=UDI=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 4,
+          "strand": -1,
+          "operations": "=UID=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 4,
+          "strand": -1,
+          "operations": "=UX=",
+          "score": 1.0
+        },
+        {
+          "start0": 1,
+          "span": 4,
+          "strand": -1,
+          "operations": "IU=D=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "=UI=",
+          "score": 2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP18",
+      "reference": "TTT",
+      "query": "GG",
+      "topology": "linear",
+      "expected": []
+    },
+    {
+      "id": "MAP19",
+      "reference": "CAGGA",
+      "query": "ACC",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "==I",
+          "score": 2.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "==DI",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "==X",
+          "score": 1.0
+        }
+      ]
+    },
+    {
+      "id": "MAP20",
+      "reference": "GGGA",
+      "query": "TC",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "=D=",
+          "score": 2.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "==",
+          "score": 4.0
+        }
+      ]
+    },
+    {
+      "id": "MAP21",
+      "reference": "CCTG",
+      "query": "TGA",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "==I",
+          "score": 2.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "=D=I",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "==DI",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "==X",
+          "score": 1.0
+        }
+      ]
+    },
+    {
+      "id": "MAP22",
+      "reference": "TAAAG",
+      "query": "TCAN",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=I=",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "=I=I",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "=I=U",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "=DI=U",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "=I=DU",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "=ID=U",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "=X=U",
+          "score": 1.0
+        },
+        {
+          "start0": 3,
+          "span": 4,
+          "strand": -1,
+          "operations": "UD=I=",
+          "score": 0.0
+        },
+        {
+          "start0": 3,
+          "span": 4,
+          "strand": -1,
+          "operations": "UI=D=",
+          "score": 0.0
+        },
+        {
+          "start0": 4,
+          "span": 3,
+          "strand": -1,
+          "operations": "U=I=",
+          "score": 2.0
+        },
+        {
+          "start0": 4,
+          "span": 4,
+          "strand": -1,
+          "operations": "U=DI=",
+          "score": 0.0
+        },
+        {
+          "start0": 4,
+          "span": 4,
+          "strand": -1,
+          "operations": "U=ID=",
+          "score": 0.0
+        },
+        {
+          "start0": 4,
+          "span": 4,
+          "strand": -1,
+          "operations": "U=X=",
+          "score": 1.0
+        }
+      ]
+    },
+    {
+      "id": "MAP23",
+      "reference": "AGTC",
+      "query": "ACN",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "U==",
+          "score": 4.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": -1,
+          "operations": "I==",
+          "score": 2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP24",
+      "reference": "TGAT",
+      "query": "TN",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 1,
+          "strand": 1,
+          "operations": "=I",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "=U",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "UD=",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "=DU",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": -1,
+          "operations": "U=",
+          "score": 2.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": -1,
+          "operations": "I=",
+          "score": 0.0
+        },
+        {
+          "start0": 3,
+          "span": 1,
+          "strand": 1,
+          "operations": "=I",
+          "score": 0.0
+        },
+        {
+          "start0": 3,
+          "span": 2,
+          "strand": 1,
+          "operations": "=U",
+          "score": 2.0
+        },
+        {
+          "start0": 3,
+          "span": 3,
+          "strand": 1,
+          "operations": "=DU",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "id": "MAP25",
+      "reference": "AAAGA",
+      "query": "CGTN",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": -1,
+          "operations": "U=DI=",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": -1,
+          "operations": "U=ID=",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": -1,
+          "operations": "U=X=",
+          "score": 1.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": -1,
+          "operations": "UD=I=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "U=I=",
+          "score": 2.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=I=",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "id": "MAP26",
+      "reference": "CCTG",
+      "query": "NACN",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 1,
+          "strand": 1,
+          "operations": "II=I",
+          "score": -3.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "II=U",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "UI=I",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "II=DU",
+          "score": -3.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "IID=U",
+          "score": -3.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": 1,
+          "operations": "II=I",
+          "score": -3.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": -1,
+          "operations": "UI=I",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "II=U",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "IID=U",
+          "score": -3.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "UD=II",
+          "score": -3.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "II=DU",
+          "score": -3.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": -1,
+          "operations": "II=I",
+          "score": -3.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "II=U",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "U=II",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "II=DU",
+          "score": -3.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "U=DII",
+          "score": -3.0
+        },
+        {
+          "start0": 3,
+          "span": 1,
+          "strand": -1,
+          "operations": "I=II",
+          "score": -3.0
+        },
+        {
+          "start0": 3,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=IU",
+          "score": -2.0
+        },
+        {
+          "start0": 3,
+          "span": 2,
+          "strand": 1,
+          "operations": "UI=I",
+          "score": -2.0
+        },
+        {
+          "start0": 3,
+          "span": 3,
+          "strand": 1,
+          "operations": "IID=U",
+          "score": -3.0
+        },
+        {
+          "start0": 3,
+          "span": 4,
+          "strand": -1,
+          "operations": "I=DD=I",
+          "score": -3.0
+        }
+      ]
+    },
+    {
+      "id": "MAP27",
+      "reference": "AAT",
+      "query": "NTC",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 1,
+          "strand": -1,
+          "operations": "I=I",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=U",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "I=DU",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "ID=U",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "UD=I",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": -1,
+          "operations": "I=I",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=U",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "U=I",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=I",
+          "score": -2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP28",
+      "reference": "GTTCC",
+      "query": "AT",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "ID=",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "X=",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "ID=",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "X=",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": -1,
+          "operations": "I=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": -1,
+          "operations": "ID=",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": -1,
+          "operations": "X=",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "ID=",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "X=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": -1,
+          "operations": "I=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "id": "MAP29",
+      "reference": "GCTTC",
+      "query": "AT",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": -1,
+          "operations": "ID=",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": -1,
+          "operations": "X=",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "ID=",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "X=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": -1,
+          "operations": "I=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "ID=",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "X=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "ID=",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "X=",
+          "score": -1.0
+        },
+        {
+          "start0": 3,
+          "span": 1,
+          "strand": -1,
+          "operations": "I=",
+          "score": 0.0
+        },
+        {
+          "start0": 3,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "id": "MAP30",
+      "reference": "CGCTA",
+      "query": "CNCA",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "=U=I",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 5,
+          "strand": 1,
+          "operations": "=U=D=",
+          "score": 4.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=UI=",
+          "score": 2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP31",
+      "reference": "ATTG",
+      "query": "GTG",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "I=D=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "ID==",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "X==",
+          "score": 1.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "I==",
+          "score": 2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP32",
+      "reference": "TTTTT",
+      "query": "NGNG",
+      "topology": "circular",
+      "expected": []
+    },
+    {
+      "id": "MAP33",
+      "reference": "ACG",
+      "query": "GCC",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": -1,
+          "operations": "II=",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": 1,
+          "operations": "II=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": -1,
+          "operations": "=II",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": 1,
+          "operations": "=II",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "=DI=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "=ID=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "=X=",
+          "score": 1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "I=D=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=D=I",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=DI=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=ID=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=X=",
+          "score": 1.0
+        }
+      ]
+    },
+    {
+      "id": "MAP34",
+      "reference": "TACAG",
+      "query": "NNAA",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 1,
+          "strand": -1,
+          "operations": "=III",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "=IIU",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "=IUI",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=IU",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=UI",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "IU=I",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "IUI=",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "UI=I",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "UII=",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "IU=D=",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "UI=D=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": 1,
+          "operations": "III=",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "II=D=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "IU=I",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "IUI=",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "UI=I",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "UII=",
+          "score": -1.0
+        },
+        {
+          "start0": 3,
+          "span": 1,
+          "strand": 1,
+          "operations": "III=",
+          "score": -2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP35",
+      "reference": "AGCGC",
+      "query": "AGN",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "==I",
+          "score": 2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "==U",
+          "score": 4.0
+        },
+        {
+          "start0": 0,
+          "span": 4,
+          "strand": 1,
+          "operations": "==DU",
+          "score": 2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP36",
+      "reference": "CAAG",
+      "query": "AAGA",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "===I",
+          "score": 4.0
+        }
+      ]
+    },
+    {
+      "id": "MAP37",
+      "reference": "ATCTT",
+      "query": "NGC",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "UDI=",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "UID=",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "UI=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "ID=U",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": -1,
+          "operations": "I=I",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": 1,
+          "operations": "II=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=U",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "I=DU",
+          "score": -2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP38",
+      "reference": "TCCC",
+      "query": "NCA",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 1,
+          "strand": -1,
+          "operations": "=II",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": -1,
+          "operations": "=IU",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 2,
+          "strand": 1,
+          "operations": "U=I",
+          "score": 0.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "=DIU",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": -1,
+          "operations": "=IDU",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "U=DI",
+          "score": -2.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "UD=I",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=I",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "U=I",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "U=DI",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "UD=I",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=I",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "U=I",
+          "score": 0.0
+        },
+        {
+          "start0": 3,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=I",
+          "score": -2.0
+        }
+      ]
+    },
+    {
+      "id": "MAP39",
+      "reference": "CTCT",
+      "query": "GA",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": -1,
+          "operations": "==",
+          "score": 4.0
+        }
+      ]
+    },
+    {
+      "id": "MAP40",
+      "reference": "ACT",
+      "query": "CAA",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 1,
+          "strand": 1,
+          "operations": "II=",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 1,
+          "strand": 1,
+          "operations": "=II",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "=D=I",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "=DI=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "=ID=",
+          "score": 0.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": 1,
+          "operations": "=X=",
+          "score": 1.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": -1,
+          "operations": "=II",
+          "score": -1.0
+        }
+      ]
+    },
+    {
+      "id": "MAP41",
+      "reference": "CCT",
+      "query": "GAAT",
+      "topology": "circular",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "IID==",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "IX==",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "X=I=",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "XI==",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "I=I=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "II==",
+          "score": 1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "I=X=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "II=D=",
+          "score": -1.0
+        }
+      ]
+    },
+    {
+      "id": "MAP42",
+      "reference": "GTTA",
+      "query": "NNG",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 1,
+          "strand": 1,
+          "operations": "II=",
+          "score": -1.0
+        }
+      ]
+    },
+    {
+      "id": "MAP43",
+      "reference": "GAGGG",
+      "query": "GCCG",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "=DII=",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "=IID=",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "=IX=",
+          "score": -1.0
+        },
+        {
+          "start0": 0,
+          "span": 3,
+          "strand": 1,
+          "operations": "=XI=",
+          "score": -1.0
+        },
+        {
+          "start0": 1,
+          "span": 3,
+          "strand": -1,
+          "operations": "X==I",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": -1,
+          "operations": "I==I",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "=II=",
+          "score": 1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "I==X",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": -1,
+          "operations": "X==I",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=DII=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=IID=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=IX=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 3,
+          "strand": 1,
+          "operations": "=XI=",
+          "score": -1.0
+        },
+        {
+          "start0": 3,
+          "span": 2,
+          "strand": -1,
+          "operations": "I==I",
+          "score": 0.0
+        },
+        {
+          "start0": 3,
+          "span": 2,
+          "strand": 1,
+          "operations": "=II=",
+          "score": 1.0
+        }
+      ]
+    },
+    {
+      "id": "MAP44",
+      "reference": "GGAC",
+      "query": "AA",
+      "topology": "linear",
+      "expected": [
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "ID=",
+          "score": -2.0
+        },
+        {
+          "start0": 1,
+          "span": 2,
+          "strand": 1,
+          "operations": "X=",
+          "score": -1.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": 1,
+          "operations": "=I",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 1,
+          "strand": 1,
+          "operations": "I=",
+          "score": 0.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "=DI",
+          "score": -2.0
+        },
+        {
+          "start0": 2,
+          "span": 2,
+          "strand": 1,
+          "operations": "=X",
+          "score": -1.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+LOCUS       circular_cross_origin      200 bp    DNA     circular SYN 14-SEP-2026
+DEFINITION  Minimal circular plasmid with a feature that crosses the origin.
+ACCESSION   CIRCULAR_XORIGIN
+VERSION     CIRCULAR_XORIGIN.1
+KEYWORDS    .
+SOURCE      synthetic DNA construct
+  ORGANISM  synthetic DNA construct
+            other sequences; artificial sequences.
+FEATURES             Location/Qualifiers
+     source          1..200
+                     /organism="synthetic DNA construct"
+                     /mol_type="other DNA"
+     misc_feature    join(181..200,1..40)
+                     /label="origin_spanning_feature"
+     promoter        50..100
+                     /label="internal_promoter"
+     CDS             complement(110..170)
+                     /label="reverse_cds"
+ORIGIN
+        1 acgtacgtac gtacgtacgt acgtacgtac gtacgtacgt acgtacgtac gtacgtacgt
+       61 acgtacgtac gtacgtacgt acgtacgtac gtacgtacgt acgtacgtac gtacgtacgt
+      121 acgtacgtac gtacgtacgt acgtacgtac gtacgtacgt acgtacgtac gtacgtacgt
+      181 acgtacgtac gtacgtacgt
+//

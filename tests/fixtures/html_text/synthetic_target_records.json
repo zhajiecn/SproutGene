@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "expectation_source": "Complete independently assembled manual records from authored input description; no legacy record cloned or implementation called. Added raw-source namespace is excluded only for legacy/base data comparison.",
+  "records": {
+    "synthetic_linear_rich.dna": {
+      "sequence": "GATCCGACGCTATATGCCGTACAGTTTTAAGATAGAGCGAAAGCGCAGACAATAAATAATCCGTAGGGAGACCTGGCACAGATGCGAGGAGAAAGAATATTCGCGCCTTCCGACCCTGCGCAGGCAATACCGTTACCCCTGTGATTATTCTTCGGCCCCTGGCAGTACGCACTTGGCTCGTAACTTTTGAGGTGGGGTTT",
+      "length": 200,
+      "id": "<unknown id>",
+      "name": "<unknown name>",
+      "description": "<unknown description>",
+      "dbxrefs": [],
+      "annotations": {
+        "topology": "linear",
+        "Description": "合成DNA fixture",
+        "Comment": "A < G; 3 > 2",
+        "Custom": {
+          "Rich": "nested",
+          "Count": "3",
+          "Entry": [
+            "<b>first</b>",
+            "<i>second</i>"
+          ]
+        },
+        "molecule_type": "DNA"
+      },
+      "letter_annotations": {},
+      "features": [
+        {
+          "type": "promoter",
+          "id": "<unknown id>",
+          "location": {
+            "class": "SimpleLocation",
+            "start": {
+              "class": "ExactPosition",
+              "integer": 4,
+              "string": "4"
+            },
+            "end": {
+              "class": "ExactPosition",
+              "integer": 16,
+              "string": "16"
+            },
+            "strand": 1,
+            "ref": null,
+            "ref_db": null
+          },
+          "qualifiers": {
+            "note": [
+              "'启动子' α & β",
+              "color: #4caf50"
+            ],
+            "label": "正向启动子"
+          }
+        },
+        {
+          "type": "CDS",
+          "id": "<unknown id>",
+          "location": {
+            "class": "SimpleLocation",
+            "start": {
+              "class": "ExactPosition",
+              "integer": 40,
+              "string": "40"
+            },
+            "end": {
+              "class": "ExactPosition",
+              "integer": 70,
+              "string": "70"
+            },
+            "strand": -1,
+            "ref": null,
+            "ref_db": null
+          },
+          "qualifiers": {
+            "note": [
+              "first note",
+              "second <tag>",
+              "color: #2196f3"
+            ],
+            "codon_start": 1,
+            "gene": "gene_A",
+            "mapping": {
+              "one": "甲乙",
+              "two": "second"
+            },
+            "label": "反向CDS"
+          }
+        },
+        {
+          "type": "misc_feature",
+          "id": "<unknown id>",
+          "location": {
+            "class": "SimpleLocation",
+            "start": {
+              "class": "ExactPosition",
+              "integer": 80,
+              "string": "80"
+            },
+            "end": {
+              "class": "ExactPosition",
+              "integer": 90,
+              "string": "90"
+            },
+            "strand": 0,
+            "ref": null,
+            "ref_db": null
+          },
+          "qualifiers": {
+            "note": [
+              "<ATCG> &lt;b&gt;",
+              "color: #9c27b0"
+            ],
+            "label": "literal"
+          }
+        }
+      ]
+    },
+    "synthetic_circular_segments.dna": {
+      "sequence": "GATCCGACGCTATATGCCGTACAGTTTTAAGATAGAGCGAAAGCGCAGACAATAAATAATCCGTAGGGAGACCTGGCACAGATGCGAGGAGAAAGAATATTCGCGCCTTCCGACCCTGCG",
+      "length": 120,
+      "id": "<unknown id>",
+      "name": "<unknown name>",
+      "description": "<unknown description>",
+      "dbxrefs": [],
+      "annotations": {
+        "topology": "circular",
+        "Description": "circular synthetic fixture",
+        "molecule_type": "DNA"
+      },
+      "letter_annotations": {},
+      "features": [
+        {
+          "type": "misc_feature",
+          "id": "<unknown id>",
+          "location": {
+            "class": "SimpleLocation",
+            "start": {
+              "class": "ExactPosition",
+              "integer": 0,
+              "string": "0"
+            },
+            "end": {
+              "class": "ExactPosition",
+              "integer": 120,
+              "string": "120"
+            },
+            "strand": 1,
+            "ref": null,
+            "ref_db": null
+          },
+          "qualifiers": {
+            "note": [
+              "origin",
+              "color: #ff9800"
+            ],
+            "label": "跨原点"
+          }
+        },
+        {
+          "type": "CDS",
+          "id": "<unknown id>",
+          "location": {
+            "class": "SimpleLocation",
+            "start": {
+              "class": "ExactPosition",
+              "integer": 4,
+              "string": "4"
+            },
+            "end": {
+              "class": "ExactPosition",
+              "integer": 25,
+              "string": "25"
+            },
+            "strand": -1,
+            "ref": null,
+            "ref_db": null
+          },
+          "qualifiers": {
+            "note": [
+              "segmented",
+              "color: #673ab7"
+            ],
+            "label": "反向分段"
+          }
+        }
+      ]
+    }
+  },
+  "allowed_legacy_differences": [
+    {
+      "file": "synthetic_linear_rich.dna",
+      "path": "features[2].qualifiers.note[0]",
+      "legacy": "&lt;b&gt;",
+      "target": "<ATCG> &lt;b&gt;",
+      "reason": "Restore unknown scientific literal ATCG marker; one decode remains; all other original data precise."
+    }
+  ]
+}

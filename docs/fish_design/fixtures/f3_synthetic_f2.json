@@ -1,0 +1,211 @@
+{
+  "background_id": "fixture",
+  "background_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "blast_hits": [],
+  "candidate_status": {
+    "1a356ab14fa46667a493a7db": "no_rule_hit",
+    "28de19a1e6c443b3d86702c4": "no_rule_hit",
+    "2fdb86dbe15d07b6a10173b3": "no_rule_hit",
+    "344befb9574ccf68d560d764": "no_rule_hit",
+    "a0bbc9682598b5ea5cb9349a": "no_rule_hit",
+    "b473b6193a67c4ab0cc7fae8": "no_rule_hit",
+    "bc04c32c08c971b3f40eb858": "no_rule_hit",
+    "e850e4a8ccd4376876719378": "no_rule_hit"
+  },
+  "complete": true,
+  "coverage": {
+    "all_required_complete": true
+  },
+  "hits": [
+    {
+      "aligned_nt": 20,
+      "allowed_target": true,
+      "blast_confirmed": true,
+      "candidate_id": "a0bbc9682598b5ea5cb9349a",
+      "end0": 20,
+      "expected_target_site": true,
+      "gene_id": "gene",
+      "kind": "full_exact",
+      "longest_exact_nt": 20,
+      "mismatches": 0,
+      "relation": "expected_target",
+      "start0": 0,
+      "strand": "+",
+      "transcript_id": "target.1"
+    },
+    {
+      "aligned_nt": 20,
+      "allowed_target": true,
+      "blast_confirmed": true,
+      "candidate_id": "1a356ab14fa46667a493a7db",
+      "end0": 38,
+      "expected_target_site": true,
+      "gene_id": "gene",
+      "kind": "full_exact",
+      "longest_exact_nt": 20,
+      "mismatches": 0,
+      "relation": "expected_target",
+      "start0": 18,
+      "strand": "+",
+      "transcript_id": "target.1"
+    },
+    {
+      "aligned_nt": 20,
+      "allowed_target": true,
+      "blast_confirmed": true,
+      "candidate_id": "344befb9574ccf68d560d764",
+      "end0": 45,
+      "expected_target_site": true,
+      "gene_id": "gene",
+      "kind": "full_exact",
+      "longest_exact_nt": 20,
+      "mismatches": 0,
+      "relation": "expected_target",
+      "start0": 25,
+      "strand": "+",
+      "transcript_id": "target.1"
+    },
+    {
+      "aligned_nt": 20,
+      "allowed_target": true,
+      "blast_confirmed": true,
+      "candidate_id": "e850e4a8ccd4376876719378",
+      "end0": 63,
+      "expected_target_site": true,
+      "gene_id": "gene",
+      "kind": "full_exact",
+      "longest_exact_nt": 20,
+      "mismatches": 0,
+      "relation": "expected_target",
+      "start0": 43,
+      "strand": "+",
+      "transcript_id": "target.1"
+    },
+    {
+      "aligned_nt": 20,
+      "allowed_target": true,
+      "blast_confirmed": true,
+      "candidate_id": "28de19a1e6c443b3d86702c4",
+      "end0": 86,
+      "expected_target_site": true,
+      "gene_id": "gene",
+      "kind": "full_exact",
+      "longest_exact_nt": 20,
+      "mismatches": 0,
+      "relation": "expected_target",
+      "start0": 66,
+      "strand": "+",
+      "transcript_id": "target.1"
+    },
+    {
+      "aligned_nt": 20,
+      "allowed_target": true,
+      "blast_confirmed": true,
+      "candidate_id": "2fdb86dbe15d07b6a10173b3",
+      "end0": 110,
+      "expected_target_site": true,
+      "gene_id": "gene",
+      "kind": "full_exact",
+      "longest_exact_nt": 20,
+      "mismatches": 0,
+      "relation": "expected_target",
+      "start0": 90,
+      "strand": "+",
+      "transcript_id": "target.1"
+    },
+    {
+      "aligned_nt": 20,
+      "allowed_target": true,
+      "blast_confirmed": true,
+      "candidate_id": "b473b6193a67c4ab0cc7fae8",
+      "end0": 136,
+      "expected_target_site": true,
+      "gene_id": "gene",
+      "kind": "full_exact",
+      "longest_exact_nt": 20,
+      "mismatches": 0,
+      "relation": "expected_target",
+      "start0": 116,
+      "strand": "+",
+      "transcript_id": "target.1"
+    },
+    {
+      "aligned_nt": 20,
+      "allowed_target": true,
+      "blast_confirmed": true,
+      "candidate_id": "bc04c32c08c971b3f40eb858",
+      "end0": 170,
+      "expected_target_site": true,
+      "gene_id": "gene",
+      "kind": "full_exact",
+      "longest_exact_nt": 20,
+      "mismatches": 0,
+      "relation": "expected_target",
+      "start0": 150,
+      "strand": "+",
+      "transcript_id": "target.1"
+    }
+  ],
+  "index_version": "BLAST+fixture",
+  "input_context": {
+    "allowed_target_ids": [
+      "target.1"
+    ],
+    "queries": [
+      {
+        "candidate_id": "a0bbc9682598b5ea5cb9349a",
+        "expected_start0": 0,
+        "expected_transcript_id": "target.1",
+        "target_window_rna": "UCGCAAUGCCACGCCCAGUG"
+      },
+      {
+        "candidate_id": "1a356ab14fa46667a493a7db",
+        "expected_start0": 18,
+        "expected_transcript_id": "target.1",
+        "target_window_rna": "UGAGAAGCUUAGCGUUGUUA"
+      },
+      {
+        "candidate_id": "344befb9574ccf68d560d764",
+        "expected_start0": 25,
+        "expected_transcript_id": "target.1",
+        "target_window_rna": "CUUAGCGUUGUUACCGGCGA"
+      },
+      {
+        "candidate_id": "e850e4a8ccd4376876719378",
+        "expected_start0": 43,
+        "expected_transcript_id": "target.1",
+        "target_window_rna": "GAGGACAUGAUUCCUACGUG"
+      },
+      {
+        "candidate_id": "28de19a1e6c443b3d86702c4",
+        "expected_start0": 66,
+        "expected_transcript_id": "target.1",
+        "target_window_rna": "CAAGCGCGCGUAUCCGUAGG"
+      },
+      {
+        "candidate_id": "2fdb86dbe15d07b6a10173b3",
+        "expected_start0": 90,
+        "expected_transcript_id": "target.1",
+        "target_window_rna": "UCGCCUUCACCAGCCCACUG"
+      },
+      {
+        "candidate_id": "b473b6193a67c4ab0cc7fae8",
+        "expected_start0": 116,
+        "expected_transcript_id": "target.1",
+        "target_window_rna": "CCUGCUACUCAUAUGCGGCA"
+      },
+      {
+        "candidate_id": "bc04c32c08c971b3f40eb858",
+        "expected_start0": 150,
+        "expected_transcript_id": "target.1",
+        "target_window_rna": "GCACGAGCGGCACUUCUAAC"
+      }
+    ],
+    "schema_version": "fish_f2_inputs_v1"
+  },
+  "reason": null,
+  "rules_version": "offtarget_rules_v0",
+  "set_level_risks": {},
+  "status": "screened",
+  "truncated": false
+}

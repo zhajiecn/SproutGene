@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "rule_version": "sg-html-text-v1",
+  "status": "HT0 semantic/resource/performance-formula frozen before implementation; legacy observations measured separately",
+  "interface": {
+    "convert_html": "convert_html(text: str, *, limits=HtmlTextLimits()) -> HtmlTextResult(text, diagnostics, rule_version)",
+    "normalize_snapgene_text": "strip outer whitespace; replace LF with ordinary space; replace double quote with single quote; no second entity decode or HTML parse",
+    "every_call_new_parser": true,
+    "no_Qt_network_or_upstream_converter": true
+  },
+  "resources": {
+    "input_utf8_bytes": 1048576,
+    "output_utf8_bytes": 2097152,
+    "max_nesting": 256,
+    "reader_file_bytes": 67108864,
+    "reader_xml_packet_bytes": 8388608,
+    "aggregate_raw_text_utf8_bytes": 8388608,
+    "snapshot_serialized_utf8_bytes": 16777216,
+    "strictly_before_partial_commit": true,
+    "over_limit_behavior": "explicit import/conversion error with field path; no empty/partial success and unchanged current document"
+  },
+  "compatibility": {
+    "real_file_all_text_fields_exact": true,
+    "sequence_topology_feature_positions_directions_types_colors_and_field_types_exact": true,
+    "allow_changes_only_by_case_id_and_reason": true,
+    "plain_scientific_literals_protected": true,
+    "unknown_entity_semicolon_literal": true,
+    "entity_decode_once": true,
+    "unknown_full_tag_raw_preserved": true,
+    "original_fish_primer_or_project_science_unmodified": true
+  },
+  "snapshot": {
+    "capture_before_original_reader_mutates_dict": true,
+    "namespace_suggestion": "sproutgene_html_import_source_v1",
+    "no_user_qualifier_overwrite": true,
+    "fields": [
+      "rule_version",
+      "upstream_reader_version_and_source_sha",
+      "source_file_sha256",
+      "raw_field_path",
+      "raw_text",
+      "converted_text",
+      "diagnostics"
+    ],
+    "serialized_structure_primitives_only": true,
+    "loaded_without_original_dna_or_old_packages": true,
+    "collision_behavior": "reject import; never overwrite user field",
+    "capture_complete_original_Notes_and_Features_XML": true
+  },
+  "known_structure_tags": [
+    "html",
+    "body",
+    "p",
+    "div",
+    "br",
+    "hr",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "ul",
+    "ol",
+    "li",
+    "table",
+    "thead",
+    "tbody",
+    "tfoot",
+    "tr",
+    "td",
+    "th",
+    "pre"
+  ],
+  "known_inline_tags": [
+    "a",
+    "b",
+    "strong",
+    "i",
+    "em",
+    "span",
+    "u",
+    "s",
+    "sup",
+    "sub",
+    "code",
+    "font"
+  ],
+  "omitted_non_body_tags": [
+    "script",
+    "style",
+    "head"
+  ],
+  "comments_omitted": true,
+  "image_rule": "actual alt text only; do not fetch URL",
+  "unrecognized_tag_rule": "preserve original spelling and markers including closing tags; recognized inner formatting may be converted",
+  "performance_gate_formula": {
+    "median_cold_seconds": "candidate <= baseline * 1.10 + 0.050; identical executable-start-to-report measurement and seven fresh children",
+    "median_hot_seconds": "candidate <= baseline * 1.10 + 0.050; identical operation scope and seven samples",
+    "median_child_peak_rss_bytes": "candidate <= baseline * 1.15 + 8388608; full child peak RSS, not parent RSS",
+    "thresholds_frozen_before_implementation": true,
+    "cold_includes_process_start_import_and_actual_operation": true,
+    "hot_excludes_imports_but_includes_parser_construction_or_full_reader_call": true
+  },
+  "oracle_boundary": "old installed package public API black-box only; no GPL source implementation read/copied; independent manual expectations are a different file from old observations.",
+  "core_whitespace": {
+    "block_boundaries": "p/div/headings/lists/rows defer separator until next visible content; no synthesized start/end LF",
+    "explicit_br": "LF retained even at input edges",
+    "plain_outer_spaces": "core preserves input spaces; only importer strips",
+    "pre": "preserve internal whitespace with no Markdown code decoration"
+  },
+  "conversion_scope": {
+    "Notes": "Legacy parse_dict recursively processes dictionary string values and dictionaries only; lists and their string contents are left unchanged.",
+    "feature_Q_V": "Legacy per-value @text/default entries, including multiple values and keyed dictionaries, are converted separately; @int remains numeric.",
+    "scope_expansion_for_Notes_lists": false
+  },
+  "semantics_finalization_note": "Owner confirmed legacy Notes dict-only recursion and full XML/raw-field snapshot boundary before any production implementation; initial contract retained for provenance."
+}
