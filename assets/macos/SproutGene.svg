@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="tile" x1="0%" y1="0%" x2="72%" y2="100%">
+      <stop stop-color="#119b91"/><stop offset=".53" stop-color="#006064"/><stop offset="1" stop-color="#003746"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop stop-color="#6ce2c3"/><stop offset=".4" stop-color="#0d827a"/><stop offset="1" stop-color="#002e39"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="86%" y2="100%">
+      <stop stop-color="#ffffff"/><stop offset=".55" stop-color="#e2fff4"/><stop offset="1" stop-color="#71efca"/>
+    </linearGradient>
+    <linearGradient id="shoot" x1="15%" y1="100%" x2="84%" y2="0%">
+      <stop stop-color="#67d893"/><stop offset=".65" stop-color="#b4f677"/><stop offset="1" stop-color="#eeff94"/>
+    </linearGradient>
+    <linearGradient id="blades" x1="0%" y1="0%" x2="93%" y2="98%">
+      <stop stop-color="#bbffda"/><stop offset="1" stop-color="#35d7a5"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#tile)" stroke="url(#edge)" stroke-width="6" d="M512 104 H652 C850 104 920 174 920 372 V652 C920 850 850 920 652 920 H372 C174 920 104 850 104 652 V372 C104 174 174 104 372 104Z"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#003840" stroke-opacity=".4" stroke-width="76" d="M531 269 A263 263 0 1 0 764 609"/>
+    <path stroke="url(#ring)" stroke-width="73" d="M531 258 A263 263 0 1 0 764 598"/>
+    <path stroke="#e1ffed" stroke-width="52" d="M490 775 C526 694 570 612 489 495"/>
+  </g>
+  <path fill="url(#blades)" d="M526 563 C393 571 328 503 333 387 C456 374 541 440 526 563Z"/>
+  <path fill="#0ab18d" d="M526 563 C413 569 347 516 333 387 Q392 481 526 563Z"/>
+  <path fill="url(#shoot)" d="M526 527 C470 361 597 224 802 219 C818 421 711 536 526 527Z"/>
+  <path fill="#63d977" d="M526 527 C633 431 742 363 802 219 C818 421 711 536 526 527Z"/>
+  <path fill="#005853" d="M515 516 Q586 382 719 299 Q604 400 536 541Z"/>
+</svg>

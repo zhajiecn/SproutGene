@@ -32,3 +32,10 @@ htmlcov/
 /docs/fish_design/references/human_high_abundance_v1.*
 /docs/*_validation_*/
 /docs/n12_phase0_sequence_baseline/
+
+# Local macOS distribution artifacts
+*.dmg
+*.pkg
+*.app/
+*.p12
+*.p8

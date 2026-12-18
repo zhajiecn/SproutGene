@@ -172,7 +172,7 @@ coll = COLLECT(
 app = BUNDLE(
     coll,
     name="SproutGene.app",
-    icon=None,
+    icon=str(project_root / "assets" / "macos" / "SproutGene.icns"),
     bundle_identifier="cn.sproutgene.viewer",
     info_plist={
         "CFBundleName": "SproutGene",
