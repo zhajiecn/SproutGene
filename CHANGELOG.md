@@ -5,6 +5,11 @@ the application code. A public binary release will have its own release date.
 
 ## Unreleased
 
+- Linked the English and Chinese project pages to GitHub Issues, CI and
+  the release list. Added the canonical repository URL to CITATION.cff.
+- The source tree is available for local builds. The macOS application
+  and disk image remain local previews pending signing and notarization.
+
 - Adopted GPL-3.0-only for SproutGene's own code and documentation. Updated
   the license viewer, About dialog and Python package metadata. Third-party
   notices and separately licensed components keep their existing terms.

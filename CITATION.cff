@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use SproutGene in your research, please cite the version you used."
 type: software
 title: SproutGene
+repository-code: https://github.com/zhajiecn/SproutGene
 authors:
   - family-names: Zha
     given-names: Jie
