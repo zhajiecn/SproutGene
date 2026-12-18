@@ -12,10 +12,10 @@ ASSET_ROOT = Path(__file__).resolve().parent / "license_assets"
 class ThirdPartyNoticesDialog(QDialog):
     def __init__(self, parent=None, selected_notice=None):
         super().__init__(parent)
-        self.setWindowTitle("第三方许可与源码说明")
+        self.setWindowTitle("SproutGene 与第三方许可说明")
         self.resize(850, 650)
         layout = QVBoxLayout(self)
-        notice = QLabel("这些通知适用于列出的第三方组件。应用本身及其他依赖的许可需分别处理。\n"
+        notice = QLabel("SproutGene 自有代码与文档采用 GPL-3.0-only，第三方组件按各自许可提供。\n"
                         "本窗口只读取随应用提供的文字，不联网，也不读取当前项目。")
         notice.setWordWrap(True)
         layout.addWidget(notice)
@@ -31,8 +31,8 @@ class ThirdPartyNoticesDialog(QDialog):
             ("Qt / PySide 通知与源码取得说明", "THIRD_PARTY_NOTICES_Qt_PySide.md"),
         ]
         preferred = {
-            "Application/LICENSE.txt": "本体许可（SproutGene 自有部分）",
-            "Application/USER_AGREEMENT.md": "本体用户协议与第三方例外",
+            "Application/LICENSE.txt": "SproutGene 开源许可（GPL-3.0-only）",
+            "Application/USER_AGREEMENT.md": "使用说明与第三方许可范围",
             "Application/PRIVACY_NOTICE.md": "隐私与网络访问说明",
         }
         for relative, label in preferred.items():

@@ -1,0 +1,27 @@
+name: Feature request / 功能建议
+description: Suggest a change to the desktop app, SDK or documentation. 提出界面、SDK 或文档改进建议。
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Public discussion only. Use synthetic examples and omit private data.
+        讨论内容公开，请使用合成示例。安全问题请按 SECURITY.md 私下反馈。
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do? / 想完成什么任务？
+      description: Explain where the current interface or API falls short. 描述当前遇到的困难。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour / 建议的行为
+      description: Describe a small example and the result you would expect. 请举例说明预期结果。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current workaround / 现有替代方法

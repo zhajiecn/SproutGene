@@ -1,0 +1,44 @@
+name: Bug report / 问题反馈
+description: Report unexpected behaviour with a public example. 使用公开示例报告异常。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** For security or privacy issues, follow SECURITY.md.
+        这里的内容会公开。安全或隐私问题请按 SECURITY.md 私下反馈。
+        请勿上传真实项目、测序数据、密钥、未经检查的日志或带个人路径的截图。
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit / 版本或提交号
+      description: See About SproutGene or run git rev-parse --short HEAD in a source checkout.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / 运行环境
+      placeholder: "macOS 15, Apple Silicon, Python 3.11, source checkout"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: Use test_plasmid.gb or a built-in example if possible. 请优先使用仓库或内置示例。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result / 预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result / 实际结果
+      description: Include only the relevant, redacted error text. 请仅粘贴已脱敏的相关错误。
+    validations:
+      required: true

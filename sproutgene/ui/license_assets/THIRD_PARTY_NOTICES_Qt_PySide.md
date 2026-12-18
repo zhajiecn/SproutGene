@@ -1,6 +1,6 @@
 # SproutGene 第三方软件声明：Qt / PySide GUI 组件
 
-本文件覆盖 Qt / PySide 图形界面组件。其他科学计算、文件读取、数据和打包组件的许可义务另见本目录相应材料。0.2.5 候选已移除 PyQt6、Primer3 Python 直接绑定、html2text 和 GNU Readline；独立 Primer3 引擎仍按其 GPL 许可提供完整源码。SproutGene 当前仍保留本体 GPLv3 声明，改用 PySide6 本身不改变本体许可；闭源发行还须落实真实权利主体、目标许可范围及全部接收者材料。
+本文件覆盖 Qt / PySide 图形界面组件。其他科学计算、文件读取、数据和打包组件的许可义务另见本目录相应材料。0.2.5 候选已移除 PyQt6、Primer3 Python 直接绑定、html2text 和 GNU Readline；独立 Primer3 引擎仍按其 GPL 许可提供完整源码。SproutGene 自有代码和文档采用 GPL-3.0-only。分发包含 Qt 组件的应用时，请同时核对下列组件的实际版本、许可及交付材料。
 
 ## 组件及许可
 

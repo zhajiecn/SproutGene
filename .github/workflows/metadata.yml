@@ -1,0 +1,27 @@
+name: Project metadata
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install metadata validators
+        run: python -m pip install cffconvert==2.0.0 PyYAML==6.0.3
+      - name: Validate Citation File Format
+        run: cffconvert --validate
+      - name: Check license copies, citation, local links and issue forms
+        run: python .github/check_metadata.py

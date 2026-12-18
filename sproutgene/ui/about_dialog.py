@@ -54,17 +54,19 @@ class AboutDialog(QDialog):
             "覆盖质粒图谱、克隆模拟、引物设计、序列比对、\n"
             "凝胶电泳模拟等分子生物学日常工作流。\n\n"
             "技术栈: Python 3.11 + PySide6 + BioPython + pydna\n"
-            f"本体许可: {sproutgene.__license__}\n"
-            f"版权主体: {sproutgene.__copyright_holder__}"
+            f"开源许可: {sproutgene.__license__}\n"
+            f"Copyright © 2026 {sproutgene.__copyright_holder__}\n"
+            f"GitHub @zhajiecn  ·  {sproutgene.__email__}"
         )
         desc.setWordWrap(True)
+        desc.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
         desc.setStyleSheet("font-size: 12px; color: #444;")
         layout.addWidget(desc)
 
         layout.addStretch()
 
-        terms = QPushButton("本体许可、用户协议与隐私说明…")
+        terms = QPushButton("开源许可、使用与隐私说明…")
         terms.clicked.connect(self._show_application_terms)
         layout.addWidget(terms)
 

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use SproutGene in your research, please cite the version you used."
+type: software
+title: SproutGene
+authors:
+  - family-names: Zha
+    given-names: Jie
+    email: zhajie1@smart.org.cn
+    website: https://github.com/zhajiecn
+version: "0.2.6"
+license: GPL-3.0-only
+abstract: >-
+  SproutGene is a desktop sequence editor and Python library for viewing
+  plasmid maps, editing annotations and reviewing sequence alignments.
+keywords:
+  - sequence editor
+  - plasmid maps
+  - bioinformatics
+  - Python

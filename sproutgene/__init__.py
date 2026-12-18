@@ -17,8 +17,10 @@ from __future__ import annotations
 __version__ = "0.2.6"
 __build__ = "2026-10-08"
 __phase__ = "Phase 4 — Python SDK + LLM 辅助设计"
-__license__ = "SproutGene 自有代码专有使用许可；第三方按各自许可"
-__copyright_holder__ = "SproutGene相应自有业务代码的著作权人（个人身份未公开）"
+__license__ = "GPL-3.0-only"
+__copyright_holder__ = "Jie Zha"
+__author__ = "Jie Zha"
+__email__ = "zhajie1@smart.org.cn"
 
 # Resolve SDK exports on demand. Pure analysis modules should not load every
 # optional scientific dependency merely to import sproutgene.core.

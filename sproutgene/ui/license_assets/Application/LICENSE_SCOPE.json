@@ -2,9 +2,9 @@
   "schema_version": 1,
   "product": "SproutGene",
   "version": "0.2.6",
-  "license_scope": "Only expressions actually controlled by the stated copyright holder; third-party and pre-existing valid licenses take priority for their portions.",
-  "public_copyright_holder": "SproutGene相应自有业务代码的著作权人（个人身份未公开）",
-  "not_all_original_not_all_proprietary": true,
+  "license": "GPL-3.0-only",
+  "license_scope": "GPL-3.0-only covers SproutGene's own code and documentation. Third-party materials and separately licensed components retain their licenses.",
+  "public_copyright_holder": "Jie Zha",
   "nonexclusive_license": true,
   "own_expression_application_module_paths": [
     "sproutgene/__init__.py",
@@ -164,7 +164,7 @@
         "sproutgene/_vendor/snapgene_reader/version.py"
       ],
       "license": "MIT",
-      "rights": "Retain upstream copyright and MIT notice; this full maintained package boundary is not claimed as wholly proprietary."
+      "rights": "Retain upstream copyright and MIT notice for the maintained package and helpers."
     },
     {
       "component": "seqviz transferred colour and border data and any retained derived expressions",
@@ -213,7 +213,5 @@
       "rights": "No retroactive withdrawal, mandatory relicensing or claim of others' contributions."
     }
   ],
-  "source_and_notice_delivery": "See the actual versioned recipient inventory for ThirdPartyMaterials, QtSource, Primer3Source and GNURuntimeSource; these are descriptive roles, not promises of a particular public URL.",
-  "no_private_rights_or_identity_evidence_in_this_manifest": true,
-  "no_legal_name_or_contract_fabricated": true
+  "source_and_notice_delivery": "See CM4/OVERVIEW.md and the applicable component notices for corresponding source and other binary distribution materials."
 }

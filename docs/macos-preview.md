@@ -1,6 +1,6 @@
 # 构建 macOS 本地预览版
 
-在 Apple Silicon Mac 上操作。先按 [README](../README.md) 创建环境、构建本地组件并通过测试。在仓库根目录执行下列命令。
+在 Apple Silicon Mac 上操作。先按 [中文启动说明](../README_zh-CN.md) 创建环境、构建本地组件并通过测试。在仓库根目录执行下列命令。
 
 ## 1. 应用
 
