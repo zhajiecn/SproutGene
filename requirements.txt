@@ -39,3 +39,7 @@ typing_extensions==4.16.0
 uv==0.11.32
 wcwidth==0.8.2
 xmltodict==1.0.4
+anyio==4.15.1
+QtPy==2.4.3
+setuptools==84.0.0
+wheel==0.48.0

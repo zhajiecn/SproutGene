@@ -62,9 +62,10 @@ def main():
     # Only move a validated disk image into the output directory.
     with tempfile.TemporaryDirectory(dir=out.parent) as folder:
         image = Path(folder) / "SproutGene.dmg"
+        # Finder extension flags would change metadata on the signed app.
         build_dmg(str(image), f"SproutGene {version} Preview", settings={
             "format": "UDZO", "files": [str(app)], "symlinks": {LINK: "/Applications"},
-            "icon": str(ASSETS / "SproutGene.icns"), "hide_extensions": [APP],
+            "icon": str(ASSETS / "SproutGene.icns"),
             "background": str(ASSETS / "install.png"),
             "window_rect": ((150, 150), (640, 380)), "icon_locations": POSITIONS,
             "icon_size": 106, "text_size": 14,
