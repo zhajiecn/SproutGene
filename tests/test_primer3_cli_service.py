@@ -92,7 +92,10 @@ def test_runner_drains_both_streams_and_accepts_spaced_paths(tmp_path):
     folder.mkdir()
     script = program(folder, "import sys\ndata=sys.stdin.read()\nsys.stderr.write('notice')\nprint(data.upper(),end='')")
     result = run_engine_tool(sys.executable, [script], stdin="acgt\n", cwd=folder)
-    assert result.stdout == "ACGT\n" and result.stderr == "notice" and result.pid != os.getpid()
+    # The child writes to a text stream, which uses the platform line ending.
+    assert result.stdout == "ACGT" + os.linesep
+    assert result.stderr == "notice"
+    assert result.pid != os.getpid()
 
 
 @pytest.mark.parametrize("stream", ["stdout", "stderr"])
@@ -179,7 +182,9 @@ def test_bundled_engine_ignores_sdk_environment_override(monkeypatch):
     from sproutgene.core.primer3_engine import bundled_engine_config, default_engine_config
     monkeypatch.setenv("SPROUTGENE_PRIMER3_ENGINE", "/a/custom/sdk-engine")
     assert default_engine_config().directory == "/a/custom/sdk-engine"
-    assert str(bundled_engine_config().directory).endswith("third_party/primer3_engine/runtime")
+    assert Path(bundled_engine_config().directory).parts[-3:] == (
+        "third_party", "primer3_engine", "runtime"
+    )
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX process-group cleanup")

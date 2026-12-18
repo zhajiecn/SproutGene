@@ -1,6 +1,8 @@
 # 构建 macOS 本地预览版
 
-在 Apple Silicon Mac 上操作。先按 [中文启动说明](../README_zh-CN.md) 创建环境、构建本地组件并通过测试。在仓库根目录执行下列命令。
+本文供开发者在 Apple Silicon Mac 上制作本地测试镜像。公开版本请查看 [GitHub Releases](https://github.com/zhajiecn/SproutGene/releases)。标有 “Source only” 的版本仅提供源码，没有可双击安装的应用。
+
+先按 [中文启动说明](../README_zh-CN.md) 创建环境、构建本地组件并通过测试。在仓库根目录执行下列命令。
 
 ## 1. 应用
 

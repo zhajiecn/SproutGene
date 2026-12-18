@@ -20,7 +20,7 @@ message or file alone may leave copies.
 
 ## Scope
 
-Reports about the current `main` branch and the 0.2.6 source preview are
+Reports about the current `main` branch and the 0.2.6 source version are
 welcome. Please identify older builds explicitly. There is no fixed support
 window or guaranteed response time. For optional online features, review
 the [privacy notice](sproutgene/ui/license_assets/Application/PRIVACY_NOTICE.md).
@@ -36,5 +36,5 @@ the [privacy notice](sproutgene/ui/license_assets/Application/PRIVACY_NOTICE.md)
 合成示例的最小复现步骤。请勿发送真实项目、私人序列、密钥或未脱敏的
 日志与截图。若密钥已泄露，请立即向服务商撤销或轮换密钥。
 
-欢迎反馈当前 `main` 分支和 0.2.6 源码预览版的问题。旧版本请注明具体
+欢迎反馈当前 `main` 分支和 0.2.6 源码版的问题。旧版本请注明具体
 构建信息。项目尚未承诺固定的维护期限或响应时间。
