@@ -30,13 +30,13 @@ function Read-Default([string]$Key) {
 function Invoke-Candidate([string]$File, [string]$Label, [string]$Tasks, [switch]$Blocked) {
     $log = "$stage\$Label.log"
     $params = $common + @("/LOG=""$log""")
-    if ($Tasks) { $params += @("/DIR=""$target""", "/TASKS=""$Tasks""") }
+    if ($Tasks) { $params += @("/DIR=""$target""", "/MERGETASKS=""$Tasks""") }
     $p = Start-Process -FilePath $File -ArgumentList $params -PassThru
     if (!$p.WaitForExit(150000)) { throw "Timed out at $Label" }
     if ($Blocked) {
         Confirm-Condition ($p.ExitCode -ne 0) "$Label safely refused"
     } elseif ($p.ExitCode -ne 0) {
-        Get-Content -LiteralPath $log -Tail 15
+        Get-Content -LiteralPath $log -Tail 28
         throw "$Label failed with exit code $($p.ExitCode)"
     }
 }
@@ -60,7 +60,7 @@ function Remove-Candidate([string]$Label) {
     $path = (Get-ItemPropertyValue $uninstall UninstallString).Trim('"')
     Confirm-Condition ((Split-Path $path -Parent) -eq $target) 'Uninstaller belongs to this test'
     Invoke-Candidate $path $Label ''
-    for ($n=0; $n -lt 60 -and (Test-Path $exe); $n++) { Start-Sleep -Milliseconds 500 }
+    for ($n=0; $n -lt 60 -and (Test-Path $path); $n++) { Start-Sleep -Milliseconds 500 }
     foreach ($item in @($exe,$menu,$desktop,$prog,$uninstall,"$target\_internal\primer3_engine\bin\primer3_core.exe")) {
         if (Test-Path $item) { throw "Unexpected residue $item" }
     }
@@ -89,7 +89,6 @@ $sampleHash = (Get-FileHash $sample).Hash
 # First preview: the older installer is a fixture with the same accepted binaries.
 Invoke-Candidate $fixture 'previous' 'desktopicon,associate'
 Test-Version '0.3.0.0'
-Get-Content "$stage\previous.log" | Select-String -Pattern 'Creating shortcut|Install directory|\.lnk|^.*Command Line:'
 Write-Host "Installed at $(Get-ItemPropertyValue $uninstall InstallLocation)"
 Confirm-Condition (Test-Path -LiteralPath $exe) 'Installed application at requested destination'
 Test-Link $menu

@@ -92,9 +92,9 @@ begin
   FileName := ExpandConstant('{userdesktop}\SproutGene.lnk');
   if FileExists(FileName) then
     try
-      Shell := CreateOleObject('WScript.Shell');
-      Link := Shell.CreateShortcut(FileName);
-      Result := CompareText(Link.TargetPath, ExpandConstant('{app}\SproutGene.exe')) = 0;
+      Shell := CreateOleObject('Shell.Application');
+      Link := Shell.NameSpace(ExpandConstant('{userdesktop}')).ParseName('SproutGene.lnk').GetLink;
+      Result := CompareText(Link.Path, ExpandConstant('{app}\SproutGene.exe')) = 0;
     except
       Result := False;
     end;
@@ -121,17 +121,23 @@ function FileBusy(RelativePath: String): Boolean;
 var
   ExePath: String;
   Stream: TFileStream;
+  Attempt: Integer;
 begin
   Result := False;
   ExePath := AddBackslash(ExpandConstant('{app}')) + RelativePath;
-  if FileExists(ExePath) then
+  if not FileExists(ExePath) then Exit;
+  { A scanner or a child exiting after the last window may briefly own the file. }
+  for Attempt := 1 to 12 do begin
     try
-      { Open existing file for read/write with exclusive sharing, never truncate. }
       Stream := TFileStream.Create(ExePath, $12);
       Stream.Free;
+      Exit;
     except
-      Result := True;
+      Log('Lock check ' + RelativePath + ' ' + IntToStr(Attempt) + ': ' + GetExceptionMessage);
     end;
+    Sleep(250);
+  end;
+  Result := True;
 end;
 
 function AppBusy: Boolean;
