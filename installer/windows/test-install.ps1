@@ -18,7 +18,7 @@ $prog = "$classes\$progId"
 $uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SproutGene.Windows.x64_is1'
 $common = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-')
 $sample = "$stage\样本 测试.sgene"
-$wsh = New-Object -ComObject WScript.Shell
+$script:linkFailure = $false
 
 function Confirm-Condition($Value, [string]$Message) {
     if (!$Value) { throw $Message }
@@ -41,7 +41,17 @@ function Invoke-Candidate([string]$File, [string]$Label, [string]$Tasks, [switch
     }
 }
 function Test-Link([string]$Path) {
-    Confirm-Condition ((Test-Path $Path) -and ($wsh.CreateShortcut($Path).TargetPath -eq $exe)) "Shortcut $(Split-Path $Path -Leaf) -> installed EXE"
+    if (!(Test-Path -LiteralPath $Path)) {
+        Write-Host "Missing shortcut at $Path"
+        $script:linkFailure = $true
+        return
+    }
+    $shell = New-Object -ComObject Shell.Application
+    $item = $shell.NameSpace((Split-Path $Path -Parent)).ParseName((Split-Path $Path -Leaf))
+    $actual = $item.GetLink.Path
+    Write-Host "Shortcut: $Path -> $actual (expected $exe)"
+    if ($actual -ne $exe) { $script:linkFailure = $true }
+    else { Write-Host 'PASS Shortcut resolves to installed app' }
 }
 function Test-Version([string]$Version) {
     Confirm-Condition ((Get-ItemPropertyValue $uninstall DisplayVersion) -eq $Version) "Registered $Version"
@@ -79,6 +89,9 @@ $sampleHash = (Get-FileHash $sample).Hash
 # First preview: the older installer is a fixture with the same accepted binaries.
 Invoke-Candidate $fixture 'previous' 'desktopicon,associate'
 Test-Version '0.3.0.0'
+Get-Content "$stage\previous.log" | Select-String -Pattern 'Creating shortcut|Install directory|\.lnk|^.*Command Line:'
+Write-Host "Installed at $(Get-ItemPropertyValue $uninstall InstallLocation)"
+Confirm-Condition (Test-Path -LiteralPath $exe) 'Installed application at requested destination'
 Test-Link $menu
 Test-Link $desktop
 Confirm-Condition ((Read-Default $ext) -eq $progId) 'Opt-in .sgene association'
@@ -90,6 +103,11 @@ Test-Version '0.3.0.0'
 $project.Refresh()
 Confirm-Condition (!$project.HasExited) 'Updating a running installation leaves its window alive'
 if (!$project.CloseMainWindow() -or !$project.WaitForExit(30000)) { throw 'Clean application exit failed' }
+$lock = [IO.File]::Open("$target\_internal\primer3_engine\bin\ntthal.exe", 'Open', 'Read', 'Read')
+try {
+    Invoke-Candidate $setup 'engine-busy' 'desktopicon,associate' -Blocked
+    Test-Version '0.3.0.0'
+} finally { $lock.Dispose() }
 $inside = "$target\用户项目.sgene"
 Copy-Item $sample $inside
 Set-Content -LiteralPath "$target\README-Windows.txt" -Value 'Fixture of a file replaced by upgrade'
@@ -123,4 +141,5 @@ Remove-Candidate 'remove-clean'
 Confirm-Condition ((Read-Default $ext) -eq 'Test.PreviousHandler') 'Uninstall preserves other handler'
 $after = @('.gb','.dna') | ForEach-Object { "$_=$(Read-Default "$classes\$_")" }
 Confirm-Condition (!(Compare-Object $others $after)) 'Unrelated .gb and .dna defaults unchanged'
+Confirm-Condition (!$script:linkFailure) 'All links verified'
 Write-Host 'PASS Windows installer lifecycle'

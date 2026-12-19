@@ -117,13 +117,13 @@ begin
   RegDeleteKeyIfEmpty(HKCU, ExtensionKey);
 end;
 
-function AppBusy: Boolean;
+function FileBusy(RelativePath: String): Boolean;
 var
   ExePath: String;
   Stream: TFileStream;
 begin
   Result := False;
-  ExePath := ExpandConstant('{app}\SproutGene.exe');
+  ExePath := AddBackslash(ExpandConstant('{app}')) + RelativePath;
   if FileExists(ExePath) then
     try
       { Open existing file for read/write with exclusive sharing, never truncate. }
@@ -132,6 +132,15 @@ begin
     except
       Result := True;
     end;
+end;
+
+function AppBusy: Boolean;
+begin
+  Result := FileBusy('SproutGene.exe')
+    or FileBusy('_internal\primer3_engine\bin\primer3_core.exe')
+    or FileBusy('_internal\primer3_engine\bin\primer3_seqtm.exe')
+    or FileBusy('_internal\primer3_engine\bin\ntthal.exe')
+    or FileBusy('_internal\sproutgene\core\native\sanger_scores.dll');
 end;
 
 function HasFiles(Dir: String): Boolean;
