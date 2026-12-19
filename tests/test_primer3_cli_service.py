@@ -141,7 +141,8 @@ def test_timeout_exit_encoding_and_input_limit_are_not_zero_results(tmp_path):
         run_engine_tool(sys.executable, [script], stdin="x" * 100, max_input_bytes=10)
 
 
-def test_manifest_damage_unknown_versions_and_missing_tool_are_controlled(tmp_path):
+@pytest.mark.parametrize("restore_mtime", [False, True])
+def test_manifest_damage_unknown_versions_and_missing_tool_are_controlled(tmp_path, restore_mtime):
     with pytest.raises(Primer3EngineError):
         inspect_engine(EngineConfig(tmp_path))
     manifest = tmp_path / "engine_manifest.json"
@@ -165,7 +166,11 @@ def test_manifest_damage_unknown_versions_and_missing_tool_are_controlled(tmp_pa
                "executables": dict.fromkeys(("design", "tm", "structure"), "bin/core")}
     manifest.write_text(json.dumps(payload))
     assert inspect_engine(EngineConfig(tmp_path)).parameter_sha256 == digest
+    previous = tool.stat()
     tool.write_text("tampered")  # same length: exercise digest rather than size validation
+    if restore_mtime:
+        os.utime(tool, ns=(previous.st_atime_ns, previous.st_mtime_ns))
+        assert tool.stat().st_mtime_ns == previous.st_mtime_ns
     with pytest.raises(Primer3EngineError, match="摘要不符"):
         inspect_engine(EngineConfig(tmp_path))
 

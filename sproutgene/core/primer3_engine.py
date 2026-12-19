@@ -144,10 +144,13 @@ def inspect_engine(config: EngineConfig | None = None) -> EngineIdentity:
             hashes[relative] = digest
         manifest_hash = hashlib.sha256(contents).hexdigest()
         key = (str(directory), manifest_hash, tuple(stat_rows))
-        with _identity_lock:
-            cached = _identity_cache.get(key)
-        if cached is not None:
-            return cached
+        # On Windows, creation time does not signal content changes and the
+        # write timestamp may be identical across two equal-length writes.
+        if os.name != "nt":
+            with _identity_lock:
+                cached = _identity_cache.get(key)
+            if cached is not None:
+                return cached
         for relative, digest in hashes.items():
             if _file_sha256(directory / relative) != digest:
                 raise ValueError(f"引擎文件摘要不符: {relative}")
@@ -172,10 +175,11 @@ def inspect_engine(config: EngineConfig | None = None) -> EngineIdentity:
         identity = EngineIdentity(directory, str(data["engine_version"]),
                                   str(data["upstream_version"]), str(data["build_id"]),
                                   manifest_hash, parameter_hash, executables, hashes)
-        with _identity_lock:
-            if len(_identity_cache) >= 32:
-                _identity_cache.clear()
-            _identity_cache[key] = identity
+        if os.name != "nt":
+            with _identity_lock:
+                if len(_identity_cache) >= 32:
+                    _identity_cache.clear()
+                _identity_cache[key] = identity
         return identity
     except (OSError, ValueError, TypeError, KeyError) as exc:
         raise Primer3EngineError(
