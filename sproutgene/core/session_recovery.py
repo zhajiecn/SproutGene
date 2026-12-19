@@ -41,15 +41,19 @@ def checkpoint(root, sessions, active_id, *, load_document, for_exit=False, wind
             surviving = {e['id'] for e in entries}
             payload.update(version=2, windows=[{**w, 'documents':[sid for sid in w['documents'] if sid in surviving]}
                                                for w in windows], active_window_id=active_window_id)
-        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=root,
-                                prefix="manifest-", suffix=".tmp", delete=False) as handle:
-            temp = Path(handle.name)
-            try:
+        temp = None
+        try:
+            with NamedTemporaryFile(mode="w", encoding="utf-8", dir=root,
+                                    prefix="manifest-", suffix=".tmp", delete=False) as handle:
+                temp = Path(handle.name)
                 json.dump(payload, handle, ensure_ascii=False)
                 handle.flush()
                 os.fsync(handle.fileno())
-                os.replace(temp, root / "manifest.json")
-            finally:
+            # Windows denies renames while the source handle is still open.
+            os.replace(temp, root / "manifest.json")
+            temp = None
+        finally:
+            if temp is not None:
                 temp.unlink(missing_ok=True)
     except Exception:
         for path in created:

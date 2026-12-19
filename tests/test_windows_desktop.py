@@ -1,0 +1,73 @@
+"""Native sharing violations on Windows plus portable ownership/encoding cases."""
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from sproutgene.core import assembly_job, session_recovery
+
+
+def checkpoint(root):
+    session_recovery.checkpoint(root, [], None, load_document=None)
+
+
+def test_manifest_handle_closed_before_commit(tmp_path, monkeypatch):
+    root = tmp_path / "工作区 α"
+    checkpoint(root)
+    manifest = root / "manifest.json"
+    previous = manifest.read_bytes()
+    handles = []
+    create = session_recovery.NamedTemporaryFile
+    replace = os.replace
+
+    def capture(*args, **kwargs):
+        handle = create(*args, **kwargs)
+        handles.append(handle)
+        return handle
+
+    def locked(source, target):
+        assert handles[-1].closed
+        raise PermissionError("sharing violation")
+
+    monkeypatch.setattr(session_recovery, "NamedTemporaryFile", capture)
+    monkeypatch.setattr(os, "replace", locked)
+    with pytest.raises(PermissionError):
+        checkpoint(root)
+    assert manifest.read_bytes() == previous
+    assert not list(root.glob("*.tmp"))
+    monkeypatch.setattr(os, "replace", replace)
+    checkpoint(root)
+    assert handles[-1].closed
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows file sharing")
+def test_windows_locked_manifest_then_retry(tmp_path):
+    checkpoint(tmp_path)
+    manifest = tmp_path / "manifest.json"
+    old = manifest.read_bytes()
+    with manifest.open("rb"), pytest.raises(PermissionError):
+        checkpoint(tmp_path)
+    assert manifest.read_bytes() == old
+    assert not list(tmp_path.glob("*.tmp"))
+    checkpoint(tmp_path)
+
+
+def test_assembly_json_uses_explicit_utf8(tmp_path, monkeypatch):
+    # Simulate an ANSI system default without changing the machine locale.
+    original_read, original_write = Path.read_text, Path.write_text
+
+    def read(path, encoding=None, **kwargs):
+        return original_read(path, encoding=encoding or "ascii", **kwargs)
+
+    def write(path, value, encoding=None, **kwargs):
+        return original_write(path, value, encoding=encoding or "ascii", **kwargs)
+
+    inp = tmp_path / "输入 数据.json"
+    out = tmp_path / "输出 数据.json"
+    inp.write_text('{"fragments": [], "parameters": {}, "label": "芽苗"}', encoding="utf-8")
+    monkeypatch.setattr(Path, "read_text", read)
+    monkeypatch.setattr(Path, "write_text", write)
+    monkeypatch.setattr(assembly_job, "simulate_assembly", lambda *_: "芽苗 α – 测试")
+    assembly_job.worker_main(inp, out)
+    assert json.loads(out.read_text(encoding="utf-8")) == {"report": "芽苗 α – 测试"}

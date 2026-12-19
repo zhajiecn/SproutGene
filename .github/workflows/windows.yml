@@ -43,8 +43,17 @@ jobs:
       - run: python -c "from pathlib import Path; from sproutgene.core.sanger_native_scores import load_kernel; p=Path(load_kernel()._name); print(p); assert p.resolve()==Path('sproutgene/core/native/sanger_scores.dll').resolve()"
       - name: Session and save tests
         timeout-minutes: 5
-        run: python -m pytest -q -rs --tb=short --maxfail=6 tests/test_g4_document_sessions.py tests/test_g4_window_group.py tests/test_save_task.py tests/test_file_io.py tests/test_sgene_format.py
+        run: python -m pytest -q -rs --tb=short --maxfail=6 tests/test_windows_desktop.py tests/test_g4_document_sessions.py tests/test_g4_window_group.py tests/test_save_task.py tests/test_file_io.py tests/test_sgene_format.py
       - name: Process and encoding tests
         if: success() || failure()
         timeout-minutes: 5
         run: python -m pytest -q -rs --tb=short --maxfail=6 tests/test_engine_pipe_lifecycle.py tests/test_primer3_cli_service.py tests/test_g3_assembly_results.py
+      - name: Native window edit, checkpoint, recover, save and reopen
+        if: success() || failure()
+        env:
+          QT_QPA_PLATFORM: windows
+        run: python -m scripts.smoke_windows_desktop
+      - name: Desktop regressions
+        if: success() || failure()
+        timeout-minutes: 6
+        run: python -m pytest -q -rs --tb=short --maxfail=10 tests/test_g2_help.py tests/test_ui.py tests/test_ui_regressions.py tests/test_uiux.py tests/test_sequence_view.py tests/test_plasmid_view.py

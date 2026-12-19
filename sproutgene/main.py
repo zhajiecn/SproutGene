@@ -60,7 +60,7 @@ def qt_binding_check(output_path):
                         and not any(n.startswith(("PyQt6", "PyQt5", "PySide2")) for n in sys.modules)
                         and (not frozen or all(Path(p).resolve().is_relative_to(
                             package_root.parent) for p in paths.values())))
-    Path(output_path).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    Path(output_path).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return 0 if report["passed"] else 1
 
 

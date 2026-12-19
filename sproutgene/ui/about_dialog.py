@@ -1,5 +1,7 @@
 """关于对话框"""
 
+import platform
+
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QLabel, QDialogButtonBox, QPushButton,
 )
@@ -50,7 +52,7 @@ class AboutDialog(QDialog):
         layout.addSpacing(6)
 
         desc = QLabel(
-            "专业分子克隆桌面软件，当前发行范围为 macOS arm64。\n"
+            f"专业分子克隆桌面软件 · 运行平台 {platform.system().replace('Darwin', 'macOS')} {platform.machine()}\n"
             "覆盖质粒图谱、克隆模拟、引物设计、序列比对、\n"
             "凝胶电泳模拟等分子生物学日常工作流。\n\n"
             "技术栈: Python 3.11 + PySide6 + BioPython + pydna\n"

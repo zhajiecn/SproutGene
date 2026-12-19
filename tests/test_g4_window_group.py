@@ -205,7 +205,7 @@ def test_two_windows_checkpoint_and_restart_rebuilds_owners_not_undo(window,tmp_
     peer._seq_view.set_selection(10,15)
     w._window_group.active=peer
     assert w._checkpoint_session()
-    data=json.loads((Path(w._recovery_root)/'manifest.json').read_text())
+    data=json.loads((Path(w._recovery_root)/'manifest.json').read_text(encoding="utf-8"))
     assert data['version']==2 and len(data['windows'])==2 and len(data['documents'])==2
     new=MainWindow(recovery_root=w._recovery_root)
     try:
@@ -239,7 +239,7 @@ def test_legacy_manifest_and_corrupt_window_layout(window,tmp_path):
     try:
         assert old._restore_session()==1 and len(old._window_group.windows)==1
     finally:old.hide();old.close();old.deleteLater()
-    root2=Path(w._recovery_root);assert w._checkpoint_session();data=json.loads((root2/'manifest.json').read_text())
+    root2=Path(w._recovery_root);assert w._checkpoint_session();data=json.loads((root2/'manifest.json').read_text(encoding="utf-8"))
     data['windows'].append(dict(data['windows'][0],id='another'))
     (root2/'manifest.json').write_text(json.dumps(data))
     sessions,_,_=session_recovery.restore(root2,load_document=w._load_document)
@@ -304,7 +304,7 @@ def test_window_menu_and_partial_restore_layout(window,tmp_path):
     open_file(w,tmp_path,'a');open_file(w,tmp_path,'b');peer=w._on_move_document_window()
     assert w._merge_windows_action.isEnabled() and peer._merge_windows_action.isEnabled()
     assert w._checkpoint_session()
-    root=Path(w._recovery_root);data=json.loads((root/'manifest.json').read_text())
+    root=Path(w._recovery_root);data=json.loads((root/'manifest.json').read_text(encoding="utf-8"))
     (root/data['documents'][1]['snapshot']).unlink()
     restored=MainWindow(recovery_root=str(root))
     try:

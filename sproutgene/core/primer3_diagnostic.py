@@ -57,5 +57,5 @@ def runtime_check(output_path) -> int:
                             and all(pid != os.getpid() for pid in child_pids))
     except Exception as exc:
         report["error"] = type(exc).__name__ + ": " + str(exc)
-    Path(output_path).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    Path(output_path).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return 0 if report["passed"] else 1

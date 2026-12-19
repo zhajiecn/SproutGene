@@ -268,7 +268,7 @@ def test_checkpoint_failure_retains_prior_manifest(window, paths, tmp_path, monk
 def test_corrupt_and_missing_recovery_entries_report_partial_results(window, paths, tmp_path):
     w = window; root = tmp_path / 'recovery'; w._recovery_root = str(root)
     w._open_file(paths[0]); w._open_file(paths[1]); assert w._checkpoint_session()
-    manifest = root / 'manifest.json'; data = json.loads(manifest.read_text())
+    manifest = root / 'manifest.json'; data = json.loads(manifest.read_text(encoding="utf-8"))
     (root / data['documents'][0]['snapshot']).unlink()
     restored, _, errors = session_recovery.restore(root, load_document=w._load_document)
     assert len(restored) == 1 and len(errors) == 1

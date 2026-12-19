@@ -166,7 +166,7 @@ def test_copy_rejects_asset_current_unknown_and_failure(tmp_path):
         copy_example('../private', tmp_path/'anything')
     with pytest.raises(OSError):
         copy_example('dna', tmp_path/'missing'/'anything')
-    assert current.read_text() == 'KEEP'
+    assert current.read_text(encoding="utf-8") == 'KEEP'
     assert example_path('dna').read_bytes() == original
 
 
@@ -261,7 +261,7 @@ def test_feedback_preview_save_copy_cancel_and_current_file_guard(window, tmp_pa
     dest = tmp_path/'反馈.json'
     monkeypatch.setattr(QFileDialog,'getSaveFileName',lambda *a:(str(dest),''))
     dialog.save()
-    assert dest.read_text() == expected
+    assert dest.read_text(encoding="utf-8") == expected
     assert json.loads(expected)['error_category'] == 'map_export_failed'
     monkeypatch.setattr(QFileDialog,'getSaveFileName',lambda *a:('', ''))
     dialog.save()
@@ -291,7 +291,7 @@ def test_atomic_diagnostic_write_failure(tmp_path):
         save_summary(tmp_path/'missing'/'feedback.json','{}')
     target = tmp_path/'feedback.json'
     save_summary(target,'{"ok":true}')
-    assert json.loads(target.read_text())['ok']
+    assert json.loads(target.read_text(encoding="utf-8"))['ok']
 
 
 def test_output_defaults_avoid_finder_root_and_use_current_document(tmp_path, monkeypatch, window):

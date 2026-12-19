@@ -169,7 +169,7 @@ class HelpDialog(QDialog):
         key = self.topics.currentData()
         if key == "shortcuts":
             content = ["<h1>快捷键与手势</h1>",
-                       "<p>从当前应用菜单生成。macOS 使用 ⌘ 表示 Command、⌥ 表示 Option、⇧ 表示 Shift。"
+                       "<p>从当前应用菜单生成。Windows 使用 Ctrl、Alt 和 Shift。macOS 使用 ⌘ 表示 Command、⌥ 表示 Option、⇧ 表示 Shift。"
                        "禁用状态为打开本页时的快照；切换项目后重新打开本页刷新。</p>",
                        "<p>输入框获得焦点时，复制、全选、撤销由输入框处理。未列快捷键的功能可从菜单进入。</p>",
                        "<table border='1' cellpadding='5'><tr><th>菜单动作</th><th>快捷键</th><th>当前可用</th></tr>"]
