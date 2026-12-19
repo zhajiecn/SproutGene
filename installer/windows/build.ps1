@@ -1,4 +1,5 @@
-# Run from the root of a fresh checkout containing the accepted ZIP under .local/windows.
+# Run after validating the portable candidate in this checkout.
+param([string]$Revision = $env:GITHUB_SHA)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $root = (Get-Location).Path
@@ -8,7 +9,7 @@ $work = Join-Path $root '.local/windows/runs'
 $stage = Join-Path $work 'i'
 $tools = Join-Path $work 'inno'
 if ((Test-Path $stage) -or (Test-Path $tools)) { throw 'Use a fresh build directory' }
-python -m scripts.prepare_windows_installer .local/windows/accepted.zip $stage
+python -m scripts.prepare_windows_installer "$work/candidate" $stage $Revision
 
 function Get-VerifiedFile([string]$Url, [string]$FileName, [string]$Expected) {
     Invoke-WebRequest -Uri $Url -OutFile $FileName -MaximumRetryCount 2

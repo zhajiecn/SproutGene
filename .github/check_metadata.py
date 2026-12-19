@@ -40,9 +40,29 @@ def check_license():
         raise ValueError("Contact email differs between citation and package")
 
 
+def check_windows():
+    scope = json.loads(read(APP / "LICENSE_SCOPE.json"))
+    version = scope["version"]
+    resource = read("installer/windows/version.txt")
+    revision = re.search(r"StringStruct\('FileVersion', '([0-9.]+)'", resource).group(1)
+    if (revision.rsplit(".", 1)[0] != version
+            or f"StringStruct('ProductVersion', '{version}')" not in resource
+            or f'BuildVersion "{revision}"' not in read("installer/windows/SproutGene.iss")
+            or "filevers=" + str(tuple(map(int, revision.split(".")))) not in resource):
+        raise ValueError("Inconsistent Windows file and installer versions")
+    for name in ("docs/install-windows.md", "docs/install-windows-zh-CN.md",
+                 "docs/windows-x64-test.txt", "installer/windows/Installation.txt"):
+        if revision not in read(name):
+            raise ValueError(f"Missing Windows revision in {name}")
+    for module in (ROOT / "sproutgene/platform").glob("windows*.py"):
+        if module.relative_to(ROOT).as_posix() not in scope["own_expression_application_module_paths"]:
+            raise ValueError(f"Missing Windows source scope for {module.name}")
+
+
 def check_links():
     for name in ("README.md", "README_zh-CN.md", "CONTRIBUTING.md", "SECURITY.md",
-                 "CHANGELOG.md", "docs/macos-preview.md"):
+                 "CHANGELOG.md", "docs/macos-preview.md", "docs/windows-build.md",
+                 "docs/install-windows-zh-CN.md", "docs/install-windows.md"):
         doc = ROOT / name
         for target in re.findall(r'\]\(([^)]+)\)|<img[^>]+src="([^"]+)"', read(doc)):
             link = urlsplit(target[0] or target[1])
@@ -68,5 +88,6 @@ def check_forms():
 
 if __name__ == "__main__":
     check_license()
+    check_windows()
     check_links()
     check_forms()

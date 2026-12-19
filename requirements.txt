@@ -43,3 +43,4 @@ anyio==4.15.1
 QtPy==2.4.3
 setuptools==84.0.0
 wheel==0.48.0
+tzdata==2026.6; sys_platform == "win32"

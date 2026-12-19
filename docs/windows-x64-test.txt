@@ -20,9 +20,9 @@ Windows 11 x64 test build · Unsigned · For evaluation only
    请勿发送个人数据、真实研究样本或未经脱敏的日志。
 
 限制
-这是解压运行的测试包，未验证安装、升级、卸载或文件关联。
+版本 0.3.0.2。解压步骤仅适用于 ZIP。安装版的升级、卸载与文件关联见 Installation.txt。
 可选的 MAFFT、BLAST+ 与外部参考数据需另行配置。首次运行和实机兼容性仍待确认。
-许可和第三方说明见 _internal 中的 LICENSE、USER_AGREEMENT.md 和软件内第三方声明。
+许可和第三方说明见 _internal 中的 LICENSE、USER_AGREEMENT.md 和 sproutgene/ui/license_assets/WINDOWS.md。
 
 Extract the whole ZIP before opening SproutGene.exe. Keep _internal beside it.
 Use copies of your files. No separate Python or Qt installation is required.

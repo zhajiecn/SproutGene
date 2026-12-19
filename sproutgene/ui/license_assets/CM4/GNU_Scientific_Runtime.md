@@ -1,5 +1,7 @@
 # GNU scientific runtime libraries
 
+> Windows 0.3.0 请先查阅许可目录根部的 WINDOWS.md。下文的历史构建名称、macOS 路径和工具链仅用于对应平台或历史版本。
+
 These separately distributed libraries are part of the official SciPy 1.17.1
 CPython 3.11, macOS 14+, arm64 wheel. SciPy's own BSD license is distinct from
 the libraries' licenses. The macOS application rewrites their load paths and

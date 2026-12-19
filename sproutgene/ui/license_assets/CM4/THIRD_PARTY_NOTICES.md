@@ -1,5 +1,7 @@
 # Other third-party components in SproutGene
 
+> Windows 0.3.0 请先查阅许可目录根部的 WINDOWS.md。下文的历史构建名称、macOS 路径和工具链仅用于对应平台或历史版本。
+
 This notice supplements the existing Qt/PySide, Primer3 and HTML import notices.
 It does not change the license of SproutGene or grant rights to data or code
 whose ownership is unconfirmed. Original copyright, permission and warranty

@@ -3,6 +3,12 @@
 This log starts with the 0.2.6 source snapshot. Version numbers identify
 the application code. See the release page for publication time and tested systems.
 
+## Windows x64 preview candidate · unreleased
+
+- Application 0.3.0, Windows file and installer version 0.3.0.2. Preserves the 1.4 project format.
+- Added frozen timezone and numerical checks, Windows notices and bilingual setup guides.
+- Build the per-user installer from the validated ZIP. Test project exchange, shell integration, upgrade and removal.
+
 ## 0.3.0 — Workspace and stability preview · 2026-12-19
 
 - Open recent files on the welcome screen. Use focus mode, improved theme

@@ -58,8 +58,10 @@ def test_inventory_rejects_invalid_or_x86_and_detects_data_changes(tmp_path):
 
 def test_require_both_precisions_and_internal_native_library(tmp_path):
     dll = tmp_path / "_internal/sproutgene/core/native/sanger_scores.dll"
-    valid = dict(passed=True, frozen=True, library=str(dll), codes=["f", "d"])
+    valid = dict(passed=True, frozen=True, library=str(dll), codes=["f", "d"], timezone=True, scipy_special=True)
     validate_report("windows-native", 0, valid, tmp_path)
+    with pytest.raises(RuntimeError, match="dependency"):
+        validate_report("windows-native", 0, dict(valid, timezone=False), tmp_path)
     with pytest.raises(RuntimeError, match="precision"):
         validate_report("windows-native", 0, dict(valid, codes=["f"]), tmp_path)
     with pytest.raises(RuntimeError, match="native library"):

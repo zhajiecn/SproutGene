@@ -1,5 +1,8 @@
 # Security policy / 安全问题反馈
 
+For Windows preview reports, specify Setup or ZIP, the file version and the build ID in README-Windows.txt. Keep Windows security enabled.
+Windows 预览版请提供安装方式、文件版本和构建号。保留系统防护，避免公开上传恢复文件或个人路径。
+
 ## Report privately
 
 Please keep suspected vulnerabilities and accidental data disclosures out of

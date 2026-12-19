@@ -8,7 +8,37 @@ concurrency:
   group: desktop-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  exchange0:
+    uses: ./.github/workflows/project-transfer.yml
+    with:
+      os: macos-15
+      turn: 0
+  exchange1:
+    needs: exchange0
+    uses: ./.github/workflows/project-transfer.yml
+    with:
+      os: windows-2025
+      turn: 1
+      packet: ${{ needs.exchange0.outputs.packet }}
+  exchange2:
+    needs: exchange1
+    uses: ./.github/workflows/project-transfer.yml
+    with:
+      os: macos-15
+      turn: 2
+      packet: ${{ needs.exchange1.outputs.packet }}
+  exchange3:
+    needs: exchange2
+    uses: ./.github/workflows/project-transfer.yml
+    with:
+      os: windows-2025
+      turn: 3
+      packet: ${{ needs.exchange2.outputs.packet }}
   desktop:
+    needs: exchange3
+    permissions:
+      actions: read
+      contents: read
     runs-on: windows-2025
     timeout-minutes: 30
     defaults:
@@ -104,14 +134,28 @@ jobs:
         timeout-minutes: 7
         run: python scripts/validate_windows_bundle.py .local/windows/runs/candidate
 
+      - name: Build per-user installer from this validated ZIP
+        run: ./installer/windows/build.ps1
+      - name: Fetch previously tested installer for a real upgrade
+        if: github.repository == 'zhajiecn/SproutGene' && contains(github.event.head_commit.message, '[upgrade-0301]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $uri = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/artifacts/17324818810/zip"
+          Invoke-WebRequest -Uri $uri -Headers @{ Authorization = "Bearer $env:GH_TOKEN" } -OutFile .local/windows/runs/i/previous.exe -MaximumRetryCount 2
+      - name: Test Windows upgrade, shell, repair and uninstall
+        env:
+          QT_QPA_PLATFORM: windows
+          CI_MACHINE: ${{ runner.environment }}
+        run: ./installer/windows/test-install.ps1
+
       # Upload only for an explicit test build on the isolated branch.
       - name: Stage the exact ZIP that passed validation
         id: package
-        if: github.repository == 'zhajiecn/SproutGene' && contains(github.event.head_commit.message, '[windows-x64-test]')
+        if: github.repository == 'zhajiecn/SproutGene' && contains(github.event.head_commit.message, '[windows-preview-check]')
         run: |
           $run = '.local/windows/runs/candidate'
-          $sha = $env:GITHUB_SHA.Substring(0, 8)
-          $name = "SproutGene-0.3.0-Windows-x64-test-$sha.zip"
+          $name = "SproutGene-0.3.0-Windows-x64.zip"
           $expected = (Get-Content -LiteralPath "$run/reports/SHA256SUMS.txt" -Raw).Trim()
           $hash = (Get-FileHash -LiteralPath "$run/candidate.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($expected -cne "$hash  candidate.zip") { throw "Unexpected ZIP digest" }
@@ -136,3 +180,29 @@ jobs:
           UPLOADED: ${{ steps.download.outputs.artifact-digest }}
         run: |
           if ($env:EXPECTED -ne $env:UPLOADED) { throw "Artifact digest mismatch" }
+      - name: Identify only the tested installer
+        if: steps.package.outputs.file != ''
+        id: verified
+        run: |
+          $file = '.local/windows/runs/i/output/SproutGene-0.3.0-Windows-x64-Setup.exe'
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
+          Write-Host "Verified installer $((Get-Item $file).Length) bytes SHA256 $hash"
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+          "Tested installer SHA-256 $hash" >> $env:GITHUB_STEP_SUMMARY
+      - name: Store only the tested Setup executable
+        if: steps.verified.outputs.sha256 != ''
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: SproutGene_windows/.local/windows/runs/i/output/SproutGene-0.3.0-Windows-x64-Setup.exe
+          include-hidden-files: true
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Check uploaded file digest
+        if: steps.verified.outputs.sha256 != ''
+        env:
+          ORIGINAL: ${{ steps.verified.outputs.sha256 }}
+          STORED: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          if (!$env:STORED -or $env:STORED -ne $env:ORIGINAL) { throw 'Installer digest mismatch' }

@@ -10,6 +10,8 @@ SproutGene 是一款基于 Python 和 PySide6 的桌面序列编辑与分析软�
 
 **0.3.0 · 公开预览版** · Apple Silicon · 最低系统目标 macOS 15.0 · [GPL-3.0-only](LICENSE)
 
+**Windows 11 x64 预览候选版** · [安装、免安装与回退](docs/install-windows-zh-CN.md) · [源码构建](docs/windows-build.md) · 未签名测试版。
+
 [下载 macOS 公开预览版](https://github.com/zhajiecn/SproutGene/releases) · [安装帮助](docs/install-macos-zh-CN.md)
 
 请在 Assets 中下载 **SproutGene-0.3.0-macOS-arm64.dmg**，已包含 Python。应用使用本地临时签名，未使用 Apple Developer ID 签名，未经 Apple 公证，首次打开可能受阻。界面和离线帮助为中文。下方保留源码运行说明。
@@ -22,7 +24,7 @@ SproutGene 是一款基于 Python 和 PySide6 的桌面序列编辑与分析软�
 
 ## 从源码启动
 
-以下命令适用于 Apple Silicon Mac、macOS 15 或更新版本。请先安装 Python 3.11 和 Xcode Command Line Tools，在仓库根目录执行命令。Apple Silicon 以外的平台尚未验证完整构建流程。
+以下命令适用于 Apple Silicon Mac、macOS 15 或更新版本。请先安装 Python 3.11 和 Xcode Command Line Tools，在仓库根目录执行命令。Windows 请使用上方的独立构建说明。
 
 ```sh
 python3.11 -m venv .venv
@@ -76,7 +78,7 @@ QT_QPA_PLATFORM=offscreen QT_API=pyside6 python -m pytest -q -rs
 
 - 测试使用合成样例及标明来源的公开数据。私人测序记录和实验质粒不在仓库内。
 - 部分集成测试依赖 MAFFT、BLAST+ 或可选的外部 RNA 参考面板。缺少相应资源时，pytest 会报告跳过原因。面板的来源和校验值见[数据清单](docs/fish_design/references/human_high_abundance_sources.lock.json)。
-- [GitHub Actions 配置](.github/workflows/ci.yml)在 macOS 上运行完整测试集，在 Linux 和 Windows 上运行可移植的协议测试。
+- [GitHub Actions 配置](.github/workflows/ci.yml)在 macOS 上运行完整测试集，在 Linux 和 Windows 上运行可移植的协议测试。另有 [Windows 桌面工作流](.github/workflows/windows.yml)验证完整构建和安装流程。
 
 ## 构建 macOS 应用
 

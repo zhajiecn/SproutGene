@@ -24,7 +24,16 @@ def native_check(output):
             if [list(row) for row in current] != [[0, 2, -1, -2], [0, -1, -1, -1], [0, -1, -2, -3]]:
                 raise RuntimeError("Unexpected scores for " + code)
             report["codes"].append(code)
-        report["passed"] = True
+        # Verify the frozen extensions and timezone database, not just imports.
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        from scipy.special import ndtr, stdtr
+        offset = datetime(2024, 1, 1, tzinfo=ZoneInfo("Asia/Shanghai")).utcoffset()
+        if offset != timedelta(hours=8):
+            raise RuntimeError("Windows timezone data unavailable")
+        if not (ndtr(0.0) == 0.5 and abs(stdtr(10, 0.0) - 0.5) < 1e-12):
+            raise RuntimeError("Unexpected SciPy distribution result")
+        report.update(timezone=True, scipy_special=True, passed=True)
     except Exception as exc:
         report["error"] = type(exc).__name__ + ": " + str(exc)
     Path(output).write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")

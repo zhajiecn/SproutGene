@@ -62,6 +62,8 @@ def validate_report(flag, code, report, folder):
         check(report.get("codes") == ["f", "d"], "Missing native precision")
         check(Path(report["library"]).resolve() == folder / "_internal/sproutgene/core/native/sanger_scores.dll",
               "Unexpected native library")
+        check(report.get("timezone") is True and report.get("scipy_special") is True,
+              "Missing frozen dependency checks")
     if flag == "runtime":
         check(report["parent_loaded_images"], "No process inventory")
         check(Path(report["engine_probe"]["directory"]).resolve() == folder / "_internal/primer3_engine",

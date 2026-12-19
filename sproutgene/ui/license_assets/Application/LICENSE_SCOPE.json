@@ -82,6 +82,9 @@
     "sproutgene/platform/gui_gc.py",
     "sproutgene/platform/macos_accessibility.py",
     "sproutgene/platform/native/macos_accessibility_guard.m",
+    "sproutgene/platform/windows_job.py",
+    "sproutgene/platform/windows_modules.py",
+    "sproutgene/platform/windows_native_check.py",
     "sproutgene/primer.py",
     "sproutgene/ui/__init__.py",
     "sproutgene/ui/about_dialog.py",
@@ -192,7 +195,8 @@
       "paths": [
         "third_party/primer3_engine/entrypoints",
         "third_party/primer3_engine/patches",
-        "scripts/build_primer3_engine.py"
+        "scripts/build_primer3_engine.py",
+        "scripts/build_primer3_engine_windows.py"
       ],
       "license": "Distributed engine GPL-3.0-or-later; upstream notices retain their stated original licenses",
       "rights": "Independent running, copying, modification, redistribution and corresponding-source access remain under the original licenses; not subject to application confidentiality."
@@ -218,5 +222,5 @@
       "rights": "No retroactive withdrawal, mandatory relicensing or claim of others' contributions."
     }
   ],
-  "source_and_notice_delivery": "See CM4/OVERVIEW.md and the applicable component notices for corresponding source and other binary distribution materials."
+  "source_and_notice_delivery": "See WINDOWS.md, CM4/OVERVIEW.md and the applicable component notices for corresponding source and other binary distribution materials."
 }

@@ -86,9 +86,17 @@ $others = @('.gb','.dna') | ForEach-Object { "$_=$(Read-Default "$classes\$_")" 
 Copy-Item 'sproutgene/ui/help_assets/examples/dna.sgene' -Destination $sample
 $sampleHash = (Get-FileHash $sample).Hash
 
-# First preview: the older installer is a fixture with the same accepted binaries.
+$prior = '0.3.0.0'
+if (Test-Path "$stage/previous.exe") {
+    $fixture = "$stage/previous.exe"
+    if ((Get-FileHash $fixture).Hash -ne '8163fbb3a6417cdd0ff01b53206d8d8a6e366e382f4f36c73c6226346db3bafa') {
+        throw 'Unexpected upgrade baseline'
+    }
+    $prior = '0.3.0.1'
+}
+Write-Host "Upgrade baseline $prior"
 Invoke-Candidate $fixture 'previous' 'desktopicon,associate'
-Test-Version '0.3.0.0'
+Test-Version $prior
 Write-Host "Installed at $(Get-ItemPropertyValue $uninstall InstallLocation)"
 Confirm-Condition (Test-Path -LiteralPath $exe) 'Installed application at requested destination'
 Test-Link $menu
@@ -98,25 +106,30 @@ Confirm-Condition ((Read-Default "$prog\shell\open\command") -eq ('"' + $exe + '
 $project = Open-Project $sample
 Write-Host 'PASS Windows shell opened Chinese and space-containing project name'
 Invoke-Candidate $setup 'busy' 'desktopicon,associate' -Blocked
-Test-Version '0.3.0.0'
+Test-Version $prior
 $project.Refresh()
 Confirm-Condition (!$project.HasExited) 'Updating a running installation leaves its window alive'
 if (!$project.CloseMainWindow() -or !$project.WaitForExit(30000)) { throw 'Clean application exit failed' }
 $lock = [IO.File]::Open("$target\_internal\primer3_engine\bin\ntthal.exe", 'Open', 'Read', 'Read')
 try {
     Invoke-Candidate $setup 'engine-busy' 'desktopicon,associate' -Blocked
-    Test-Version '0.3.0.0'
+    Test-Version $prior
 } finally { $lock.Dispose() }
+$settings = 'HKCU:\Software\SproutGene\SproutGene'
+if (!(Test-Path $settings)) { New-Item $settings -Force | Out-Null }
+New-ItemProperty $settings -Name 'UpgradeTest' -Value '示例' | Out-Null
 $inside = "$target\用户项目.sgene"
 Copy-Item $sample $inside
 Set-Content -LiteralPath "$target\README-Windows.txt" -Value 'Fixture of a file replaced by upgrade'
 Invoke-Candidate $setup 'upgrade' 'desktopicon,associate'
-Test-Version '0.3.0.1'
+Test-Version '0.3.0.2'
 Test-Link $desktop
 Test-Link $menu
 Confirm-Condition ((Get-FileHash $inside).Hash -eq $sampleHash) 'Upgrade preserves project'
 python -m scripts.verify_windows_install $stage $target upgrade
+Confirm-Condition ((Get-ItemPropertyValue $settings UpgradeTest) -eq '示例') 'Preserved test setting'
 Remove-Candidate 'remove-upgrade'
+Confirm-Condition ((Get-ItemPropertyValue $settings UpgradeTest) -eq '示例') 'Preserved test setting'
 Confirm-Condition (!(Read-Default $ext)) 'Removed own association'
 Confirm-Condition ((Get-FileHash $inside).Hash -eq $sampleHash) 'Uninstall preserves unmanaged project inside application directory'
 Invoke-Candidate $setup 'occupied' 'desktopicon,associate' -Blocked
@@ -127,7 +140,7 @@ Move-Item -LiteralPath $inside -Destination "$stage\preserved.sgene"
 New-Item -Path $ext -Force | Out-Null
 Set-Item -Path $ext -Value 'Test.PreviousHandler'
 Invoke-Candidate $setup 'clean' '!desktopicon,!associate'
-Test-Version '0.3.0.1'
+Test-Version '0.3.0.2'
 Test-Link $menu
 Confirm-Condition (!(Test-Path $desktop) -and !(Test-Path $prog)) 'Fresh installation honors opt-out'
 python -m scripts.verify_windows_install $stage $target clean

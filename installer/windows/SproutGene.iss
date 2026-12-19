@@ -6,7 +6,7 @@
   #define BuildVersion "0.3.0.0"
   #define OutputName "UpgradeFixture"
 #else
-  #define BuildVersion "0.3.0.1"
+  #define BuildVersion "0.3.0.2"
   #define OutputName "SproutGene-0.3.0-Windows-x64-Setup"
 #endif
 

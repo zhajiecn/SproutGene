@@ -10,6 +10,8 @@ SproutGene (萌芽基因) is a desktop sequence editor and Python library. Selec
 
 **0.3.0 · Public preview** · Apple Silicon · macOS 15.0 deployment target · [GPL-3.0-only](LICENSE)
 
+**Windows 11 x64 preview candidate** · [Setup, portable ZIP and rollback](docs/install-windows.md) · [Build from source](docs/windows-build.md) · Unsigned test build.
+
 [Download for macOS](https://github.com/zhajiecn/SproutGene/releases) · [Installation guide](docs/install-macos.md)
 
 Choose **SproutGene-0.3.0-macOS-arm64.dmg** under Assets. The DMG includes Python. The app uses an ad-hoc signature and has no Apple Developer ID signature or notarization. macOS may block first launch. The interface and offline help are in Chinese. Source instructions follow below.
@@ -29,7 +31,7 @@ Choose **SproutGene-0.3.0-macOS-arm64.dmg** under Assets. The DMG includes Pytho
 | Review results | Browse Sanger traces, alignments, consensus calls and virtual gels. MAFFT is optional for multiple alignment. |
 | Find documentation | Press **F1** for offline help. The [RNA-FISH workspace guide](docs/fish_design/user_guide.md) describes its optional external resources. |
 
-The full desktop build targets Apple Silicon Macs. Linux and Windows CI cover a subset of the code. External tools and full reference databases are not bundled. Computational results need independent validation.
+The Windows branch also tests full desktop builds on Windows x64. Linux CI covers a subset of the code. External tools and full reference databases are not bundled. Computational results need independent validation.
 
 ## Run from source
 

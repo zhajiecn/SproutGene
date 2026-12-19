@@ -1,4 +1,4 @@
-"""Windows x64 directory bundle for non-distributed CI checks."""
+"""Windows x64 directory bundle for the Windows preview."""
 import importlib.util
 import os
 from pathlib import Path
@@ -105,7 +105,7 @@ a = Analysis(
         "certifi",
         "idna",
     ],
-    hookspath=[],
+    hookspath=[str(project_root / "installer/windows/hooks")],
     hooksconfig={},
     runtime_hooks=[],
     # A single binding; omit optional developer-only imports from the shipped package.
@@ -126,5 +126,6 @@ QtLibraryInfo.collect_plugins = collect_qt_plugins_original
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="SproutGene",
           console=False, debug=False, strip=False, upx=False,
+          version=str(project_root / "installer/windows/version.txt"),
           icon=str(Path(CONF["workpath"]).parent / "SproutGene.ico"))
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="SproutGene")

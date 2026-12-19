@@ -1,5 +1,7 @@
 # 独立本地 Primer3 引擎与对应源码
 
+> Windows 0.3.0 请先查阅许可目录根部的 WINDOWS.md。下文的历史构建名称、macOS 路径和工具链仅用于对应平台或历史版本。
+
 SproutGene 0.2.5 候选沿用标准输入／输出调用独立进程的方案，不加载 primer3-py 或 libprimer3 的 Python 绑定。
 设计程序为 primer3_core 2.6.1；通用 Tm 程序为 primer3_seqtm 2.6.1+sgcli1；结构诊断为 ntthal。
 引擎使用 GPLv3 或后续版本分发，原始源码各文件 GPLv2+／GPLv3+ 版权与许可保留。应用许可与其他组件分别处理。
