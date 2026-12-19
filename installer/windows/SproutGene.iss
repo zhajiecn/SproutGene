@@ -207,6 +207,7 @@ end;
 procedure RetirePreviousBinaries;
 begin
 #include "retired-0301.iss"
+#include "retired-tk-0301.iss"
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

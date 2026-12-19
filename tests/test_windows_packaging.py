@@ -129,3 +129,28 @@ def test_retired_windows_files_are_specific_and_not_active():
     assert all(excluded_runtime(name) for name in names)
     for name in ("libcrypto-3.dll", "libssl-3.dll", "python311.dll", "vcruntime140.dll", "qwindows.dll"):
         assert not excluded_runtime(name)
+
+
+def test_retired_tk_data_is_bounded_and_removed_leaf_first():
+    import re
+    from pathlib import Path, PureWindowsPath
+
+    path = Path(__file__).resolve().parents[1] / "installer/windows/retired-tk-0301.iss"
+    files, directories = set(), []
+    for line in path.read_text(encoding="ascii").splitlines():
+        if line.startswith("//"):
+            continue
+        match = re.fullmatch(r"  RemoveOldFile\('([\w+./\\-]+)', '[0-9a-f]{64}'\);", line)
+        if match:
+            old = PureWindowsPath(match[1])
+            assert old.parts[0] in {"tcl8", "_tk_data", "_tcl_data"}
+            assert ".." not in old.parts and not directories
+            files.add(old)
+        else:
+            prefix = "  RemoveDir(ExpandConstant('{app}\\_internal\\"
+            assert line.startswith(prefix) and line.endswith("'));")
+            directories.append(PureWindowsPath(line[len(prefix):-4]))
+    assert len(files) == 922 and len(directories) == 36
+    assert set(directories) == {p for f in files for p in f.parents if p.parts}
+    for i, folder in enumerate(directories):
+        assert set(folder.parents).isdisjoint(directories[:i])
