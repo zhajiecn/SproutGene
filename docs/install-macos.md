@@ -1,4 +1,4 @@
-# Install the SproutGene 0.2.6 public preview
+# Install the SproutGene 0.3.0 public preview
 
 [简体中文](install-macos-zh-CN.md) · [Project home](../README.md)
 
@@ -8,13 +8,13 @@
 
 ## 1. Choose and verify the download
 
-Open [v0.2.6](https://github.com/zhajiecn/SproutGene/releases/tag/v0.2.6). Confirm the repository is `zhajiecn/SproutGene`. Expand **Assets** and select **SproutGene-0.2.6-macOS-arm64.dmg**. The source and third-party archives are provided for developers and license review.
+Find v0.3.0 under [Releases](https://github.com/zhajiecn/SproutGene/releases). Confirm the repository is `zhajiecn/SproutGene`. Expand **Assets** and select **SproutGene-0.3.0-macOS-arm64.dmg**. The source and third-party archives are provided for developers and license review.
 
 If you saved the DMG in Downloads, open Terminal and run these commands.
 
 ```sh
 cd ~/Downloads
-shasum -a 256 SproutGene-0.2.6-macOS-arm64.dmg
+shasum -a 256 SproutGene-0.3.0-macOS-arm64.dmg
 ```
 
 Compare all 64 characters of the digest with the release page and the value below.
@@ -27,7 +27,7 @@ This check only confirms a byte match. If the digest differs, stop. Check the so
 
 ## 2. Install and open
 
-![SproutGene and the Applications shortcut in the 0.2.6 disk image](images/install-0.2.6.jpg)
+![SproutGene and the Applications shortcut in the previous 0.2.6 disk image](images/install-0.2.6.jpg)
 
 1. Double-click the DMG. Drag **SproutGene** on the left to **Applications** on the right, or copy and paste the app into Applications. Wait for copying to finish.
 2. Eject the disk image in Finder. Open SproutGene from Applications.

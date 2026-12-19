@@ -1,6 +1,6 @@
 """SproutGene — SnapGene 国产替代桌面软件 + Python SDK
 
-Version: 0.2.6
+Version: 0.3.0
 Python API; own application code and third-party licenses apply separately.
 
 Examples
@@ -14,8 +14,8 @@ Examples
 
 from __future__ import annotations
 
-__version__ = "0.2.6"
-__build__ = "2026-10-08"
+__version__ = "0.3.0"
+__build__ = "2026-12-19"
 __phase__ = "Phase 4 — Python SDK + LLM 辅助设计"
 __license__ = "GPL-3.0-only"
 __copyright_holder__ = "Jie Zha"

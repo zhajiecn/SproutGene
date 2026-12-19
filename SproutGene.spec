@@ -177,8 +177,8 @@ app = BUNDLE(
     info_plist={
         "CFBundleName": "SproutGene",
         "CFBundleDisplayName": "SproutGene",
-        "CFBundleShortVersionString": "0.2.6",
-        "CFBundleVersion": "0.2.6",
+        "CFBundleShortVersionString": "0.3.0",
+        "CFBundleVersion": "0.3.0",
         "CFBundleExecutable": "SproutGene",
         "CFBundlePackageType": "APPL",
         "NSHighResolutionCapable": True,

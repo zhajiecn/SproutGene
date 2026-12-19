@@ -651,9 +651,9 @@ def validate(bundle: Path, startup_seconds: float = 5.0) -> dict:
     result["arm64_package"] = physical["architectures"] == ["arm64"]
     # Do not pass an unsupported diagnostic flag to an old executable: it could
     # fall through to its normal GUI and read user settings/session recovery.
-    result["safe_diagnostic_version"] = info["CFBundleVersion"] in {"0.2.2", "0.2.3", "0.2.4", "0.2.5", "0.2.6"}
-    independent_primer3 = info["CFBundleVersion"] in {"0.2.3", "0.2.4", "0.2.5", "0.2.6"}
-    independent_html_import = info["CFBundleVersion"] in {"0.2.4", "0.2.5", "0.2.6"}
+    result["safe_diagnostic_version"] = info["CFBundleVersion"] in {"0.2.2", "0.2.3", "0.2.4", "0.2.5", "0.2.6", "0.3.0"}
+    independent_primer3 = info["CFBundleVersion"] in {"0.2.3", "0.2.4", "0.2.5", "0.2.6", "0.3.0"}
+    independent_html_import = info["CFBundleVersion"] in {"0.2.4", "0.2.5", "0.2.6", "0.3.0"}
     # Unknown future versions still cannot run diagnostics automatically; their
     # zero-readline static policy must also never silently revert to the past.
     readline_policy = version_tuple(info["CFBundleVersion"]) >= (0, 2, 5)
