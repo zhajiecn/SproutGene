@@ -1,0 +1,126 @@
+# Only execute in a throwaway Windows runner. Use an isolated destination and HKCU.
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+if ($env:RUNNER_OS -ne 'Windows' -or $env:GITHUB_ACTIONS -ne 'true' -or
+    $env:CI_MACHINE -ne 'github-hosted' -or
+    (Get-Location).Path -ne (Resolve-Path "$PSScriptRoot/../..").Path) { throw 'Disposable Windows CI only' }
+$stage = (Resolve-Path '.local/windows/runs/i').Path
+$setup = "$stage\output\SproutGene-0.3.0-Windows-x64-Setup.exe"
+$fixture = "$stage\output\UpgradeFixture.exe"
+$target = "$stage\中文 路径\SproutGene"
+$exe = "$target\SproutGene.exe"
+$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'SproutGene.lnk'
+$desktop = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'SproutGene.lnk'
+$classes = 'HKCU:\Software\Classes'
+$ext = "$classes\.sgene"
+$progId = 'SproutGene.Project.1'
+$prog = "$classes\$progId"
+$uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SproutGene.Windows.x64_is1'
+$common = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-')
+$sample = "$stage\样本 测试.sgene"
+$wsh = New-Object -ComObject WScript.Shell
+
+function Confirm-Condition($Value, [string]$Message) {
+    if (!$Value) { throw $Message }
+    Write-Host "PASS $Message"
+}
+function Read-Default([string]$Key) {
+    if (Test-Path -LiteralPath $Key) { return (Get-Item -LiteralPath $Key).GetValue('') }
+}
+function Invoke-Candidate([string]$File, [string]$Label, [string]$Tasks, [switch]$Blocked) {
+    $log = "$stage\$Label.log"
+    $params = $common + @("/LOG=""$log""")
+    if ($Tasks) { $params += @("/DIR=""$target""", "/TASKS=""$Tasks""") }
+    $p = Start-Process -FilePath $File -ArgumentList $params -PassThru
+    if (!$p.WaitForExit(150000)) { throw "Timed out at $Label" }
+    if ($Blocked) {
+        Confirm-Condition ($p.ExitCode -ne 0) "$Label safely refused"
+    } elseif ($p.ExitCode -ne 0) {
+        Get-Content -LiteralPath $log -Tail 15
+        throw "$Label failed with exit code $($p.ExitCode)"
+    }
+}
+function Test-Link([string]$Path) {
+    Confirm-Condition ((Test-Path $Path) -and ($wsh.CreateShortcut($Path).TargetPath -eq $exe)) "Shortcut $(Split-Path $Path -Leaf) -> installed EXE"
+}
+function Test-Version([string]$Version) {
+    Confirm-Condition ((Get-ItemPropertyValue $uninstall DisplayVersion) -eq $Version) "Registered $Version"
+}
+function Remove-Candidate([string]$Label) {
+    $path = (Get-ItemPropertyValue $uninstall UninstallString).Trim('"')
+    Confirm-Condition ((Split-Path $path -Parent) -eq $target) 'Uninstaller belongs to this test'
+    Invoke-Candidate $path $Label ''
+    for ($n=0; $n -lt 60 -and (Test-Path $exe); $n++) { Start-Sleep -Milliseconds 500 }
+    foreach ($item in @($exe,$menu,$desktop,$prog,$uninstall,"$target\_internal\primer3_engine\bin\primer3_core.exe")) {
+        if (Test-Path $item) { throw "Unexpected residue $item" }
+    }
+    Confirm-Condition ((Get-FileHash $sample).Hash -eq $sampleHash) "$Label preserves user project"
+}
+function Open-Project([string]$Path) {
+    Start-Process -FilePath $Path -Verb Open
+    for ($n = 0; $n -lt 120; $n++) {
+        Start-Sleep -Milliseconds 500
+        $window = Get-Process -Name SproutGene -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -eq $exe -and $_.MainWindowTitle.Contains((Split-Path $Path -Leaf)) } |
+            Select-Object -First 1
+        if ($window) { return $window }
+    }
+    Get-Process -Name SproutGene -ErrorAction SilentlyContinue | Select-Object Id,MainWindowTitle | Out-Host
+    throw 'Windows shell did not open the expected project window'
+}
+
+foreach ($item in @($ext,$prog,$menu,$desktop,$target,$uninstall,'HKCU:\Software\SproutGene\WindowsSetup')) {
+    if (Test-Path $item) { throw "Refusing to alter an existing installation or association: $item" }
+}
+$others = @('.gb','.dna') | ForEach-Object { "$_=$(Read-Default "$classes\$_")" }
+Copy-Item 'sproutgene/ui/help_assets/examples/dna.sgene' -Destination $sample
+$sampleHash = (Get-FileHash $sample).Hash
+
+# First preview: the older installer is a fixture with the same accepted binaries.
+Invoke-Candidate $fixture 'previous' 'desktopicon,associate'
+Test-Version '0.3.0.0'
+Test-Link $menu
+Test-Link $desktop
+Confirm-Condition ((Read-Default $ext) -eq $progId) 'Opt-in .sgene association'
+Confirm-Condition ((Read-Default "$prog\shell\open\command") -eq ('"' + $exe + '" "%1"')) 'Quoted project path'
+$project = Open-Project $sample
+Write-Host 'PASS Windows shell opened Chinese and space-containing project name'
+Invoke-Candidate $setup 'busy' 'desktopicon,associate' -Blocked
+Test-Version '0.3.0.0'
+$project.Refresh()
+Confirm-Condition (!$project.HasExited) 'Updating a running installation leaves its window alive'
+if (!$project.CloseMainWindow() -or !$project.WaitForExit(30000)) { throw 'Clean application exit failed' }
+$inside = "$target\用户项目.sgene"
+Copy-Item $sample $inside
+Set-Content -LiteralPath "$target\README-Windows.txt" -Value 'Fixture of a file replaced by upgrade'
+Invoke-Candidate $setup 'upgrade' 'desktopicon,associate'
+Test-Version '0.3.0.1'
+Test-Link $desktop
+Test-Link $menu
+Confirm-Condition ((Get-FileHash $inside).Hash -eq $sampleHash) 'Upgrade preserves project'
+python -m scripts.verify_windows_install $stage $target upgrade
+Remove-Candidate 'remove-upgrade'
+Confirm-Condition (!(Read-Default $ext)) 'Removed own association'
+Confirm-Condition ((Get-FileHash $inside).Hash -eq $sampleHash) 'Uninstall preserves unmanaged project inside application directory'
+Invoke-Candidate $setup 'occupied' 'desktopicon,associate' -Blocked
+Confirm-Condition ((Get-FileHash $inside).Hash -eq $sampleHash) 'Unmanaged destination preserved'
+Move-Item -LiteralPath $inside -Destination "$stage\preserved.sgene"
+
+# Existing handler, opt out, opt in without takeover and uninstall.
+New-Item -Path $ext -Force | Out-Null
+Set-Item -Path $ext -Value 'Test.PreviousHandler'
+Invoke-Candidate $setup 'clean' '!desktopicon,!associate'
+Test-Version '0.3.0.1'
+Test-Link $menu
+Confirm-Condition (!(Test-Path $desktop) -and !(Test-Path $prog)) 'Fresh installation honors opt-out'
+python -m scripts.verify_windows_install $stage $target clean
+Invoke-Candidate $setup 'repair' 'desktopicon,associate'
+Test-Link $desktop
+Confirm-Condition ((Read-Default $ext) -eq 'Test.PreviousHandler' -and (Test-Path $prog)) 'Previous handler preserved on opt-in'
+Invoke-Candidate $setup 'deselect' '!desktopicon,!associate'
+Confirm-Condition (!(Test-Path $desktop) -and !(Test-Path $prog)) 'Deselect previously enabled integration'
+Remove-Candidate 'remove-clean'
+Confirm-Condition ((Read-Default $ext) -eq 'Test.PreviousHandler') 'Uninstall preserves other handler'
+$after = @('.gb','.dna') | ForEach-Object { "$_=$(Read-Default "$classes\$_")" }
+Confirm-Condition (!(Compare-Object $others $after)) 'Unrelated .gb and .dna defaults unchanged'
+Write-Host 'PASS Windows installer lifecycle'

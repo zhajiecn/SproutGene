@@ -1,0 +1,16 @@
+SproutGene 0.3.0 · Windows 11 x64 安装测试版
+
+本安装版使用已通过便携版测试的 5bbc89c4 程序文件，无需另装 Python 或 Qt。
+开始菜单可启动 SproutGene。桌面快捷方式和 .sgene 项目关联可在安装时选择。
+已有默认应用时，请在 Windows 的“打开方式”中选择 SproutGene。
+默认位置为 %LOCALAPPDATA%\Programs\SproutGene。请将项目和备份保存在程序目录之外。
+升级或卸载前请保存并关闭所有 SproutGene 窗口。在“设置 → 应用 → 已安装的应用”中卸载。
+本测试版尚未签名。系统拦截时请保留安全设置并记录提示。使用项目副本进行测试。
+README-Windows.txt 随原始便携版保留，其中的解压步骤仅适用于便携 ZIP。
+
+Windows 11 x64 preview, per-user installation. No separate Python or Qt is required.
+Use the Start menu to launch. Desktop and .sgene integration are optional.
+Existing file associations take priority. Keep projects outside the program directory.
+Save and exit before upgrading. To uninstall, open Settings > Apps > Installed apps.
+This preview is unsigned. Keep security protections enabled and test with copies.
+The portable README is included for reference. No ZIP extraction is needed after installation.
