@@ -251,7 +251,10 @@ def readline_artifacts(contents):
             with zipfile.ZipFile(io.BytesIO(raw)) as zipped:
                 for member in zipped.infolist():
                     count_entry()
-                    check_member(member.filename)
+                    # ZipInfo.filename may have normalized separators or truncated at NUL.
+                    check_member(member.orig_filename)
+                    if member.orig_filename != member.filename:
+                        raise ValueError("Archive member name was normalized")
                     if member.flag_bits & 1 or stat.S_ISLNK(member.external_attr >> 16):
                         raise ValueError("Encrypted/symlink archive entry cannot be audited")
                     if member.is_dir():

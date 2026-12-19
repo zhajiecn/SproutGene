@@ -34,6 +34,7 @@ def test_unicode_engine_copy(tmp_path):
 
 @pytest.mark.parametrize("name,size", [("sdk_default", 20), ("sdk_opt23", 23)])
 def test_fixed_coordinates_and_scores(name, size, tmp_path):
+    import hashlib
     import json
     from sproutgene.core.primer3_service import build_design_request, design
 
@@ -44,7 +45,8 @@ def test_fixed_coordinates_and_scores(name, size, tmp_path):
                                    profile="sdk", primer_opt_size=size)
     target = tmp_path / "本地 引擎"
     shutil.copytree(bundled_engine_config().directory, target)
-    result = design(request, EngineConfig(target)).raw
+    measured = design(request, EngineConfig(target))
+    result = measured.raw
     assert result["PRIMER_PAIR_NUM_RETURNED"] == expected["PRIMER_PAIR_NUM_RETURNED"]
     errors = {}
     for index in range(expected["PRIMER_PAIR_NUM_RETURNED"]):
@@ -61,3 +63,9 @@ def test_fixed_coordinates_and_scores(name, size, tmp_path):
             assert errors[key] <= 1e-8, (name, key, errors[key])
     worst = max(errors, key=errors.get)
     print(name, "max abs delta", worst, errors[worst], "fields", len(errors))
+    fingerprint = hashlib.sha256(json.dumps(case["request"], sort_keys=True).encode()).hexdigest()
+    engine = measured.provenance["engine"]
+    print("PARITY_JSON", json.dumps({
+        "case": name, "input_sha256": fingerprint, "build_id": engine["build_id"],
+        "parameter_sha256": engine["parameter_sha256"], "values": {k: result[k] for k in errors}
+    }, sort_keys=True))

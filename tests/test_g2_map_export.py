@@ -84,6 +84,8 @@ def test_valid_files_vectors_chinese_and_dimensions(view, tmp_path, format):
         assert pdf.load(str(path)) == QPdfDocument.Error.None_
         assert pdf.pageCount() == 1
         text = unicodedata.normalize("NFKC", pdf.getAllText(0).text())
+        # Qt PDF on Windows may insert a CRLF between every positioned glyph.
+        text = text.replace("\r", "").replace("\n", "")
         assert "密集中文标签18" in text
         assert "跨原点目的片段" in text
         assert not pdf.render(0, QSize(900, 900)).isNull()

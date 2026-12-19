@@ -48,13 +48,13 @@ class _Stop(RuntimeError):
 class _Budget:
     def __init__(self, limits, token, progress):
         self.limits, self.token, self.progress = limits, token, progress
-        self.started = self.read_started = time.monotonic()
+        self.started = self.read_started = time.perf_counter()
         self.cells = 0
         self.current_read = ''
 
     def check(self):
         self.token.raise_if_cancelled()
-        now = time.monotonic()
+        now = time.perf_counter()
         if now-self.started >= self.limits.task_timeout_seconds:
             raise _Stop('timed_out', '定位任务超时')
         if now-self.read_started >= self.limits.read_timeout_seconds:
@@ -395,14 +395,14 @@ def _map_reads(reference, reads, *, parameters=None, limits=None, context=None, 
         bounded_json_size((reference, reads, p, lim, ctx), lim.max_evidence_bytes, budget.check)
         for index, read in enumerate(reads):
             budget.current_read = read.read_id
-            budget.read_started = time.monotonic()
+            budget.read_started = time.perf_counter()
             budget.report('read', index/len(reads))
             placements.append(_map_read(reference, read, p, budget, guard))
         budget.check()
         validation=VALIDATION_CHECK.set(budget.check)
         try:
             result = MappingRun(new_id(), 1, reference, reads, p, lim, ctx, tuple(placements), status, True, reason,
-                                time.monotonic()-budget.started, budget.cells,schema_version=schema,engine_version=str(schema))
+                                time.perf_counter()-budget.started, budget.cells,schema_version=schema,engine_version=str(schema))
         finally:VALIDATION_CHECK.reset(validation)
         bounded_json_size(result, lim.max_evidence_bytes, budget.check)
         budget.check()
@@ -430,7 +430,7 @@ def _map_reads(reference, reads, *, parameters=None, limits=None, context=None, 
         last = placements[-1]
         placements[-1] = ReadPlacement(last.read_id, 'incomplete', False, last.candidates, reason=reason)
     return MappingRun(new_id(), 1, reference, reads, p, lim, ctx, tuple(placements), status, complete, reason,
-                      time.monotonic()-budget.started, budget.cells,schema_version=schema,engine_version=str(schema))
+                      time.perf_counter()-budget.started, budget.cells,schema_version=schema,engine_version=str(schema))
 
 
 def capacity_limits():

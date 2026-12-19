@@ -68,6 +68,9 @@ def qt_binding_check(output_path):
 
 
 def main():
+    if sys.platform == "win32" and len(sys.argv) == 3 and sys.argv[1] == "--windows-native-check":
+        from sproutgene.platform.windows_native_check import native_check
+        sys.exit(native_check(sys.argv[2]))
     if len(sys.argv) == 3 and sys.argv[1] == "--readline-check":
         from sproutgene.core.readline_diagnostic import readline_check
         sys.exit(readline_check(sys.argv[2]))
