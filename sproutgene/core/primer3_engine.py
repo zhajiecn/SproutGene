@@ -209,6 +209,7 @@ def run_engine_tool(
         process = subprocess.Popen(
             [str(executable), *(str(a) for a in arguments)],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
             bufsize=0, cwd=str(cwd) if cwd else None,
             env=dict(os.environ, LC_ALL="C"), start_new_session=os.name != "nt",
         )
@@ -260,6 +261,7 @@ def run_engine_tool(
              (process.stderr, drain, 1, max_stderr_bytes),
              (process.stdin, write_input)]
     started_threads = []
+    job = None
 
     def terminate():
         try:
@@ -285,6 +287,12 @@ def run_engine_tool(
             process.wait(timeout=0.5)
 
     try:
+        if os.name == "nt":
+            from sproutgene.platform.windows_job import WorkerJob
+            try:
+                job = WorkerJob(process)
+            except OSError as exc:
+                raise Primer3EngineError(f"无法管理本地计算进程: {exc}") from exc
         for args in pipes:
             thread = Thread(target=own_pipe, args=args, daemon=True)
             thread.start()
@@ -318,6 +326,9 @@ def run_engine_tool(
             for thread in started_threads:
                 thread.join(timeout=0.5)
         raise
+    finally:
+        if job is not None:
+            job.finish()
 
 
 def probe_engine(config: EngineConfig | None = None, cancellation_token=None) -> dict:

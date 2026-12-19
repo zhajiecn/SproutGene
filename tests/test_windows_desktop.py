@@ -71,3 +71,34 @@ def test_assembly_json_uses_explicit_utf8(tmp_path, monkeypatch):
     monkeypatch.setattr(assembly_job, "simulate_assembly", lambda *_: "芽苗 α – 测试")
     assembly_job.worker_main(inp, out)
     assert json.loads(out.read_text(encoding="utf-8")) == {"report": "芽苗 α – 测试"}
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows job objects")
+def test_windows_orphan_cannot_keep_pipe_open(tmp_path):
+    import sys
+    import time
+    from sproutgene.core.primer3_engine import Primer3IncompleteError, run_engine_tool
+
+    marker = tmp_path / "child.lock"
+    # The grandchild keeps stdout open after the first process exits.
+    child = ("import sys,time; f=open(sys.argv[1], 'wb'); "
+             "f.write(b'ready'); f.flush(); time.sleep(12)")
+    parent = (
+        "import subprocess,sys,time,pathlib\n"
+        "path=pathlib.Path(sys.argv[1])\n"
+        "subprocess.Popen([sys.executable, '-c', sys.argv[2], str(path)], "
+        "stdout=sys.stdout, stderr=sys.stderr)\n"
+        "while not path.exists(): time.sleep(.01)\n"
+    )
+    with pytest.raises(Primer3IncompleteError, match="输入输出"):
+        run_engine_tool(sys.executable, ["-c", parent, str(marker), child], timeout_seconds=5)
+    assert marker.read_bytes() == b"ready"
+    deadline = time.monotonic() + 2
+    while True:
+        try:
+            marker.unlink()
+            break
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                pytest.fail("orphan still holds its file")
+            time.sleep(.02)

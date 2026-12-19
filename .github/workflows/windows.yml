@@ -74,10 +74,11 @@ jobs:
       - name: Real engine and Sanger regression tests
         timeout-minutes: 8
         run: >-
-          python -m pytest -q -rs --tb=short --maxfail=10
+          python -m pytest -q -rs -s --tb=short --maxfail=10
           tests/test_desktop_native.py tests/test_primer3_sdk.py tests/test_thermodynamics.py
           tests/test_packaged_runtime_check.py tests/test_primer3_ui.py tests/test_primer_result_export.py
           tests/test_sanger_trace.py tests/test_g5_consensus_core.py tests/test_g5_consensus_checkpoint.py
       - name: Full Windows regression
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
-        run: python -m pytest -q -rs --tb=short --junitxml=.local/windows/reports/windows.xml
+        run: python -X utf8 -m pytest -q -ra --tb=short -o faulthandler_timeout=90 --junitxml=.local/windows/reports/windows.xml
