@@ -12,7 +12,7 @@ from Bio.Seq import Seq
 from PySide6.QtWidgets import (
     QDialog, QMainWindow, QMenu, QTextEdit, QFileDialog, QMessageBox,
     QTabWidget, QVBoxLayout, QHBoxLayout, QWidget, QLabel, QToolButton,
-    QInputDialog, QTabBar, QApplication, QLineEdit, QPlainTextEdit,
+    QInputDialog, QTabBar, QToolBar, QSizePolicy, QApplication, QLineEdit, QPlainTextEdit,
 )
 from PySide6.QtGui import (
     QAction, QActionGroup, QCursor, QGuiApplication, QKeySequence,
@@ -20,6 +20,10 @@ from PySide6.QtGui import (
 )
 from PySide6.QtCore import Qt, QTimer, QStandardPaths, QEvent, QMimeData, QThread, Slot
 
+from sproutgene.ui.feature_table import FeatureBrowser, coordinates, direction, feature_name
+from sproutgene.ui.document_display import clean_field, display_name
+from sproutgene.ui.welcome import Welcome, recent_label
+from sproutgene.ui.viewer_style import workspace_style
 from sproutgene.ui.about_dialog import AboutDialog
 from sproutgene.ui.help_center import HelpDialog, shortcut_inventory, copy_example, default_output_path
 from sproutgene.ui.feedback_dialog import FeedbackDialog
@@ -186,6 +190,8 @@ class MainWindow(QMainWindow):
     def _setup_central_widget(self):
         """三标签页：序列信息 + 序列视图 + 质粒图谱"""
         self._tab_widget = QTabWidget()
+        self._tab_widget.setObjectName("views")
+        self._tab_widget.tabBar().setObjectName("viewTabs")
         self._tab_widget.currentChanged.connect(self._on_tab_changed)
 
         # 标签 1: 序列信息
@@ -194,7 +200,11 @@ class MainWindow(QMainWindow):
         font = self._info_view.font()
         font.setPointSize(12)
         self._info_view.setFont(font)
-        self._tab_widget.addTab(self._info_view, "序列信息")
+        self._feature_browser = FeatureBrowser(self._info_view)
+        self._feature_browser.setObjectName("featureBrowser")
+        self._feature_browser.locate.connect(self._locate_table_feature)
+        self._feature_browser.table.clicked.connect(self._preview_table_feature)
+        self._tab_widget.addTab(self._feature_browser, "序列信息")
 
         # 标签 2: 序列视图
         seq_container = QWidget()
@@ -296,6 +306,7 @@ class MainWindow(QMainWindow):
         plasmid_controls.setContentsMargins(0, 0, 0, 0)
         self._plasmid_view = PlasmidView()
         self._plasmid_view.feature_selected.connect(self._on_feature_selected)
+        self._plasmid_view.cut_label_activated.connect(self._locate_map_cut)
         self._plasmid_view.region_selected.connect(self._on_plasmid_region_selected)
         self._plasmid_view.selection_context_requested.connect(
             self._show_plasmid_selection_menu
@@ -365,6 +376,15 @@ class MainWindow(QMainWindow):
                 self._plasmid_select_button, self._plasmid_pan_button):
             plasmid_controls.addWidget(button)
         plasmid_controls.addWidget(self._plasmid_display_button)
+        labels = QToolButton()
+        labels.setText("标注")
+        labels.setToolTip("按名称与位置查看外圈标注")
+        labels.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self._label_menu = QMenu(labels)
+        self._label_menu.aboutToShow.connect(
+            lambda: self._plasmid_view.populate_labels(self._label_menu))
+        labels.setMenu(self._label_menu)
+        plasmid_controls.addWidget(labels)
         self._plasmid_export_button = QToolButton()
         self._plasmid_export_button.setText("导出…")
         self._plasmid_export_button.setToolTip("导出完整图谱为 SVG、PDF 或 PNG")
@@ -372,10 +392,16 @@ class MainWindow(QMainWindow):
         self._plasmid_export_button.clicked.connect(self._on_export_map)
         plasmid_controls.addWidget(self._plasmid_export_button)
         self._plasmid_navigation_status = QLabel("选择 | 缩放 100% | 旋转 0°")
-        self._plasmid_navigation_status.setStyleSheet("color: #666; padding-left: 4px;")
-        plasmid_controls.addWidget(self._plasmid_navigation_status)
+        self._plasmid_navigation_status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self._plasmid_display_status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        plasmid_controls.addWidget(self._plasmid_navigation_status, 2)
         plasmid_controls.addWidget(self._plasmid_display_status, 1)
-        plasmid_layout.addLayout(plasmid_controls)
+        controls = QWidget()
+        controls.setObjectName("mapControls")
+        controls.setLayout(plasmid_controls)
+        for button in controls.findChildren(QToolButton):
+            button.setAccessibleName(button.toolTip() or button.text())
+        plasmid_layout.addWidget(controls)
         plasmid_layout.addWidget(self._plasmid_view, 1)
         plasmid_container.setLayout(plasmid_layout)
         self._tab_widget.addTab(plasmid_container, "质粒图谱")
@@ -388,10 +414,17 @@ class MainWindow(QMainWindow):
         self._tab_widget.setTabEnabled(1, False)
         self._tab_widget.setTabEnabled(2, False)
         central = QWidget()
+        central.setObjectName("workspace")
         layout = QVBoxLayout(central)
+        self._welcome = Welcome()
+        self._welcome.open_recent.connect(self._open_recent)
+        self._welcome.example.clicked.connect(lambda: self._on_help_example("dna"))
+        self._tab_widget.hide()
+        layout.addWidget(self._welcome, 1)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         self._document_tabs = QTabBar()
+        self._document_tabs.setObjectName("documentTabs")
         self._document_tabs.setDocumentMode(True)
         self._document_tabs.setExpanding(False)
         self._document_tabs.setTabsClosable(True)
@@ -408,6 +441,14 @@ class MainWindow(QMainWindow):
         self._setup_enzyme_panel()
         self._setup_history_panel()
         self._setup_design_objects_panel()
+        self._history_panel.hide()
+        self._workspace_bar = QToolBar("常用操作", self)
+        self._workspace_bar.setObjectName("workspaceBar")
+        self._workspace_bar.hide()
+        self._workspace_bar.setMovable(False)
+        self._workspace_bar.setFloatable(False)
+        self._workspace_bar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+        self.addToolBar(self._workspace_bar)
 
     def _setup_feature_type_menu(self):
         self._feature_type_menu = QMenu("特征类型显隐", self)
@@ -740,8 +781,9 @@ class MainWindow(QMainWindow):
         self._focus_reading = enabled
         panels = (self._enzyme_panel, self._history_panel)
         if enabled:
+            self._focus_tab = self._tab_widget.currentIndex()
             self._focus_restore_visibility = {
-                panel: panel.isVisible() for panel in panels
+                panel: not panel.isHidden() for panel in panels
             }
             for panel in panels:
                 panel.hide()
@@ -751,12 +793,13 @@ class MainWindow(QMainWindow):
             for panel, visible in self._focus_restore_visibility.items():
                 panel.setVisible(visible)
             self._focus_restore_visibility = {}
+            self._tab_widget.setCurrentIndex(self._focus_tab)
             self._status_bar.showMessage("已恢复阅读前的工作区")
 
     def _restore_default_workspace(self):
         """恢复常用工作区；不会修改当前文件、选区或显示偏好。"""
-        self._enzyme_panel.show()
-        self._history_panel.show()
+        self._enzyme_panel.hide()
+        self._history_panel.hide()
         self._focus_reading = False
         self._focus_restore_visibility = {}
         self._focus_reading_action.blockSignals(True)
@@ -834,6 +877,15 @@ class MainWindow(QMainWindow):
                 info = next((item for item in reversed(infos) if int(item.fcut) < position), infos[-1])
         self._activate_sequence_cut_site(info)
 
+    def _locate_map_cut(self, info):
+        if not self._record:
+            return
+        position = int(info.fcut) % len(self._record)
+        self._tab_widget.setCurrentIndex(1)
+        self._seq_view.set_selection(position, position + 1)
+        self._seq_view.scroll_to_base(position)
+        self._status_bar.showMessage(f"{info.name} · {position + 1:,} bp")
+
     def _on_sequence_cut_site_activated(self, info):
         """点击线性视图中的旗标或酶名后复用统一的定位流程。"""
         if self._record:
@@ -875,18 +927,22 @@ class MainWindow(QMainWindow):
             f" | 选区 {state['selection_length']:,} bp"
             if state["selection_length"] else ""
         )
-        text = (f"{tool_name} | 缩放 {state['zoom_percent']}% | "
+        mode = "适配" if self._plasmid_view.auto_fit else "手动"
+        text = (f"{tool_name} | {mode} · 缩放 {state['zoom_percent']}% | "
                 f"旋转 {state['rotation_degrees']:+.1f}°{selection}")
         self._plasmid_navigation_status.setText(text)
         self._plasmid_navigation_status.setToolTip(
             "滚轮缩放；Shift + 滚轮旋转；空格临时平移。"
         )
-        if (hasattr(self, "_status_bar") and self._tab_widget.currentIndex() == 2):
+        if (hasattr(self, "_status_bar") and self._tab_widget.currentIndex() == 2
+                and self._selected_feature is None):
             self._status_bar.showMessage(text)
 
     def _on_tab_changed(self, index: int):
+        """切换到序列视图后等布局稳定，再按当前宽度重排序列行。"""
         self._schedule_session_checkpoint()
-        """切换到序列视图后等布局稳定，再按当前宽度重排序列行"""
+        if hasattr(self, "_status_bar") and index != 2 and self._selected_feature is None:
+            self._status_bar.clearMessage()
         if index == 1:
             QTimer.singleShot(0, self._seq_view, self._seq_view.rewrap)
         elif index == 2:
@@ -955,6 +1011,8 @@ class MainWindow(QMainWindow):
         new_fish_action = QAction("新建 RNA-FISH 工作区…", self)
         new_fish_action.triggered.connect(self._on_new_fish_workspace)
         self._file_menu.addAction(new_fish_action)
+        self._welcome.open.clicked.connect(open_action.trigger)
+        self._welcome.new.clicked.connect(new_fish_action.trigger)
 
         self._new_selection_action = self._file_menu.addAction("从选区新建独立项目…")
         self._new_selection_action.triggered.connect(self._on_selection_document)
@@ -1176,6 +1234,9 @@ class MainWindow(QMainWindow):
         self._tm_conditions_action.triggered.connect(self._on_tm_conditions)
         view_menu.addAction(self._tm_conditions_action)
 
+        compact = view_menu.addAction("紧凑序列字距")
+        compact.setCheckable(True)
+        compact.toggled.connect(self._seq_view.set_compact)
         line_width_menu = view_menu.addMenu("序列每行碱基数")
         line_width_group = QActionGroup(self)
         line_width_group.setExclusive(True)
@@ -1197,6 +1258,7 @@ class MainWindow(QMainWindow):
         self._focus_reading_action = QAction("专注阅读模式", self)
         self._focus_reading_action.setCheckable(True)
         self._focus_reading_action.setShortcut("Ctrl+Shift+F")
+        self._focus_tab = 0
         self._focus_reading_action.toggled.connect(self._set_focus_reading)
         view_menu.addAction(self._focus_reading_action)
         self._restore_workspace_action = QAction("恢复默认工作区", self)
@@ -1209,6 +1271,24 @@ class MainWindow(QMainWindow):
         self._sequence_search_action.setEnabled(False)
         self._sequence_search_action.triggered.connect(self._show_sequence_search)
         navigation_menu.addAction(self._sequence_search_action)
+        open_action.setIconText("打开")
+        self._save_action.setIconText("保存")
+        self._undo_action.setIconText("撤销")
+        self._redo_action.setIconText("重做")
+        self._sequence_search_action.setIconText("查找序列")
+        for action in (open_action, self._save_action, self._undo_action,
+                       self._redo_action, self._sequence_search_action):
+            self._workspace_bar.addAction(action)
+            self._workspace_bar.widgetForAction(action).setAccessibleName(action.iconText())
+        spacer = QWidget()
+        spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        self._workspace_bar.addWidget(spacer)
+        for panel in (self._enzyme_panel, self._history_panel):
+            action = panel.toggleViewAction()
+            view_menu.addAction(action)
+            self._workspace_bar.addAction(action)
+            panel.visibilityChanged.connect(self._schedule_session_checkpoint)
+        self._workspace_bar.addAction(self._focus_reading_action)
         navigation_menu.addSeparator()
         jump_action = QAction("跳转到坐标…", self)
         jump_action.setShortcut("Ctrl+L")
@@ -1409,6 +1489,7 @@ class MainWindow(QMainWindow):
 
     def _apply_effective_theme(self, dark: bool):
         """将已解析的明/暗配色同步到 Qt 控件与两个绘图视图。"""
+        base = ""
         if dark:
             try:
                 import qdarkstyle
@@ -1419,9 +1500,8 @@ class MainWindow(QMainWindow):
                 )
                 dark = False
             else:
-                self.setStyleSheet(qdarkstyle.load_stylesheet(qt_api="pyside6"))
-        if not dark:
-            self.setStyleSheet("")
+                base = qdarkstyle.load_stylesheet(qt_api="pyside6")
+        self.setStyleSheet(base + workspace_style(dark))
         self._plasmid_view.set_color_scheme(dark)
         self._seq_view.set_color_scheme(dark)
         self._sequence_search_bar.set_color_scheme(dark)
@@ -1432,16 +1512,29 @@ class MainWindow(QMainWindow):
     # 最近文件菜单
     # ------------------------------------------------------------------
 
+    def _open_recent(self, path):
+        if os.path.isfile(path):
+            self._open_file(path)
+            return
+        answer = QMessageBox.question(
+            self, "找不到文件", f"{os.path.basename(path)} 已移动或暂时不可用。要从最近记录移除此项吗？",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No)
+        if answer == QMessageBox.StandardButton.Yes:
+            settings.remove_recent_file(path)
+            self._refresh_recent_files_menu()
+
     def _refresh_recent_files_menu(self):
         self._recent_menu.clear()
         files = settings.get_recent_files()
+        self._welcome.refresh(files)
         if files:
             for path in files:
-                fname = os.path.basename(path)
-                action = QAction(fname, self)
+                fname = recent_label(path, files)
+                action = QAction(fname.replace("&", "&&"), self._recent_menu)
                 action.setToolTip(path)
                 action.triggered.connect(
-                    lambda checked, p=path: self._open_file(p)
+                    lambda checked, p=path: self._open_recent(p)
                 )
                 self._recent_menu.addAction(action)
             self._recent_menu.addSeparator()
@@ -1462,12 +1555,18 @@ class MainWindow(QMainWindow):
         )
 
     def _on_undo(self):
+        if editor := self._focused_text_editor():
+            editor.undo()
+            return
         command = self._undo_stack.undo()
         if command:
             self._refresh_undo_redo_actions()
             self._log_action(f"撤销：{command.description}")
 
     def _on_redo(self):
+        if editor := self._focused_text_editor():
+            editor.redo()
+            return
         command = self._undo_stack.redo()
         if command:
             self._refresh_undo_redo_actions()
@@ -1811,9 +1910,7 @@ class MainWindow(QMainWindow):
         view_primers = self._visible_primer_dicts()
         enzymes = self._find_common_enzymes(self._record, include_noncutters=True)
 
-        self._info_view.setPlainText(
-            self._build_info_text(self._current_file or "当前序列", self._record)
-        )
+        self._refresh_info()
         self._seq_view.set_sequence(
             sequence, view_features, cut_sites=enzymes, primers=view_primers
         )
@@ -1825,7 +1922,7 @@ class MainWindow(QMainWindow):
         self._update_translation_bar()
         self._plasmid_view.set_plasmid(
             len(sequence), self._record.features, enzymes,
-            name=self._record.name, seq=sequence,
+            name=self._display_name(), seq=sequence,
         )
         self._plasmid_view.show_region(start, end)
         self._enzyme_panel.set_enzyme_data(
@@ -2119,7 +2216,7 @@ class MainWindow(QMainWindow):
             self.setWindowTitle(f"SproutGene — RNA-FISH 工作区{suffix}")
         elif self._record is not None:
             suffix = " *" if self._is_modified() else ""
-            self.setWindowTitle(f"SproutGene — {self._record.name}{suffix}")
+            self.setWindowTitle(f"SproutGene — {self._display_name()}{suffix}")
         else:
             self.setWindowTitle(f"SproutGene v{sproutgene.__version__} — 质粒查看器")
 
@@ -2237,10 +2334,13 @@ class MainWindow(QMainWindow):
             return
         for i, session in enumerate(self._sessions):
             label = (os.path.basename(session.path) if session.path else
-                     session.record.name if session.record is not None else "RNA-FISH 工作区")
+                     display_name(session.record, number=i + 1) if session.record is not None else "RNA-FISH 工作区")
             self._document_tabs.setTabText(i, label + (" *" if session.dirty else ""))
             self._document_tabs.setTabToolTip(i, session.path or "未保存的项目")
         self._document_tabs.setVisible(bool(self._sessions))
+        self._welcome.setVisible(not self._sessions)
+        self._tab_widget.setVisible(bool(self._sessions))
+        self._workspace_bar.setVisible(bool(self._sessions))
         self._window_group.refresh_actions()
         for name in ("_save_all_action", "_close_document_action", "_close_all_action"):
             action = getattr(self, name, None)
@@ -2263,7 +2363,10 @@ class MainWindow(QMainWindow):
                                for i in range(3, self._tab_widget.count())]
         panel = self._enzyme_panel
         session.view_state = dict(
-            tab=self._tab_widget.currentIndex(),
+            tab=self._focus_tab if self._focus_reading else self._tab_widget.currentIndex(),
+            layout_version=1,
+            docks=[self._focus_restore_visibility.get(panel, not panel.isHidden())
+                   for panel in (self._enzyme_panel, self._history_panel)],
             query=self._sequence_search_bar.query_text,
             reverse=self._sequence_search_bar.include_reverse_complement,
             search_visible=not self._sequence_search_bar.isHidden(),
@@ -2281,9 +2384,17 @@ class MainWindow(QMainWindow):
     def _render_document(self):
         session = self._active_session
         state = session.view_state
-        if not state:
+        if self._focus_reading:
+            self._focus_reading = False
+            self._focus_restore_visibility.clear()
+            self._focus_reading_action.setChecked(False)
+        docks = state.get("docks") if state.get("layout_version") == 1 else None
+        if not isinstance(docks, list) or len(docks) != 2 or not all(type(v) is bool for v in docks):
+            docks = [False, False]
+        self._history_panel.setVisible(docks[1])
+        if "enzyme_filter" not in state:
             preferences = settings.get_enzyme_panel_preferences()
-            state = {"enzyme_filter": preferences["filter_mode"],
+            state = {**state, "enzyme_filter": preferences["filter_mode"],
                      "enzyme_group": preferences["active_group"]}
         while self._tab_widget.count() > 3:
             self._tab_widget.removeTab(3)
@@ -2320,6 +2431,7 @@ class MainWindow(QMainWindow):
             if self._fish_workspace_mode:
                 self._show_fish_workspace()
             else:
+                self._feature_browser.set_document(None)
                 self._info_view.clear()
                 self._seq_view.set_sequence("", [])
                 panel.set_enzyme_data([], 0, "", circular=False)
@@ -2331,12 +2443,12 @@ class MainWindow(QMainWindow):
         else:
             record = self._record
             enzymes = self._find_common_enzymes(record, include_noncutters=True)
-            self._info_view.setPlainText(self._build_info_text(self._current_file or record.name, record))
+            self._refresh_info()
             self._seq_view.set_sequence(str(record.seq), record.features, cut_sites=enzymes,
                                         primers=self._visible_primer_dicts())
             self._sequence_overview.set_data(len(record), record.features, self._seq_view._cut_site_infos)
             self._plasmid_view.set_plasmid(len(record), record.features, enzymes,
-                                          name=record.name, seq=str(record.seq))
+                                          name=self._display_name(), seq=str(record.seq))
             panel.set_enzyme_data(enzymes, len(record), str(record.seq),
                                  circular=record.annotations.get("topology", "circular") != "linear")
             if "selected_enzymes" not in state and panel._active_group:
@@ -2351,10 +2463,11 @@ class MainWindow(QMainWindow):
                         panel._fragment_table.cellWidget(i, 0).setChecked(value)
             self._seq_view.set_selected_enzyme_names(panel.selected_enzyme_names())
             self._plasmid_view.set_selected_enzyme_names(panel.selected_enzyme_names())
-            panel.show()
+            panel.setVisible(docks[0])
             self._tab_widget.setTabEnabled(1, True)
             self._tab_widget.setTabEnabled(2, True)
-            tab = state.get("tab", 0)
+            circular = str(record.annotations.get("topology", "")).lower() == "circular"
+            tab = state.get("tab", 2 if circular else 1)
             self._tab_widget.setCurrentIndex(tab if isinstance(tab, int) and 0 <= tab < self._tab_widget.count() else 0)
             self._design_panel.refresh(self._design_workspace,
                                       current_version=self._project_state.current.version_id,
@@ -3022,6 +3135,9 @@ class MainWindow(QMainWindow):
         # Read and validate before changing any active-document state.
         try:
             rec, project, workspace = self._load_document(filepath)
+            # Capture the declared topology before the project layer supplies a default.
+            initial_tab = 2 if rec is not None and str(
+                rec.annotations.get("topology", "")).lower() == "circular" else 1
             if rec is not None:
                 project = project or self._new_project_for_record(rec, filepath)
                 self._find_common_enzymes(rec, include_noncutters=True)
@@ -3032,6 +3148,8 @@ class MainWindow(QMainWindow):
                 saved_features=self._feature_signature(rec.features) if rec is not None else None,
                 saved_project=project,
             )
+            if rec is not None:
+                session.view_state["tab"] = initial_tab
             self._add_document(session)
         except Exception as exc:
             self._last_feedback_error = "document_open_failed"
@@ -3134,7 +3252,8 @@ class MainWindow(QMainWindow):
         session.saved_project = saved_project
         session.saved_consensus_signature = saved_consensus
         if session is self._active_session:
-            self._info_view.setPlainText(self._build_info_text(filepath, self._record))
+            self._refresh_info()
+            self._plasmid_view.update_display_name(self._display_name())
         self._update_modified_state()
         self._status_bar.showMessage(f"已保存: {filepath}")
         settings.add_recent_file(filepath)
@@ -3224,12 +3343,46 @@ class MainWindow(QMainWindow):
         rec.annotations.setdefault("topology", topology)
         return project
 
+    def _display_name(self):
+        number = next((i for i, doc in enumerate(self._sessions, 1)
+                       if doc is self._active_session), 1)
+        return display_name(self._record, self._current_file, number)
+
+    def _refresh_info(self):
+        self._info_view.setPlainText(self._build_info_text(self._current_file or "当前序列", self._record))
+        self._feature_browser.set_document(self._record, self._display_name())
+        self._feature_browser.select_feature(self._selected_feature)
+
+    def _preview_table_feature(self, index):
+        feature = self._feature_browser.current_feature()
+        if feature is not None and feature_type_name(feature) not in self._hidden_feature_types:
+            self._on_feature_selected(feature)
+
+    def _locate_table_feature(self, feature, tab):
+        if not self._record or not any(f is feature for f in self._record.features):
+            return
+        view = self._seq_view if tab == 1 else self._plasmid_view
+        self._tab_widget.setCurrentIndex(tab)
+        if (feature_type_name(feature) in self._hidden_feature_types
+                or not view.display_options.show_features):
+            # Reveal coordinates only, without changing document or global filters.
+            start, end = feature.location.parts[0].start, feature.location.parts[0].end
+            self._set_selected_feature(None)
+            self._seq_view.set_selection(int(start), int(end))
+            self._seq_view.scroll_to_base(int(start))
+            self._status_bar.showMessage("该特征已隐藏，临时标出首段范围。可在显示菜单恢复图层。")
+        else:
+            self._on_feature_selected(feature)
+            if tab == 2 and view._feature_items_by_id.get(id(feature)):
+                view.ensureVisible(view._feature_items_by_id[id(feature)][0])
+        view.setFocus()
+
     def _build_info_text(self, filepath: str, rec) -> str:
         lines = [
             f"文件: {filepath}",
-            f"名称: {rec.name}",
-            f"ID:   {rec.id}",
-            f"描述: {rec.description}",
+            f"名称: {self._display_name() if rec is self._record else display_name(rec, filepath)}",
+            f"ID:   {clean_field(rec.id) or '—'}",
+            f"描述: {clean_field(rec.description) or '—'}",
             f"长度: {len(rec.seq):,} bp",
             f"分子类型: {rec.annotations.get('molecule_type', 'N/A')}",
             f"拓扑结构: {rec.annotations.get('topology', 'N/A')}",
@@ -3243,10 +3396,8 @@ class MainWindow(QMainWindow):
             label = self._extract_feature_label(f)
             strand = f.location.strand
             strand_str = "+" if strand == 1 else "-" if strand == -1 else "."
-            start = int(f.location.start) + 1
-            end = int(f.location.end)
             lines.append(
-                f"{f.type:<16} {label:<22} {start:>6}-{end:<6}  {strand_str}"
+                f"{f.type:<16} {label:<22} {coordinates(f)}  {strand_str}"
             )
         lines.append("")
         from sproutgene.core.pcr_results import provenance_summary
@@ -3303,19 +3454,11 @@ class MainWindow(QMainWindow):
                 f"({len(self._record.seq):,} bp, {len(self._record.features)} 个特征)"
             )
             return
-        label = self._extract_feature_label(feat)
-        start = int(feat.location.start) + 1
-        end = int(feat.location.end)
-        strand = feat.location.strand
-        strand_str = "+" if strand == 1 else "-" if strand == -1 else "."
-        # 双视图联动：图谱点击 → 序列视图滚动并选中
-        if self._seq_view:
-            self._seq_view.scroll_to_base(int(feat.location.start))
-            self._seq_view.clear_selection()
+        self._seq_view.clear_selection()
+        self._seq_view.scroll_to_base(int(feat.location.parts[0].start))
         self._status_bar.showMessage(
-            f"已选中: {feat.type} | {label} | "
-            f"{start:,}–{end:,} ({end - start + 1:,} bp) | 链: {strand_str}"
-            "；按 Delete 可删除，Ctrl+Z 可恢复"
+            f"已选中: {feat.type} | {feature_name(feat)} | "
+            f"{coordinates(feat)} ({len(feat):,} bp) | 链: {direction(feat)}"
         )
 
     def _set_selected_feature(self, feature):
@@ -3325,6 +3468,7 @@ class MainWindow(QMainWindow):
             self._selected_feature = feature
         else:
             self._selected_feature = None
+        self._feature_browser.select_feature(self._selected_feature)
         if hasattr(self, "_delete_feature_action"):
             self._delete_feature_action.setEnabled(self._selected_feature is not None)
         for action_name in ("_edit_feature_action", "_copy_feature_action"):
@@ -3434,9 +3578,7 @@ class MainWindow(QMainWindow):
         sequence = str(self._record.seq)
         enzymes = self._find_common_enzymes(self._record)
         primers = list(getattr(self._seq_view, "_primers", []) or [])
-        self._info_view.setPlainText(
-            self._build_info_text(self._current_file or "当前序列", self._record)
-        )
+        self._refresh_info()
         self._seq_view.set_sequence(
             sequence, list(view_features), cut_sites=enzymes, primers=primers
         )
@@ -3445,7 +3587,7 @@ class MainWindow(QMainWindow):
         )
         self._plasmid_view.set_plasmid(
             len(sequence), self._record.features, enzymes,
-            name=self._record.name, seq=sequence,
+            name=self._display_name(), seq=sequence,
         )
         self._set_selected_feature(selected)
         self._update_modified_state()
@@ -3517,6 +3659,8 @@ class MainWindow(QMainWindow):
         return copied
 
     def _delete_selected_feature(self):
+        if self._focused_text_editor() or self._feature_browser.table.hasFocus():
+            return
         if self._selected_feature is None:
             return
         self._delete_feature(self._selected_feature)
@@ -3545,9 +3689,7 @@ class MainWindow(QMainWindow):
             self._record.features = list(record_features)
             sequence = str(self._record.seq)
             enzymes = self._find_common_enzymes(self._record)
-            self._info_view.setPlainText(
-                self._build_info_text(self._current_file or "当前序列", self._record)
-            )
+            self._refresh_info()
             self._seq_view.set_sequence(
                 sequence,
                 list(view_features),
@@ -3559,7 +3701,7 @@ class MainWindow(QMainWindow):
             )
             self._plasmid_view.set_plasmid(
                 len(sequence), self._record.features, enzymes,
-                name=self._record.name, seq=sequence,
+                name=self._display_name(), seq=sequence,
             )
             self._set_selected_feature(None)
             self._update_modified_state()
@@ -3721,9 +3863,7 @@ class MainWindow(QMainWindow):
             self._record.features = list(record_features)
             sequence = str(self._record.seq)
             enzymes = self._find_common_enzymes(self._record)
-            self._info_view.setPlainText(
-                self._build_info_text(self._current_file or "当前序列", self._record)
-            )
+            self._refresh_info()
             self._seq_view.set_sequence(
                 sequence,
                 list(view_features),
@@ -3735,7 +3875,7 @@ class MainWindow(QMainWindow):
             )
             self._plasmid_view.set_plasmid(
                 len(sequence), self._record.features, enzymes,
-                name=self._record.name, seq=sequence,
+                name=self._display_name(), seq=sequence,
             )
             self._plasmid_view.show_region(selection.start, selection.end)
             self._update_modified_state()
@@ -3781,16 +3921,7 @@ class MainWindow(QMainWindow):
     def _on_track_feature_clicked(self, feat):
         """Track 上点击特征 → 序列视图跳转到对应位置"""
         if feat and self._seq_view:
-            self._set_selected_feature(feat)
-            pos = int(feat.location.start)
-            self._seq_view.scroll_to_base(pos)
-            self._seq_view.clear_selection()
-            label = MainWindow._extract_feature_label(feat)
-            self._status_bar.showMessage(
-                f"Track 跳转: {feat.type} | {label} | "
-                f"{int(feat.location.start)+1:,}–{int(feat.location.end):,}"
-                "；按 Delete 可删除，Ctrl+Z 可恢复"
-            )
+            self._on_feature_selected(feat)
 
     # ------------------------------------------------------------------
     # 翻译条
@@ -4173,6 +4304,7 @@ class MainWindow(QMainWindow):
             f"{target.source_kind}，{target.accession_version or '无 accession'}"
             for target in self._design_workspace.fish_targets
         ) or "尚无靶转录本。请在右侧对象面板添加 RNA/cDNA 或单条 FASTA。"
+        self._feature_browser.set_document(None)
         self._info_view.setPlainText(
             "RNA-FISH / smFISH 工作区（无 DNA 载体）\n"
             "此处保存线性转录本及设计对象；未完成背景核查前不表示探针特异。\n\n"
@@ -4384,7 +4516,7 @@ class MainWindow(QMainWindow):
             )
             self._plasmid_view.set_plasmid(
                 len(self._record.seq), self._record.features, enzymes,
-                name=self._record.name, seq=str(self._record.seq),
+                name=self._display_name(), seq=str(self._record.seq),
             )
             self._seq_view.set_selected_enzyme_names(
                 self._enzyme_panel.selected_enzyme_names()
@@ -4392,9 +4524,7 @@ class MainWindow(QMainWindow):
             self._plasmid_view.set_selected_enzyme_names(
                 self._enzyme_panel.selected_enzyme_names()
             )
-            self._info_view.setPlainText(self._build_info_text(
-                self._current_file or "当前序列", self._record,
-            ))
+            self._refresh_info()
         elif self._fish_workspace_mode:
             self._show_fish_workspace()
         self._design_panel.refresh(

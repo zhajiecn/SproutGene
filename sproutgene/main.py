@@ -83,7 +83,36 @@ def main():
     from PySide6.QtWidgets import QApplication, QMessageBox
     from sproutgene.ui.main_window import MainWindow
     from sproutgene.platform.macos_accessibility import install_macos_accessibility_guard
-    app = QApplication(sys.argv)
+    from PySide6.QtCore import QEvent, QTimer
+
+    class DocumentApplication(QApplication):
+        """Queue Finder events until the startup recovery prompt has finished."""
+        def event(self, event):
+            if event.type() == QEvent.Type.FileOpen and event.file():
+                self.pending.append(event.file())
+                QTimer.singleShot(0, self.drain)
+                return True
+            return super().event(event)
+
+        def drain(self):
+            if self.group is None:
+                return
+            if self.group.busy or any(w._recovery_pending for w in self.group.windows):
+                QTimer.singleShot(150, self.drain)
+                return
+            window = self.group.active
+            if window is not None:
+                paths, self.pending = self.pending, []
+                for path in dict.fromkeys(paths):
+                    window._open_file(path)
+
+        def __init__(self, args):
+            self.group = None
+            self.pending = [arg for arg in args[1:] if not arg.startswith("-")
+                            and os.path.isfile(arg)]
+            super().__init__(args)
+
+    app = DocumentApplication(sys.argv)
     app.setApplicationName("SproutGene")
     app.setOrganizationName("SproutGene")
 
@@ -99,7 +128,9 @@ def main():
         print(f"SproutGene macOS accessibility guard: {guard.status}; Qt {guard.qt_version}", file=sys.stderr)
 
     window = MainWindow(restore_session=True)
+    app.group = window._window_group
     window.show()
+    QTimer.singleShot(0, app.drain)
 
     sys.exit(app.exec())
 
