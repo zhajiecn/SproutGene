@@ -20,13 +20,13 @@ from PySide6.QtGui import (
     QPainter, QPen, QBrush, QColor, QFontMetrics,
     QPainterPath, QPolygonF,
 )
-from PySide6.QtCore import Qt, QRectF, QPointF, Signal
+from PySide6.QtCore import Qt, QRectF, QPointF, Signal, QTimer
 
 from sproutgene.core.enzymes import describe_cut_sites
 from sproutgene.core.sequence_search import SequenceSearchMatch
 from sproutgene.ui.feature_visibility import feature_type_name, normalize_hidden_types
 from sproutgene.ui.viewer_style import (
-    COLORS,
+    feature_color, contrasting_text,
     border_color,
     label_font,
     mono_font,
@@ -44,7 +44,7 @@ LINE_HEIGHT = 14
 CHAR_WIDTH = 7.2
 RENDER_SEQ_LENGTH_CUTOFF = 80
 LABEL_OVERLAP_Y_TOLERANCE = 15.0
-FEATURE_FILL_OPACITY = 0.7
+FEATURE_FILL_OPACITY = 1.0
 FEATURE_ROW_GAP = 3
 MIN_CORE_RADIUS = 96
 OUTER_LABEL_GAP = 6
@@ -226,6 +226,7 @@ class PlasmidView(QGraphicsView):
     """环形质粒图谱视图 — 分层渲染 + 缩放/拖拽/选中"""
 
     feature_selected = Signal(object)
+    cut_label_activated = Signal(object)
     region_selected = Signal(int, int)
     selection_changed = Signal(object)
     selection_context_requested = Signal(object, object)
@@ -237,6 +238,11 @@ class PlasmidView(QGraphicsView):
         super().__init__(parent)
         # 静态导出没有悬停入口，必须展开外置标签而非只显示“名称,+N”。
         self._expand_outer_labels = expand_outer_labels
+        self.auto_fit = True
+        self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
+        self._fit_timer = QTimer(self)
+        self._fit_timer.setSingleShot(True)
+        self._fit_timer.timeout.connect(self._fit_if_needed)
 
         self._scene = QGraphicsScene()
         self.setScene(self._scene)
@@ -337,7 +343,7 @@ class PlasmidView(QGraphicsView):
             return
         self._display_options = options
         if self._last:
-            self._render()
+            self._refresh_scene()
 
     def set_hidden_feature_types(self, types):
         hidden = normalize_hidden_types(types)
@@ -346,20 +352,7 @@ class PlasmidView(QGraphicsView):
         self._hidden_feature_types = hidden
         if not self._last:
             return
-        selection = self._selection
-        selected = self._selected_item.feature if self._selected_item else None
-        transform = self.transform()
-        zoom, rotation = self._zoom_factor, self._rotation_degrees
-        scroll = (self.horizontalScrollBar().value(), self.verticalScrollBar().value())
-        self._render()
-        self.set_selected_feature(selected)
-        if selection:
-            self.show_region(selection.start, selection.end)
-        self.setTransform(transform)
-        self._zoom_factor, self._rotation_degrees = zoom, rotation
-        self.horizontalScrollBar().setValue(scroll[0])
-        self.verticalScrollBar().setValue(scroll[1])
-        self._emit_navigation_state()
+        self._refresh_scene()
 
     def set_selected_enzyme_names(self, names: set[str] | list[str]):
         """同步酶面板当前选中项；仅“仅已选酶”过滤模式会触发重绘。"""
@@ -368,7 +361,7 @@ class PlasmidView(QGraphicsView):
             return
         self._selected_enzyme_names = selected
         if self._last and self._display_options.enzyme_filter == "selected":
-            self._render()
+            self._refresh_scene()
 
     @property
     def navigation_mode(self) -> str:
@@ -384,10 +377,49 @@ class PlasmidView(QGraphicsView):
         self._apply_drag_mode()
         self._emit_navigation_state()
 
+    def update_display_name(self, name):
+        if self._last and self._last[3] != name:
+            length, features, enzymes, _, seq = self._last
+            self._last = length, features, enzymes, name, seq
+            self._refresh_scene()
+
+    def _refresh_scene(self):
+        """Layer and theme changes must not discard selections or a manual view."""
+        selection = self._selection
+        selected = self._selected_item.feature if self._selected_item else None
+        manual = not self.auto_fit
+        transform = self.transform()
+        center = self.mapToScene(self.viewport().rect().center())
+        zoom, rotation = self._zoom_factor, self._rotation_degrees
+        self._render()
+        if manual:
+            self.auto_fit = False
+            self.setTransform(transform)
+            self.centerOn(center)
+            self._zoom_factor, self._rotation_degrees = zoom, rotation
+        self.set_selected_feature(selected)
+        if selection:
+            self.show_region(selection.start, selection.end)
+        self._emit_navigation_state()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self.auto_fit:
+            self._fit_timer.start(0)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._fit_if_needed()
+
+    def _fit_if_needed(self):
+        if self.auto_fit and self.isVisible() and self._seq_length:
+            self.fit_to_view()
+
     def fit_to_view(self):
         """适配全部场景，并重置平移、缩放和旋转。"""
         if self._scene.sceneRect().isNull() or self._scene.sceneRect().isEmpty():
             return
+        self.auto_fit = True
         self.resetTransform()
         self.fitInView(self._scene.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
         self._zoom_factor = 1.0
@@ -407,14 +439,7 @@ class PlasmidView(QGraphicsView):
         self._palette = viewer_palette(dark)
         self.setBackgroundBrush(QBrush(self._palette.background))
         if self._last:
-            transform = self.transform()
-            zoom_factor = self._zoom_factor
-            rotation_degrees = self._rotation_degrees
-            self._render()
-            self.setTransform(transform)
-            self._zoom_factor = zoom_factor
-            self._rotation_degrees = rotation_degrees
-            self._emit_navigation_state()
+            self._refresh_scene()
 
     def _render(self):
         seq_length, features, enzymes, name, seq = self._last
@@ -521,6 +546,7 @@ class PlasmidView(QGraphicsView):
         if event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
             # 同时支持鼠标滚轮和触控板的细粒度旋转。
             rotation = delta * 0.04
+            self.auto_fit = False
             self.rotate(rotation)
             self._rotation_degrees = self._normalise_rotation(
                 self._rotation_degrees + rotation
@@ -542,6 +568,7 @@ class PlasmidView(QGraphicsView):
         target = max(MIN_ZOOM_FACTOR, min(MAX_ZOOM_FACTOR, target))
         if self._zoom_factor <= 0:
             self._zoom_factor = 1.0
+        self.auto_fit = False
         self.scale(target / self._zoom_factor, target / self._zoom_factor)
         self._zoom_factor = target
         self._emit_navigation_state()
@@ -570,8 +597,24 @@ class PlasmidView(QGraphicsView):
 
     def mousePressEvent(self, event):
         if self._effective_navigation_mode() == "pan":
+            self.auto_fit = False
+            self._emit_navigation_state()
             super().mousePressEvent(event)
             return
+        if event.button() == Qt.MouseButton.LeftButton:
+            hit = self.itemAt(event.position().toPoint())
+            for group in self._label_groups:
+                if hit is group["item"]:
+                    members = group["members"]
+                    if len(members) == 1:
+                        self._activate_label(members[0])
+                    else:
+                        popup = QMenu(self)
+                        popup.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+                        self.populate_labels(popup, members)
+                        popup.popup(event.globalPosition().toPoint())
+                    event.accept()
+                    return
         feature_item = self._feature_at(event.pos())
         if feature_item is not None:
             self._select_arc(feature_item)
@@ -830,11 +873,17 @@ class PlasmidView(QGraphicsView):
         return QPointF(radius * math.cos(rad), -radius * math.sin(rad))
 
     def _band_path(self, start: float, span_deg: float,
-                   outer_radius: float, inner_radius: float) -> QPainterPath:
+                   outer_radius: float, inner_radius: float, arrow: int = 0) -> QPainterPath:
         """绘制环形弧带（外弧 → 内弧 → 闭合）"""
         span = min(max(span_deg, 0.1), 359.5)
         qt_start = 90.0 - (start / self._seq_length) * 360.0
-        qt_span = -span
+        # Shorten both arcs and join them at the true endpoint. Overlaying a
+        # triangle on a closed band used to punch a white hole in the fill.
+        mid = (outer_radius + inner_radius) / 2
+        head = min(span * .4, math.degrees(11 / mid)) if arrow else 0
+        if arrow == -1:
+            qt_start -= head
+        qt_span = -span + head
         qt_end = qt_start + qt_span
 
         outer_rect = QRectF(-outer_radius, -outer_radius,
@@ -849,25 +898,13 @@ class PlasmidView(QGraphicsView):
         inner = QPainterPath()
         inner.arcMoveTo(inner_rect, qt_end)
         inner.arcTo(inner_rect, qt_end, -qt_span)
+        if arrow == 1:
+            path.lineTo(self._point_at(start + span / 360 * self._seq_length, mid))
         path.connectPath(inner)
+        if arrow == -1:
+            path.lineTo(self._point_at(start, mid))
         path.closeSubpath()
         return path
-
-    def _arrow_polygon(self, index: float, radius: float,
-                       direction: int, length: float = 12.0,
-                       width: float = 6.0) -> QPolygonF:
-        """方向箭头：direction=1 指向顺时针末端，-1 指向逆时针起点"""
-        theta_deg = (index % self._seq_length) / self._seq_length * 360.0
-        rad = math.radians(theta_deg)
-        tangent = QPointF(math.cos(rad), math.sin(rad))
-        perp = QPointF(-tangent.y(), tangent.x())
-        tip = self._point_at(index, radius)
-
-        if direction == 1:
-            back = tip - tangent * length
-        else:
-            back = tip + tangent * length
-        return QPolygonF([tip, back + perp * width, back - perp * width])
 
     # ------------------------------------------------------------------
     # 渲染：特征分行
@@ -910,7 +947,7 @@ class PlasmidView(QGraphicsView):
             segments = self._normalise_feature_segments(feat)
             if not segments:
                 continue
-            color_hex = COLORS[idx % len(COLORS)]
+            color_hex = feature_color(feat)
             label = self._extract_label(feat)
             strand = feat.location.strand if hasattr(feat.location, "strand") else 1
             total_bp = sum(end - start for start, end in segments)
@@ -948,7 +985,7 @@ class PlasmidView(QGraphicsView):
         # 索引圆
         circle = QRectF(-self._index_radius, -self._index_radius,
                         2 * self._index_radius, 2 * self._index_radius)
-        self._scene.addEllipse(circle, QPen(self._palette.index, 1),
+        self._scene.addEllipse(circle, QPen(self._palette.text, 1.7),
                                QBrush(Qt.BrushStyle.NoBrush))
 
         # 主刻度（6 个，间隔取 10 的倍数）
@@ -970,11 +1007,16 @@ class PlasmidView(QGraphicsView):
                 label_pos = self._point_at(
                     label_index - 0.5, self._index_radius - 7 - LINE_HEIGHT * 0.6
                 )
-                text = self._scene.addSimpleText(str(label_index), label_font(12))
+                text = self._scene.addSimpleText(str(label_index), label_font(9))
                 text.setBrush(self._palette.index)
                 tr = text.boundingRect()
                 text.setPos(label_pos.x() - tr.width() / 2,
                             label_pos.y() - tr.height() / 2)
+                text.setTransformOriginPoint(tr.center())
+                # Rotated numeric runs can cause PDF readers to split unrelated
+                # Chinese labels into individual glyphs during text selection.
+                if not self._expand_outer_labels:
+                    text.setRotation(self._upright_tangent_angle(label_index))
                 text.setZValue(3)
                 self._coordinate_items.append(text)
 
@@ -989,14 +1031,33 @@ class PlasmidView(QGraphicsView):
 
         # 中央：质粒名 + 长度
         name = name or "unnamed"
-        spans = [name[i:i + 30] for i in range(0, len(name), 30)] or [""]
-        start_y = -(len(spans) - 1) * 12
-
+        # Measure the available core after laying out the innermost feature track.
+        core = self._row_radii(max(len(self._feature_rows) - 1, 0))[1]
+        limit = int(core * 1.5)
+        title_font = label_font(13, bold=True)
+        metrics = QFontMetrics(title_font)
+        spans = []
+        remaining = name
+        while remaining and len(spans) < 2:
+            cut = 1
+            while cut < len(remaining) and metrics.horizontalAdvance(remaining[:cut+1]) <= limit:
+                cut += 1
+            if cut < len(remaining):
+                space = remaining.rfind(" ", 0, cut)
+                if space >= cut // 2:
+                    cut = space
+            spans.append(remaining[:cut])
+            remaining = remaining[cut:].lstrip()
+        if remaining:
+            spans.append(metrics.elidedText(remaining, Qt.TextElideMode.ElideMiddle, limit))
+        step = metrics.height() + 3
+        start_y = -len(spans) * step / 2
         for i, span in enumerate(spans):
-            t = self._scene.addSimpleText(span, label_font(20, bold=True))
+            t = self._scene.addSimpleText(span, title_font)
+            t.setToolTip(name)
             t.setBrush(self._palette.text)
             tr = t.boundingRect()
-            t.setPos(-tr.width() / 2, start_y + i * 25 - tr.height() / 2)
+            t.setPos(-tr.width() / 2, start_y + i * step - tr.height() / 2)
             t.setZValue(3)
 
         subtitle = self._scene.addSimpleText(f"{seq_length:,} bp",
@@ -1004,7 +1065,7 @@ class PlasmidView(QGraphicsView):
         subtitle.setBrush(self._palette.index)
         tr = subtitle.boundingRect()
         subtitle.setPos(-tr.width() / 2,
-                        start_y + len(spans) * 25 - 8)
+                        start_y + len(spans) * step - tr.height() / 2)
         subtitle.setZValue(3)
 
     # ------------------------------------------------------------------
@@ -1022,19 +1083,14 @@ class PlasmidView(QGraphicsView):
                 if span_deg <= 0:
                     continue
 
-                path = self._band_path(start, span_deg, outer_r, inner_r)
                 arc_px = 2 * math.pi * mid_r * span_deg / 360.0
                 # 方向箭头仅标在生物学方向的端点，并只在片段具有足够像素
                 # 宽度时绘制。短特征保留色块和 tooltip，不再挤出畸形箭头。
-                has_arrow = False
-                if strand == 1 and segment_index == segment_count - 1 \
-                        and arc_px >= MIN_ARROW_ARC_PX:
-                    path.addPolygon(self._arrow_polygon(end, mid_r, 1))
-                    has_arrow = True
-                elif strand == -1 and segment_index == 0 \
-                        and arc_px >= MIN_ARROW_ARC_PX:
-                    path.addPolygon(self._arrow_polygon(start, mid_r, -1))
-                    has_arrow = True
+                has_arrow = arc_px >= MIN_ARROW_ARC_PX and (
+                    (strand == 1 and segment_index == segment_count - 1)
+                    or (strand == -1 and segment_index == 0))
+                path = self._band_path(start, span_deg, outer_r, inner_r,
+                                       strand if has_arrow else 0)
 
                 fid = id(feat)
                 item = FeatureArcItem(path, feat, color_hex, fid,
@@ -1062,12 +1118,12 @@ class PlasmidView(QGraphicsView):
                     label_w = fm.horizontalAdvance(label) + 2 * CHAR_WIDTH
                     if (anchor_arc_px >= MIN_INLINE_LABEL_ARC_PX
                             and label_w < anchor_arc_px * 0.82):
-                        self._add_inline_label(label, label_index, mid_r)
+                        self._add_inline_label(label, label_index, mid_r, color_hex)
                     elif self._display_options.show_short_feature_outer_labels:
                         self._outer_labels.append({
                             "name": label,
                             "index": label_index,
-                            "kind": "annotation",
+                            "kind": "annotation", "target": feat,
                         })
                     else:
                         self._hidden_short_feature_label_count += 1
@@ -1093,10 +1149,10 @@ class PlasmidView(QGraphicsView):
         theta = (index % self._seq_length) / self._seq_length * 360.0
         return ((theta + 90.0) % 180.0) - 90.0
 
-    def _add_inline_label(self, label: str, index: float, radius: float):
+    def _add_inline_label(self, label: str, index: float, radius: float, fill: str):
         text = QGraphicsSimpleTextItem(label)
-        text.setFont(label_font(12))
-        text.setBrush(self._palette.text)
+        text.setFont(label_font(11, bold=True))
+        text.setBrush(contrasting_text(fill))
         tr = text.boundingRect()
         pos = self._point_at(index, radius)
         text.setPos(pos.x() - tr.width() / 2, pos.y() - tr.height() / 2)
@@ -1161,12 +1217,40 @@ class PlasmidView(QGraphicsView):
                 self._outer_labels.append({
                     "name": info.name,
                     "index": float(info.fcut),
-                    "kind": "enzyme",
+                    "kind": "enzyme", "target": info,
                 })
 
     # ------------------------------------------------------------------
     # 渲染：外置标签（引线 + 碰撞合并 + 悬停展开）
     # ------------------------------------------------------------------
+
+    def _activate_label(self, entry):
+        target = entry.get("target")
+        if entry["kind"] == "enzyme":
+            if any(info is target for info in self._visible_cut_site_infos):
+                self.cut_label_activated.emit(target)
+        elif id(target) in self._feature_items_by_id:
+            self._select_arc(self._feature_items_by_id[id(target)][0])
+
+    def populate_labels(self, menu, members=None):
+        """Provide the same actions via the keyboard and the map."""
+        menu.clear()
+        for entry in self._outer_labels if members is None else members:
+            caption = self._label_caption(entry)
+            action = menu.addAction(caption.replace("&", "&&"))
+            action.triggered.connect(lambda checked=False, item=entry: self._activate_label(item))
+        if not menu.actions():
+            menu.addAction("没有外置标注").setEnabled(False)
+
+    def _label_caption(self, entry):
+        target = entry.get("target")
+        if entry["kind"] == "enzyme":
+            pos = int(entry["index"]) % self._seq_length + 1
+            return f"{entry['name']}  ({pos:,})"
+        if target is not None:
+            return entry["name"] + "  " + ", ".join(
+                f"{int(part.start)+1:,}–{int(part.end):,}" for part in target.location.parts)
+        return entry["name"]
 
     def _draw_outer_labels(self):
         if not self._outer_labels:
@@ -1180,7 +1264,7 @@ class PlasmidView(QGraphicsView):
             tc = self._point_at(lb["index"], text_radius)
             lc = self._point_at(lb["index"], line_radius)
             entries.append({
-                "name": lb["name"],
+                **lb,
                 "kind": lb.get("kind", "annotation"),
                 "text": tc,
                 "line": lc,
@@ -1193,6 +1277,7 @@ class PlasmidView(QGraphicsView):
             target = None
             for g in groups:
                 if (not self._expand_outer_labels and g["anchor"] == e["anchor"]
+                        and g["labels"][0]["kind"] == e["kind"]
                         and abs(g["text"].y() - e["text"].y())
                         < LABEL_OVERLAP_Y_TOLERANCE):
                     target = g
@@ -1214,10 +1299,14 @@ class PlasmidView(QGraphicsView):
         for g in groups:
             names = [e["name"] for e in g["labels"]]
             g["names"] = names
-            g["display"] = (names[0] if len(names) == 1
-                            else f"{names[0]},+{len(names) - 1}")
+            first = g["labels"][0]
+            enzyme = first["kind"] == "enzyme"
+            caption = self._label_caption(first) if enzyme else names[0]
+            category = "酶切位点" if enzyme else "特征"
+            g["display"] = caption if len(names) == 1 else f"{category} {len(names)} 项 ▸"
+            g["font"] = label_font(11, bold=enzyme)
             probe = QGraphicsSimpleTextItem(g["display"])
-            probe.setFont(label_font(12))
+            probe.setFont(g["font"])
             g["width"] = probe.boundingRect().width()
             g["height"] = probe.boundingRect().height()
 
@@ -1259,16 +1348,17 @@ class PlasmidView(QGraphicsView):
                 self._scene.addItem(leader)
 
                 text = QGraphicsSimpleTextItem(display)
-                text.setFont(label_font(12))
+                text.setFont(g["font"])
                 text.setBrush(self._palette.text)
                 text.setPos(x, y)
-                text.setToolTip("\n".join(names))
+                text.setToolTip("\n".join(self._label_caption(e) for e in g["labels"]))
+                text.setCursor(Qt.CursorShape.PointingHandCursor)
                 text.setAcceptHoverEvents(True)
                 text.setZValue(9)
                 self._scene.addItem(text)
 
                 self._label_groups.append({
-                    "labels": names,
+                    "labels": names, "members": g["labels"],
                     "display": display,
                     "item": text,
                 })

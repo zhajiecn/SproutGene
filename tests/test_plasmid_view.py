@@ -104,8 +104,8 @@ class TestLabels:
         ]
         v._draw_outer_labels()
         assert len(v._label_groups) == 1
-        assert v._label_groups[0]["display"].startswith("AlphaLongLabel")
-        assert v._label_groups[0]["display"].endswith(",+1")
+        assert v._label_groups[0]["display"] == "特征 2 项 ▸"
+        assert v._label_groups[0]["labels"] == ["AlphaLongLabel", "BetaLongLabel"]
 
     def test_far_labels_not_grouped(self, qapp):
         v = PlasmidView()

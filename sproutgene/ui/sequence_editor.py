@@ -8,6 +8,7 @@
 """
 
 import math
+from bisect import bisect_right
 from dataclasses import dataclass, replace
 
 from PySide6.QtWidgets import (
@@ -16,14 +17,13 @@ from PySide6.QtWidgets import (
     QMenu, QToolTip,
 )
 from PySide6.QtGui import (
-    QPainter, QPen, QBrush, QColor, QFont, QFontMetrics,
+    QPainter, QPen, QBrush, QColor, QFont, QFontMetrics, QFontMetricsF,
     QPainterPath, QAction,
 )
 from PySide6.QtCore import Qt, QRectF, QPointF, QTimer, Signal
 
 from sproutgene.ui.viewer_style import (
-    COLORS,
-    FEATURE_COLORS,
+    feature_color, contrasting_text,
     border_color,
     label_font,
     mono_font,
@@ -274,6 +274,18 @@ class CutSiteBadgeItem(QGraphicsPathItem):
         label.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
 
 
+@dataclass(frozen=True, slots=True)
+class LineTracks:
+    forward: tuple
+    reverse: tuple
+    primers: tuple
+    cut: int
+    short_top: int
+    short_bottom: int
+    translation: int
+    ribbon: int
+
+
 class SequenceViewer(QGraphicsView):
     """轨道式序列视图：标尺/切点/注释/双链序列/可选翻译。"""
 
@@ -315,6 +327,9 @@ class SequenceViewer(QGraphicsView):
         self._reverse_feature_rows: list[list] = []
         self._cds: list = []
         self._bases_per_line: int = DEFAULT_BP_PER_LINE
+        self._compact = False
+        self._tops = [0]
+        self._tracks = []
         self._char_width: float = 9.0
         self._zoom: int = DEFAULT_ZOOM
         # N12 阶段 1：双链是默认阅读模式；以逐列互补链而非反向互补链绘制。
@@ -356,7 +371,7 @@ class SequenceViewer(QGraphicsView):
         self._scroll_timer = QTimer(self)
         self._scroll_timer.setSingleShot(True)
         self._scroll_timer.setInterval(16)
-        self._scroll_timer.timeout.connect(self._rebuild)
+        self._scroll_timer.timeout.connect(lambda: self._rebuild(preserve_offset=True))
         self.verticalScrollBar().valueChanged.connect(self._on_scroll_changed)
         self._resize_timer = QTimer(self)
         self._resize_timer.setSingleShot(True)
@@ -373,11 +388,26 @@ class SequenceViewer(QGraphicsView):
         return min(max(round(self._zoom * 0.1 + 9.5), 9), 18)
 
     def _font(self) -> QFont:
-        return mono_font(self._font_size())
+        font = mono_font(self._font_size())
+        if not self._compact:
+            font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 1.5)
+        return font
+
+    def set_compact(self, enabled):
+        self._compact = bool(enabled)
+        self._apply_zoom()
+
+    def _reading_anchor(self):
+        if self._selection:
+            return self._selection[0]
+        if self._selected_feature is not None:
+            return int(self._selected_feature.location.parts[0].start)
+        return self._current_top_line() * self._bases_per_line
 
     def _update_char_width(self):
-        fm = QFontMetrics(self._font())
-        self._char_width = max(fm.horizontalAdvance("A"), 6.0)
+        # Do not accumulate one integer rounding error for every character.
+        fm = QFontMetricsF(self._font())
+        self._char_width = fm.horizontalAdvance("A" * 100) / 100
 
     def _compute_bases_per_line(self) -> int:
         avail = max(200, self.viewport().width() - LEFT_GUTTER - RIGHT_GUTTER)
@@ -400,7 +430,7 @@ class SequenceViewer(QGraphicsView):
         next_value = self._bases_per_line_override or self._compute_bases_per_line()
         if next_value == self._bases_per_line:
             return
-        self._top_line = self._current_top_line()
+        self._top_line = self._reading_anchor() // next_value
         self._bases_per_line = next_value
         self._compute_block_height()
         if self._seq_length:
@@ -523,11 +553,9 @@ class SequenceViewer(QGraphicsView):
         if not self._seq_length or not self._bases_per_line:
             return 0, 0
         first = self._current_top_line()
-        visible_lines = max(1, math.ceil(
-            max(self.viewport().height(), 1) / max(self._block_height, 1)
-        ))
+        last = self._line_at(self.verticalScrollBar().value() + self.viewport().height() - 1)
         start = min(first * self._bases_per_line, self._seq_length)
-        end = min((first + visible_lines) * self._bases_per_line, self._seq_length)
+        end = min((last + 1) * self._bases_per_line, self._seq_length)
         return start, end
 
     def _emit_viewport_range(self):
@@ -540,6 +568,7 @@ class SequenceViewer(QGraphicsView):
     def set_sequence(self, seq_str: str, features: list = None,
                      cut_sites: list = None, primers: list = None):
         """设置序列与特征（cut_sites 为 Biopython 1-based search 位置）。"""
+        self._top_line = 0
         self._seq = seq_str or ""
         self._comp = ""
         self._seq_length = len(self._seq)
@@ -590,10 +619,10 @@ class SequenceViewer(QGraphicsView):
         """视口宽度变化后重新分行"""
         if self._seq_length == 0:
             return
-        self._top_line = self._current_top_line()
         new_bpl = self._bases_per_line_override or self._compute_bases_per_line()
         if new_bpl == self._bases_per_line:
             return
+        self._top_line = self._reading_anchor() // new_bpl
         self._bases_per_line = new_bpl
         self._compute_block_height()
         self._rebuild()
@@ -602,7 +631,12 @@ class SequenceViewer(QGraphicsView):
     def scroll_to_base(self, pos: int):
         """滚动到指定 0-based 位置所在行"""
         line = max(0, pos // self._bases_per_line)
-        self.verticalScrollBar().setValue(round(line * self._block_height))
+        self.verticalScrollBar().setValue(round(self._tops[min(line, len(self._tops)-1)]))
+        # A programmatic jump may move beyond every buffered line. Populate the
+        # target before presenting the tab instead of waiting a frame for scroll.
+        if self._scroll_timer.isActive():
+            self._scroll_timer.stop()
+            self._rebuild(preserve_offset=True)
         self._emit_viewport_range()
 
     def zoom_in(self):
@@ -686,10 +720,11 @@ class SequenceViewer(QGraphicsView):
 
     def _apply_zoom(self):
         self._update_char_width()
-        self._top_line = self._current_top_line()
+        anchor = self._reading_anchor()
         self._bases_per_line = (
             self._bases_per_line_override or self._compute_bases_per_line()
         )
+        self._top_line = anchor // self._bases_per_line
         self._compute_block_height()
         self._rebuild()
         self._emit_viewport_range()
@@ -697,7 +732,7 @@ class SequenceViewer(QGraphicsView):
     def _current_top_line(self) -> int:
         if self._block_height <= 0:
             return 0
-        return max(0, int(self.verticalScrollBar().value() // self._block_height))
+        return self._line_at(self.verticalScrollBar().value())
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -733,8 +768,7 @@ class SequenceViewer(QGraphicsView):
             if feature_type_name(feat) in self._hidden_feature_types:
                 continue
             segments = self._feature_segments(feat)
-            color = FEATURE_COLORS.get(feat.type)
-            color_hex = color.name() if color is not None else COLORS[idx % len(COLORS)]
+            color_hex = feature_color(feat)
             strand = getattr(feat.location, "strand", None)
             normalized_strand = -1 if strand == -1 else 1
             entry = (feat, segments, color_hex, self._extract_label(feat), normalized_strand)
@@ -850,7 +884,7 @@ class SequenceViewer(QGraphicsView):
                 (), line_start=start, line_end=end,
                 sequence_length=self._seq_length, char_width=self._char_width,
             )
-        metrics = QFontMetrics(label_font(9))
+        metrics = QFontMetrics(label_font(9, True))
         style = self._display_options.cut_site_style
         expanded = style == "expanded"
         return layout_cut_sites(
@@ -869,32 +903,6 @@ class SequenceViewer(QGraphicsView):
                     0.0 if expanded else max(5.0, self._char_width * 1.1)
                 ),
             ),
-        )
-
-    def _compute_cut_ribbon_lane_count(self) -> int:
-        """为展开样式预留足够高度，避免额外细带压到互补链。"""
-        if not self._visible_cut_site_infos or self._bases_per_line <= 0:
-            return 0
-        line_count = math.ceil(self._seq_length / self._bases_per_line)
-        return max(
-            self._cut_site_visual_layout(
-                line * self._bases_per_line,
-                min((line + 1) * self._bases_per_line, self._seq_length),
-            ).recognition_lane_count
-            for line in range(line_count)
-        )
-
-    def _compute_cut_label_lane_count(self) -> int:
-        """保持所有行相同块高，但以最拥挤的一行决定酶名区域高度。"""
-        if not self._visible_cut_site_infos or self._bases_per_line <= 0:
-            return 0
-        line_count = math.ceil(self._seq_length / self._bases_per_line)
-        return max(
-            self._cut_label_layout(
-                line * self._bases_per_line,
-                min((line + 1) * self._bases_per_line, self._seq_length),
-            )[1]
-            for line in range(line_count)
         )
 
     def _short_label_layout(self, start: int, end: int,
@@ -953,19 +961,6 @@ class SequenceViewer(QGraphicsView):
             result.append((center_x, text, lane))
         return result, len(lane_ends)
 
-    def _compute_short_label_lane_count(self, strand: int) -> int:
-        if self._seq_length <= 0 or self._bases_per_line <= 0:
-            return 0
-        line_count = math.ceil(self._seq_length / self._bases_per_line)
-        return max(
-            self._short_label_layout(
-                line * self._bases_per_line,
-                min((line + 1) * self._bases_per_line, self._seq_length),
-                strand,
-            )[1]
-            for line in range(line_count)
-        )
-
     def _active_feature_rows(self, strand: int) -> list[list]:
         if not self._display_options.show_features:
             return []
@@ -1001,7 +996,7 @@ class SequenceViewer(QGraphicsView):
                 "aa": aa,
                 "positions": positions,
                 "name": self._extract_label(feat) or "CDS",
-                "color": COLORS[idx % len(COLORS)],
+                "color": feature_color(feat),
                 "strand": strand,
                 "frame": f"{'-' if strand == -1 else '+'}{frame_number}",
             })
@@ -1032,48 +1027,65 @@ class SequenceViewer(QGraphicsView):
             result.append((cds, lane))
         return result, len(lane_ends)
 
-    def _compute_translation_lane_count(self) -> int:
-        if not self._show_inline_translations or not self._seq_length:
-            return 0
-        line_count = math.ceil(self._seq_length / self._bases_per_line)
-        return max(
-            self._translation_layout(
-                line * self._bases_per_line,
-                min((line + 1) * self._bases_per_line, self._seq_length),
-            )[1]
-            for line in range(line_count)
-        )
+    def _line_at(self, y):
+        return max(0, min(len(self._tracks) - 1, bisect_right(self._tops, y) - 1))
+
+    def _line_height(self, line):
+        return self._tops[line + 1] - self._tops[line]
 
     def _compute_block_height(self):
-        h = INDEX_ROW_H if self._display_options.show_coordinates else 0
-        self._cut_label_lane_count = self._compute_cut_label_lane_count()
-        if self._cut_label_lane_count:
-            h += CUT_LABEL_H * self._cut_label_lane_count
-        # 正链轨道置于 DNA 上方，负链轨道置于互补链下方；两者不再混排。
-        h += len(self._active_feature_rows(1)) * ELEMENT_H
-        h += len(self._active_feature_rows(-1)) * ELEMENT_H
-        self._forward_short_label_lane_count = self._compute_short_label_lane_count(1)
-        self._reverse_short_label_lane_count = self._compute_short_label_lane_count(-1)
-        h += SHORT_LABEL_H * self._forward_short_label_lane_count
-        h += SHORT_LABEL_H * self._reverse_short_label_lane_count
-        h += len(self._primer_rows) * ELEMENT_H
-        h += self._font_size() + 8
-        self._cut_site_ribbon_lane_count = self._compute_cut_ribbon_lane_count()
-        self._cut_site_ribbon_extra_height = max(
-            0.0, (self._cut_site_ribbon_lane_count - 2) * CUT_SITE_RIBBON_LANE_H,
-        )
-        h += self._cut_site_ribbon_extra_height
+        """One prefix sum drives painting, hit testing, search and scrolling."""
+        self._tracks = []
+        self._tops = [0]
+        self._layout_bpl = self._bases_per_line
+        base = INDEX_ROW_H if self._display_options.show_coordinates else 0
+        self._glyph_height = math.ceil(QFontMetricsF(self._font()).height())
+        self._primary_height = self._glyph_height + 8
+        self._secondary_height = self._glyph_height + 3
+        base += self._primary_height + 7
         if self._show_complement:
-            h += self._font_size() + 4
-        self._translation_lane_count = self._compute_translation_lane_count()
-        h += self._translation_lane_count * TRANSLATION_H
-        self._block_height = h
+            base += self._secondary_height
+        for start in range(0, self._seq_length, self._bases_per_line):
+            end = min(start + self._bases_per_line, self._seq_length)
+            def active_rows(strand):
+                return tuple(row for row in self._active_feature_rows(strand)
+                             if any(a < end and start < b for _, segments, *_ in row
+                                    for a, b in segments))
+
+            primers = tuple(row for row in self._primer_rows
+                            if any(a < end and start < b for _, a, b in row))
+            cuts = self._cut_site_visual_layout(start, end) if self._visible_cut_site_infos else None
+            tracks = LineTracks(
+                active_rows(1), active_rows(-1), primers,
+                cuts.label_lane_count if cuts and self._display_options.show_enzyme_labels else 0,
+                self._short_label_layout(start, end, 1)[1],
+                self._short_label_layout(start, end, -1)[1],
+                self._translation_layout(start, end)[1] if self._show_inline_translations else 0,
+                cuts.recognition_lane_count if cuts else 0,
+            )
+            self._tracks.append(tracks)
+            height = (base + tracks.cut * CUT_LABEL_H
+                      + (len(tracks.forward) + len(tracks.reverse) + len(primers)) * ELEMENT_H
+                      + (tracks.short_top + tracks.short_bottom) * SHORT_LABEL_H
+                      + tracks.translation * TRANSLATION_H
+                      + math.ceil(max(0, tracks.ribbon - 2) * CUT_SITE_RIBBON_LANE_H))
+            self._tops.append(self._tops[-1] + height)
+
+        # Keep the maximum values for the existing diagnostics.
+        self._block_height = max((self._line_height(i) for i in range(len(self._tracks))), default=base)
+        self._cut_label_lane_count = max((r.cut for r in self._tracks), default=0)
+        self._forward_short_label_lane_count = max((r.short_top for r in self._tracks), default=0)
+        self._reverse_short_label_lane_count = max((r.short_bottom for r in self._tracks), default=0)
+        self._translation_lane_count = max((r.translation for r in self._tracks), default=0)
+        self._cut_site_ribbon_lane_count = max((r.ribbon for r in self._tracks), default=0)
+        self._cut_site_ribbon_extra_height = max(0, self._cut_site_ribbon_lane_count - 2) * CUT_SITE_RIBBON_LANE_H
 
     # ------------------------------------------------------------------
     # 渲染
     # ------------------------------------------------------------------
 
-    def _rebuild(self):
+    def _rebuild(self, *, preserve_offset=False):
+        scroll_y = self.verticalScrollBar().value()
         self._scene.clear()
         self._sel_item = None
         self._sel_items = []
@@ -1098,7 +1110,10 @@ class SequenceViewer(QGraphicsView):
             if width > self.viewport().width()
             else Qt.ScrollBarPolicy.ScrollBarAlwaysOff
         )
-        height = line_count * self._block_height + 20
+        if self._layout_bpl != self._bases_per_line:
+            self._compute_block_height()
+        self._top_line = min(self._top_line, line_count - 1)
+        height = self._tops[-1] + 20
         first, last = self._visible_line_range()
         if first <= last:
             for li in range(first, last + 1):
@@ -1108,7 +1123,7 @@ class SequenceViewer(QGraphicsView):
         # 恢复浏览位置（抑制滚动信号，避免连锁重建）
         self._suppress_scroll = True
         self.verticalScrollBar().setValue(
-            round(self._top_line * self._block_height)
+            scroll_y if preserve_offset else round(self._tops[self._top_line])
         )
         self._suppress_scroll = False
         self._update_search_match_items()
@@ -1119,10 +1134,9 @@ class SequenceViewer(QGraphicsView):
         """只渲染可见行（含上下 3 行余量），实现大质粒虚拟化"""
         if self._block_height <= 0 or self._line_count <= 0:
             return 0, -1
-        value = self.verticalScrollBar().value()
-        first = max(0, int(value // self._block_height) - 3)
-        last = int((value + max(self.viewport().height(), 1))
-                   // self._block_height) + 3
+        value = self._tops[min(self._top_line, len(self._tops)-1)]
+        first = max(0, self._line_at(value) - 3)
+        last = self._line_at(value + max(self.viewport().height(), 1)) + 3
         last = min(self._line_count - 1, last)
         return first, last
 
@@ -1136,7 +1150,8 @@ class SequenceViewer(QGraphicsView):
     def _draw_line(self, li: int):
         start = li * self._bases_per_line
         end = min(start + self._bases_per_line, self._seq_length)
-        y0 = li * self._block_height
+        y0 = self._tops[li]
+        tracks = self._tracks[li]
         line_w = (end - start) * self._char_width
 
         y = y0
@@ -1144,46 +1159,47 @@ class SequenceViewer(QGraphicsView):
             self._draw_index_row(y, start, end, line_w)
             y += INDEX_ROW_H
 
-        if self._cut_label_lane_count:
+        if tracks.cut:
             self._draw_cut_labels(y, start, end)
-            y += CUT_LABEL_H * self._cut_label_lane_count
+            y += CUT_LABEL_H * tracks.cut
 
-        forward_rows = self._active_feature_rows(1)
+        forward_rows = tracks.forward
         for ri, row in enumerate(forward_rows):
             self._draw_annotation_row(
                 y + ri * ELEMENT_H, start, end, row,
                 show_labels=self._display_options.show_feature_labels,
             )
         y += len(forward_rows) * ELEMENT_H
-        if self._forward_short_label_lane_count:
+        if tracks.short_top:
             self._draw_short_feature_labels(y, start, end, 1)
-            y += SHORT_LABEL_H * self._forward_short_label_lane_count
+            y += SHORT_LABEL_H * tracks.short_top
 
+        y += 6
         seq_y = y
         self._draw_sequence_row(seq_y, start, end)
-        y += self._font_size() + 8 + self._cut_site_ribbon_extra_height
+        y += self._primary_height + math.ceil(max(0, tracks.ribbon - 2) * CUT_SITE_RIBBON_LANE_H)
 
         if self._show_complement:
             self._draw_complement_row(y, start, end)
-            y += self._font_size() + 4
+            y += self._secondary_height
 
-        reverse_rows = self._active_feature_rows(-1)
+        reverse_rows = tracks.reverse
         for ri, row in enumerate(reverse_rows):
             self._draw_annotation_row(
                 y + ri * ELEMENT_H, start, end, row,
                 show_labels=self._display_options.show_feature_labels,
             )
         y += len(reverse_rows) * ELEMENT_H
-        if self._reverse_short_label_lane_count:
+        if tracks.short_bottom:
             self._draw_short_feature_labels(y, start, end, -1)
-            y += SHORT_LABEL_H * self._reverse_short_label_lane_count
+            y += SHORT_LABEL_H * tracks.short_bottom
 
         # 引物是独立对象，始终放在序列/特征轨道之后，避免改变特征的链方向语义。
-        for ri, row in enumerate(self._primer_rows):
+        for ri, row in enumerate(tracks.primers):
             self._draw_primer_row(y + ri * ELEMENT_H, start, end, row)
-        y += len(self._primer_rows) * ELEMENT_H
+        y += len(tracks.primers) * ELEMENT_H
 
-        if self._translation_lane_count:
+        if tracks.translation:
             translations, _ = self._translation_layout(start, end)
             for cds, lane in translations:
                 self._draw_translation_row(
@@ -1205,7 +1221,7 @@ class SequenceViewer(QGraphicsView):
             tick_top = ruler_y - (8 if bp % 100 == 0 else 6 if bp % 50 == 0 else 4)
             self._scene.addLine(x, tick_top, x, ruler_y,
                                 QPen(self._palette.index, 1))
-            if bp % 20 == 0 or bp == end:
+            if bp % 20 == 0 and bp != end:
                 t = self._scene.addSimpleText(str(bp), label_font(8, bp % 100 == 0))
                 t.setBrush(self._palette.index)
                 tr = t.boundingRect()
@@ -1217,6 +1233,8 @@ class SequenceViewer(QGraphicsView):
         line_no.setBrush(self._palette.index)
         line_no.setPos(1, y + 5)
         line_no.setZValue(2)
+        if end == start + 1:
+            return
         line_end = self._scene.addSimpleText(f"{end:,}", label_font(8))
         line_end.setBrush(self._palette.index)
         line_end.setPos(x_end + 5, y + 5)
@@ -1232,14 +1250,14 @@ class SequenceViewer(QGraphicsView):
             # 标签与 DNA 上的识别位点通过短引线关联。即使文字被隐藏，切点仍保留。
             leader = self._scene.addLine(
                 center_x, lane_y + 10,
-                center_x, y + CUT_LABEL_H * self._cut_label_lane_count,
+                center_x, y + CUT_LABEL_H * layout.label_lane_count,
                 QPen(self._palette.index, 0.8),
             )
             leader.setZValue(2)
             leader.setData(CUT_SITE_ITEM_DATA_KEY, info)
             leader.setToolTip(self._cut_site_tooltip((info,)))
             if self._display_options.show_enzyme_labels:
-                t = self._scene.addSimpleText(info.name, label_font(9))
+                t = self._scene.addSimpleText(info.name, label_font(9, True))
                 t.setBrush(self._palette.index)
                 tr = t.boundingRect()
                 t.setPos(center_x - tr.width() / 2, lane_y + 1)
@@ -1295,10 +1313,10 @@ class SequenceViewer(QGraphicsView):
                 # 居中标签（足够宽才显示）
                 if show_labels and x2 - x1 > 50 and label:
                     fm = QFontMetrics(label_font(9))
-                    display = label[:15]
+                    display = fm.elidedText(label, Qt.TextElideMode.ElideRight, int(x2 - x1 - 16))
                     tw = fm.horizontalAdvance(display)
                     t = self._scene.addSimpleText(display, label_font(9))
-                    t.setBrush(self._palette.text)
+                    t.setBrush(contrasting_text(color_hex))
                     tr = t.boundingRect()
                     t.setPos(x1 + (x2 - x1 - tw) / 2, y + (ELEMENT_H - tr.height()) / 2)
                     t.setZValue(6)
@@ -1389,8 +1407,7 @@ class SequenceViewer(QGraphicsView):
     def _draw_cut_site_visuals(self, y: int, start: int, end: int):
         """绘制低干扰细带和旗标，替代覆盖 DNA 的虚线识别框。"""
         layout = self._cut_site_visual_layout(start, end)
-        font_h = self._font_size() + 2
-        ribbon_base_y = y + font_h - 1.5
+        ribbon_base_y = y + self._glyph_height
         for segment in layout.recognition_segments:
             x1 = self._sequence_x() + (segment.start - start) * self._char_width
             x2 = self._sequence_x() + (segment.end - start) * self._char_width
@@ -1421,7 +1438,7 @@ class SequenceViewer(QGraphicsView):
             self._scene.addItem(marker)
             self._cut_site_marker_items.append(marker)
             hit = CutSiteMarkerHitItem(
-                QRectF(primary_x - 6, y - 8, 12, font_h + 15), marker,
+                QRectF(primary_x - 6, y - 8, 12, self._glyph_height + 15), marker,
                 self._cut_site_tooltip(cluster.members),
             )
             hit.setData(CUT_SITE_ITEM_DATA_KEY, cluster.members[0])
@@ -1486,35 +1503,27 @@ class SequenceViewer(QGraphicsView):
         line_width = (end - start) * self._char_width
         right = self._scene.addSimpleText(right_label, label_font(8, True))
         right.setBrush(self._palette.index)
-        right.setPos(self._sequence_x() + line_width + 5, y + 2)
+        right.setPos(self._sequence_x() + line_width + 7, y + 2)
         right.setZValue(4)
 
     def _draw_translation_row(self, y: int, start: int, end: int, cds: dict):
-        font = label_font(9)
-        color = QColor(cds["color"])
+        # Track color belongs to the feature. Glyphs must contrast with the canvas.
+        color = QColor("#95e6d8" if self._dark else "#006356")
+        stop = QColor("#ff9e98" if self._dark else "#ae2222")
         # 阅读框写在左侧，不与 DNA 列竞争横向空间。
         frame_label = self._scene.addSimpleText(cds["frame"], label_font(8, True))
-        frame_label.setBrush(border_color(cds["color"]))
+        frame_label.setBrush(color)
+        frame_label.setToolTip(cds["name"])
         frame_label.setPos(2, y + 2)
         frame_label.setZValue(6)
-
-        if (self._display_options.show_feature_labels
-                and start <= int(cds["feat"].location.start) < end):
-            name = self._scene.addSimpleText(cds["name"][:14], font)
-            name.setBrush(border_color(cds["color"]))
-            name.setPos(
-                self._sequence_x()
-                + (int(cds["feat"].location.start) - start) * self._char_width,
-                y - 9,
-            )
-            name.setZValue(6)
 
         for i, aa in enumerate(cds["aa"]):
             pos = cds["positions"][i]
             if not (start <= pos < end):
                 continue
             t = self._scene.addSimpleText(aa, mono_font(10))
-            t.setBrush(QColor("#c62828") if aa == "*" else color.darker(180))
+            t.setBrush(stop if aa == "*" else color)
+            t.setToolTip(cds["name"])
             tr = t.boundingRect()
             t.setPos(self._sequence_x() + (pos - start) * self._char_width
                      + self._char_width,
@@ -1528,8 +1537,9 @@ class SequenceViewer(QGraphicsView):
     def _base_at(self, scene_pos: QPointF) -> int:
         if self._block_height <= 0 or self._bases_per_line <= 0:
             return 0
-        line = max(0, int(scene_pos.y() // self._block_height))
-        col = max(0, int((scene_pos.x() - self._sequence_x()) / max(self._char_width, 1)))
+        line = self._line_at(scene_pos.y())
+        # mapFromScene rounds a boundary to an integer viewport pixel.
+        col = max(0, math.floor((scene_pos.x() + 0.5 - self._sequence_x()) / self._char_width))
         pos = line * self._bases_per_line + col
         return min(pos, self._seq_length)
 
@@ -1675,13 +1685,13 @@ class SequenceViewer(QGraphicsView):
                     continue
                 x1 = self._sequence_x() + (selected_start - line_start) * self._char_width
                 x2 = self._sequence_x() + (selected_end - line_start) * self._char_width
-                y = line * self._block_height + (
+                y = self._tops[line] + (
                     INDEX_ROW_H if self._display_options.show_coordinates else 0
                 )
                 rect = QGraphicsRectItem(
                     QRectF(
                         x1, y, x2 - x1,
-                        self._block_height - (
+                        self._line_height(line) - (
                             INDEX_ROW_H if self._display_options.show_coordinates else 0
                         ),
                     )
@@ -1721,12 +1731,12 @@ class SequenceViewer(QGraphicsView):
                         continue
                     x1 = self._sequence_x() + (segment_start - line_start) * self._char_width
                     x2 = self._sequence_x() + (segment_end - line_start) * self._char_width
-                    y = line * self._block_height + (
+                    y = self._tops[line] + (
                         INDEX_ROW_H if self._display_options.show_coordinates else 0
                     )
                     item = QGraphicsRectItem(QRectF(
                         x1, y, x2 - x1,
-                        self._block_height - (
+                        self._line_height(line) - (
                             INDEX_ROW_H if self._display_options.show_coordinates else 0
                         ),
                     ))

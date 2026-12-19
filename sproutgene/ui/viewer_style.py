@@ -67,7 +67,7 @@ FEATURE_COLORS = {
 MONO_FONTS = ["SF Mono", "Menlo", "Consolas", "Courier New"]
 
 TEXT_COLOR = QColor("#2a2a2a")
-INDEX_COLOR = QColor("#73777d")
+INDEX_COLOR = QColor("#596670")
 LEADER_COLOR = QColor("#9eaab8")
 
 # 选中 / 搜索高亮（seqviz Selection / search 样式）
@@ -98,9 +98,9 @@ class ViewerPalette:
 LIGHT_PALETTE = ViewerPalette(
     background=QColor("#ffffff"),
     text=QColor("#2a2a2a"),
-    index=QColor("#73777d"),
+    index=QColor("#596670"),
     leader=QColor("#9eaab8"),
-    complement=QColor("#888888"),
+    complement=QColor("#576578"),
     selection_fill=SELECTION_FILL,
     selection_border=SELECTION_BORDER,
     selected_pen=QColor("#333333"),
@@ -116,7 +116,7 @@ DARK_PALETTE = ViewerPalette(
     text=QColor("#e6e6e6"),
     index=QColor("#9aa0a6"),
     leader=QColor("#6f7a86"),
-    complement=QColor("#7f8c8d"),
+    complement=QColor("#bcc9d4"),
     selection_fill=QColor(120, 150, 180, 120),
     selection_border=QColor(160, 190, 220),
     selected_pen=QColor("#d9e2ec"),
@@ -173,3 +173,74 @@ def darker_color(color_hex: str, factor: float = 0.5) -> QColor:
     c = QColor(color_hex)
     h, s, v, a = c.getHsv()
     return QColor.fromHsv(h, s, max(0, round(v * (1 - factor))), a)
+
+
+def feature_color(feature) -> str:
+    """Read explicit color qualifiers and the local .dna reader's color note."""
+    qualifiers = getattr(feature, "qualifiers", {}) or {}
+    for key in ("color", "colour", "ApEinfo_fwdcolor", "note"):
+        values = qualifiers.get(key, ())
+        for value in values if isinstance(values, (list, tuple)) else [values]:
+            text = str(value).strip()
+            if key == "note":
+                if not text.lower().startswith("color:"):
+                    continue
+                text = text[6:].strip()
+            color = QColor(text)
+            if color.isValid() and color.alpha():
+                return color.name()
+    fallback = {"CDS": "#52b9aa", "promoter": "#efa763", "rep_origin": "#f1cd62",
+                "terminator": "#ed8e92", "primer_bind": "#bea1eb"}
+    return fallback.get(feature.type, FEATURE_COLORS.get(feature.type, QColor("#98c9e5")).name())
+
+
+def contrasting_text(fill: str) -> QColor:
+    """Use the higher-contrast of black and white against a solid fill."""
+    def linear(c):
+        return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+    r, g, b, _ = QColor(fill).getRgbF()
+    light = .2126 * linear(r) + .7152 * linear(g) + .0722 * linear(b)
+    return QColor("#000000" if light > .179 else "#ffffff")
+
+
+def workspace_style(dark: bool) -> str:
+    """Scope the chrome to the main workspace. Keep dialogs and data tracks independent."""
+    bg, panel, ink, edge, accent, tint = (
+        ("#20262d", "#29323b", "#e3edf4", "#41515e", "#61dbc2", "#184b48")
+        if dark else ("#f4f7f8", "#ffffff", "#1d3442", "#d8e1e6", "#006d60", "#def4ef"))
+    return f"""
+    QToolBar#workspaceBar {{background:{panel}; spacing:4px; padding:4px 10px;
+                           border:0; border-bottom:1px solid {edge};}}
+    QToolBar#workspaceBar QToolButton, QWidget#mapControls QToolButton {{
+        min-height:28px; min-width:28px; padding:0 7px; border:0; border-radius:5px; color:{ink};}}
+    QToolBar#workspaceBar QToolButton:checked, QWidget#mapControls QToolButton:checked,
+    QToolBar#workspaceBar QToolButton:hover, QWidget#mapControls QToolButton:hover {{
+        background:{tint}; color:{accent};}}
+    QToolBar#workspaceBar QToolButton:disabled {{color:#87929d;}}
+    QWidget#workspace, QWidget#mapControls, QWidget#welcome {{background:{bg};}}
+    QTabWidget#views::pane {{border:0; border-top:1px solid {edge}; background:{panel};}}
+    QTabBar#viewTabs::tab, QTabBar#documentTabs::tab {{
+        background:{bg}; border:0; min-height:30px; padding:0 14px; color:{ink};
+        border-bottom:2px solid transparent;}}
+    QTabBar#viewTabs::tab:selected, QTabBar#documentTabs::tab:selected {{
+        background:{panel}; border-bottom:2px solid {accent}; color:{accent}; font-weight:600;}}
+    QWidget#featureBrowser, QWidget#featureBrowser QTableView {{
+        background:{panel}; alternate-background-color:{bg}; color:{ink};
+        selection-background-color:{tint}; selection-color:{accent}; border:0;}}
+    QWidget#featureBrowser QHeaderView::section {{background:{bg}; color:{ink};
+        border:0; border-bottom:1px solid {edge}; padding:7px;}}
+    QWidget#welcome QLabel, QWidget#featureBrowser QLabel {{color:{ink};}}
+    QLabel#documentSummary {{font-size:15px; font-weight:600; padding:4px;}}
+    QLabel#appName {{font-size:34px; font-weight:700;}}
+    QWidget#welcome QPushButton, QWidget#featureBrowser QPushButton, QWidget#featureBrowser QLineEdit {{
+        min-height:30px; padding:2px 12px; color:{ink}; background:{panel};
+        border:1px solid {edge}; border-radius:6px;}}
+    QWidget#welcome QPushButton#recentFile {{text-align:left; border-color:transparent;}}
+    QWidget#welcome QPushButton:hover, QWidget#featureBrowser QPushButton:hover,
+    QWidget#featureBrowser QPushButton:checked {{background:{tint}; color:{accent};}}
+    QWidget#welcome QPushButton#primaryAction {{background:#007564; color:white; border:1px solid #007564;}}
+    QWidget#featureBrowser QPushButton:disabled {{color:#89949e;}}
+    QWidget#welcome QPushButton:focus, QWidget#featureBrowser QLineEdit:focus,
+    QWidget#featureBrowser QPushButton:focus, QToolBar#workspaceBar QToolButton:focus,
+    QWidget#mapControls QToolButton:focus {{border:1px solid {accent};}}
+    """
