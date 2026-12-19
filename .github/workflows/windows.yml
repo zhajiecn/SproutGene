@@ -91,6 +91,48 @@ jobs:
       - name: Build a temporary directory bundle after regression gates pass
         timeout-minutes: 8
         run: python scripts/build_windows.py .local/windows/runs/candidate
-      - name: Verify unpacked Windows app without publishing artifacts
+      - name: Include Windows test instructions and source revision
+        run: |
+          $folder = '.local/windows/runs/candidate/dist/SproutGene'
+          $info = Join-Path $folder 'README-Windows.txt'
+          Copy-Item -LiteralPath docs/windows-x64-test.txt -Destination $info
+          Add-Content -LiteralPath $info -Encoding utf8 -Value @(
+            "Build $env:GITHUB_SHA / $env:GITHUB_RUN_ID.$env:GITHUB_RUN_ATTEMPT"
+            "Source https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_SHA"
+          )
+      - name: Verify unpacked Windows app
         timeout-minutes: 7
         run: python scripts/validate_windows_bundle.py .local/windows/runs/candidate
+
+      # Upload only for an explicit test build on the isolated branch.
+      - name: Stage the exact ZIP that passed validation
+        id: package
+        if: github.repository == 'zhajiecn/SproutGene' && contains(github.event.head_commit.message, '[windows-x64-test]')
+        run: |
+          $run = '.local/windows/runs/candidate'
+          $sha = $env:GITHUB_SHA.Substring(0, 8)
+          $name = "SproutGene-0.3.0-Windows-x64-test-$sha.zip"
+          $expected = (Get-Content -LiteralPath "$run/reports/SHA256SUMS.txt" -Raw).Trim()
+          $hash = (Get-FileHash -LiteralPath "$run/candidate.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($expected -cne "$hash  candidate.zip") { throw "Unexpected ZIP digest" }
+          New-Item -ItemType Directory -Path windows-download | Out-Null
+          Move-Item -LiteralPath "$run/candidate.zip" -Destination "windows-download/$name"
+          "file=$name" >> $env:GITHUB_OUTPUT
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+          "Test archive $name SHA-256 $hash" >> $env:GITHUB_STEP_SUMMARY
+      - name: Retain the verified test ZIP without a second archive
+        if: steps.package.outputs.file != ''
+        id: download
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: SproutGene_windows/windows-download/${{ steps.package.outputs.file }}
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Confirm uploaded SHA-256
+        if: steps.package.outputs.file != ''
+        env:
+          EXPECTED: ${{ steps.package.outputs.sha256 }}
+          UPLOADED: ${{ steps.download.outputs.artifact-digest }}
+        run: |
+          if ($env:EXPECTED -ne $env:UPLOADED) { throw "Artifact digest mismatch" }

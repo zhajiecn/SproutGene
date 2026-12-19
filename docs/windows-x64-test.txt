@@ -1,0 +1,29 @@
+SproutGene 0.3.0 · Windows x64 实机测试版
+Windows 11 x64 test build · Unsigned · For evaluation only
+
+请在 Windows 11 x64 普通账户中使用。这是未签名的测试版。请用项目副本，
+不要覆盖原件。首次测试建议用独立测试账户，避免影响已有设置或恢复记录。
+
+启动
+1. 对 ZIP 选择“全部解压”，建议解压到较短、可写的本地路径。
+2. 保持 SproutGene.exe 和 _internal 文件夹在一起。无需另装 Python 或 Qt。
+3. 双击 SproutGene.exe。若系统阻止运行，请记录提示，不要关闭安全防护。
+
+首次测试
+1. 断网启动，检查主窗口、菜单、帮助和中文显示。
+2. 将 _internal 文件夹中的 test_plasmid.gb 复制到一个新的测试文件夹。
+   打开副本，修改一条注释，另存为“芽苗 测试.sgene”，关闭后重新打开。
+   确认序列长度、注释内容和图谱与预期一致。
+3. 试用中文输入、复制粘贴、窗口缩放和 PDF 导出。检查文字能否显示和检索。
+4. 如需验证 Mac 项目互通，请另存为新文件，保留两端的原始副本。
+5. 反馈时请附本文件末尾的构建编号、系统版本、显示缩放、复现步骤及脱敏截图。
+   请勿发送个人数据、真实研究样本或未经脱敏的日志。
+
+限制
+这是解压运行的测试包，未验证安装、升级、卸载或文件关联。
+可选的 MAFFT、BLAST+ 与外部参考数据需另行配置。首次运行和实机兼容性仍待确认。
+许可和第三方说明见 _internal 中的 LICENSE、USER_AGREEMENT.md 和软件内第三方声明。
+
+Extract the whole ZIP before opening SproutGene.exe. Keep _internal beside it.
+Use copies of your files. No separate Python or Qt installation is required.
+Keep Windows security enabled. If blocked, record the message and build ID.
