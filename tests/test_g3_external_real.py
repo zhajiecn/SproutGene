@@ -31,9 +31,14 @@ MAKEBLASTDB = shutil.which("makeblastdb")
 QUERY = ProbeQuery("g3-q20", "AUGCCAUUGAAGCUACGUAA", 3, "tx_target.1")
 
 
+def _read_fasta(path):
+    with path.open(encoding="utf-8") as stream:
+        return list(SeqIO.parse(stream, "fasta"))
+
+
 @pytest.mark.skipif(not Path(MAFFT).is_file(), reason="real MAFFT unavailable")
 def test_real_mafft_alignment_coordinates_and_exports(tmp_path):
-    source = list(SeqIO.parse(MAFFT_INPUT, "fasta"))
+    source = _read_fasta(MAFFT_INPUT)
     result = MafftAdapter(MAFFT, options=MafftOptions(
         strategy="globalpair", thread_count=1, timeout_seconds=30)).align(source)
     assert [r.id for r in result.records] == [r.id for r in source]
@@ -49,7 +54,7 @@ def test_real_mafft_alignment_coordinates_and_exports(tmp_path):
     result.export(fasta)
     result.export(clustal, "clustal")
     result.export_provenance(provenance)
-    assert [str(r.seq) for r in SeqIO.parse(fasta, "fasta")] == [r.aligned_sequence for r in result.records]
+    assert [str(r.seq) for r in _read_fasta(fasta)] == [r.aligned_sequence for r in result.records]
     assert [str(r.seq) for r in AlignIO.read(clustal, "clustal")] == [r.aligned_sequence for r in result.records]
     data = json.loads(provenance.read_text())
     assert data["version"] == result.metadata.version
@@ -68,7 +73,7 @@ def test_real_mafft_alignment_coordinates_and_exports(tmp_path):
 
 @pytest.mark.skipif(not Path(MAFFT).is_file(), reason="real MAFFT unavailable")
 def test_real_mafft_timeout_and_inflight_cancellation():
-    rows = list(SeqIO.parse(MAFFT_INPUT, "fasta"))
+    rows = _read_fasta(MAFFT_INPUT)
     with pytest.raises(MafftExecutionError, match="超过"):
         MafftAdapter(MAFFT, options=MafftOptions(timeout_seconds=0.000001)).align(rows)
     rng = Random(43)
@@ -104,7 +109,7 @@ def test_real_short_search_matches_independent_exact_oracle_and_failures(tmp_pat
     assert any(h.transcript_id == "tx_reverse.1" and h.strand == "-" for h in report.hits)
     assert len([h for h in report.hits if h.transcript_id == "tx_repeat.1" and h.strand == "+"]) == 2
     independent = set()
-    for rec in SeqIO.parse(FISH_FIXTURES / "f2_background.fasta", "fasta"):
+    for rec in _read_fasta(FISH_FIXTURES / "f2_background.fasta"):
         seq = str(rec.seq)
         for start in range(len(seq) - len(QUERY.dna) + 1):
             if seq[start:start + len(QUERY.dna)] == QUERY.dna:

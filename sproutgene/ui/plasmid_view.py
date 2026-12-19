@@ -601,8 +601,9 @@ class PlasmidView(QGraphicsView):
             self._emit_navigation_state()
             super().mousePressEvent(event)
             return
+        pos = event.position().toPoint()
         if event.button() == Qt.MouseButton.LeftButton:
-            hit = self.itemAt(event.position().toPoint())
+            hit = self.itemAt(pos)
             for group in self._label_groups:
                 if hit is group["item"]:
                     members = group["members"]
@@ -615,16 +616,16 @@ class PlasmidView(QGraphicsView):
                         popup.popup(event.globalPosition().toPoint())
                     event.accept()
                     return
-        feature_item = self._feature_at(event.pos())
+        feature_item = self._feature_at(pos)
         if feature_item is not None:
             self._select_arc(feature_item)
             event.accept()
             return
-        scene_pos = self.mapToScene(event.pos())
+        scene_pos = self.mapToScene(pos)
         radius = math.hypot(scene_pos.x(), scene_pos.y())
         if (event.button() == Qt.MouseButton.LeftButton
                 and abs(radius - self._index_radius) <= LINE_HEIGHT * 2.0):
-            self._region_start = self._base_at_scene(self.mapToScene(event.pos()))
+            self._region_start = self._base_at_scene(scene_pos)
             self._region_drag_item = QGraphicsPathItem()
             self._region_drag_item.setBrush(
                 QBrush(self._palette.selection_fill))
@@ -639,7 +640,7 @@ class PlasmidView(QGraphicsView):
 
     def mouseMoveEvent(self, event):
         if self._region_start is not None and self._region_drag_item is not None:
-            current = self._base_at_scene(self.mapToScene(event.pos()))
+            current = self._base_at_scene(self.mapToScene(event.position().toPoint()))
             span = (current - self._region_start) % self._seq_length
             if span > 0:
                 path = self._band_path(
@@ -653,7 +654,7 @@ class PlasmidView(QGraphicsView):
 
     def mouseReleaseEvent(self, event):
         if self._region_start is not None:
-            end = self._base_at_scene(self.mapToScene(event.pos()))
+            end = self._base_at_scene(self.mapToScene(event.position().toPoint()))
             start = self._region_start
             if self._region_drag_item and self._region_drag_item.scene():
                 self._scene.removeItem(self._region_drag_item)

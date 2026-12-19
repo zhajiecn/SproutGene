@@ -215,43 +215,51 @@ def run_engine_tool(
     except OSError as exc:
         raise Primer3EngineError(f"无法启动本地 Primer3: {exc}") from exc
     buffers = [bytearray(), bytearray()]
-    exceeded = Event()
+    io_failed = Event()
     limit_stream = []
     thread_errors = []
 
     def drain(stream, index, limit):
-        try:
-            while True:
-                block = os.read(stream.fileno(), 16_384)
-                if not block:
-                    return
-                remaining = limit - len(buffers[index])
-                buffers[index].extend(block[:max(0, remaining)])
-                if len(block) > remaining:
-                    limit_stream.append("stdout" if index == 0 else "stderr")
-                    exceeded.set()
-                    return
-        except OSError as exc:
-            thread_errors.append(exc)
+        while True:
+            block = os.read(stream.fileno(), 16_384)
+            if not block:
+                return
+            remaining = limit - len(buffers[index])
+            buffers[index].extend(block[:max(0, remaining)])
+            if len(block) > remaining:
+                limit_stream.append("stdout" if index == 0 else "stderr")
+                io_failed.set()
+                return
 
-    def write_input():
-        try:
-            view = memoryview(payload)
-            while view:
-                sent = os.write(process.stdin.fileno(), view)
-                view = view[sent:]
-        except BrokenPipeError:
-            pass  # the exit status / record validator decides whether it completed
-        except OSError as exc:
-            thread_errors.append(exc)
-        finally:
-            process.stdin.close()
+    def write_input(stream):
+        view = memoryview(payload)
+        while view:
+            try:
+                sent = os.write(stream.fileno(), view)
+            except BrokenPipeError:
+                return  # the exit status / record validator decides whether it completed
+            view = view[sent:]
 
-    readers = [Thread(target=drain, args=(process.stdout, 0, max_stdout_bytes), daemon=True),
-               Thread(target=drain, args=(process.stderr, 1, max_stderr_bytes), daemon=True)]
-    writer = Thread(target=write_input, daemon=True)
-    for thread in [*readers, writer]:
-        thread.start()
+    def own_pipe(stream, operation, *args):
+        # A bounded join can return before the worker runs again. Only the
+        # worker may close its pipe, including during cancellation and timeout.
+        try:
+            with stream:
+                operation(stream, *args)
+        except (OSError, ValueError) as exc:
+            thread_errors.append(exc)
+            io_failed.set()
+
+    def check_io():
+        if limit_stream:
+            raise Primer3IncompleteError(f"结果不完整：{limit_stream[0]} 超过输出上限")
+        if thread_errors:
+            raise Primer3IncompleteError("结果不完整：独立引擎输入输出未能完整结束") from thread_errors[0]
+
+    pipes = [(process.stdout, drain, 0, max_stdout_bytes),
+             (process.stderr, drain, 1, max_stderr_bytes),
+             (process.stdin, write_input)]
+    started_threads = []
 
     def terminate():
         try:
@@ -277,19 +285,21 @@ def run_engine_tool(
             process.wait(timeout=0.5)
 
     try:
+        for args in pipes:
+            thread = Thread(target=own_pipe, args=args, daemon=True)
+            thread.start()
+            started_threads.append(thread)
         while process.poll() is None:
             token.raise_if_cancelled()
-            if exceeded.is_set():
-                raise Primer3IncompleteError(f"结果不完整：{limit_stream[0]} 超过输出上限")
+            check_io()
             if time.monotonic() - started >= timeout_seconds:
                 raise ToolTimeoutError(f"结果不完整：本地 Primer3 超过 {timeout_seconds:g} 秒未完成")
-            exceeded.wait(0.01)
-        for thread in [*readers, writer]:
+            io_failed.wait(0.01)
+        for thread in started_threads:
             thread.join(timeout=0.5)
         token.raise_if_cancelled()
-        if exceeded.is_set():
-            raise Primer3IncompleteError(f"结果不完整：{limit_stream[0]} 超过输出上限")
-        if any(thread.is_alive() for thread in [*readers, writer]) or thread_errors:
+        check_io()
+        if any(thread.is_alive() for thread in started_threads):
             raise Primer3IncompleteError("结果不完整：独立引擎输入输出未能完整结束")
         try:
             stdout, stderr = [bytes(buffer).decode("utf-8", errors="strict") for buffer in buffers]
@@ -299,13 +309,15 @@ def run_engine_tool(
             raise Primer3IncompleteError(f"结果不完整：本地 Primer3 退出码 {process.returncode}；{stderr[:2000]}")
         return EngineRun(stdout, stderr, process.returncode, process.pid, time.monotonic() - started)
     except BaseException:
-        terminate()
-        for thread in [*readers, writer]:
-            thread.join(timeout=0.5)
+        try:
+            terminate()
+        finally:
+            # Only pipes whose workers failed to start still belong to us.
+            for stream, *_ in pipes[len(started_threads):]:
+                stream.close()
+            for thread in started_threads:
+                thread.join(timeout=0.5)
         raise
-    finally:
-        for stream in (process.stdout, process.stderr):
-            stream.close()
 
 
 def probe_engine(config: EngineConfig | None = None, cancellation_token=None) -> dict:

@@ -1545,7 +1545,8 @@ class SequenceViewer(QGraphicsView):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
-            cut_site_target = self._cut_site_target_at(event.pos())
+            pos = event.position().toPoint()
+            cut_site_target = self._cut_site_target_at(pos)
             if isinstance(cut_site_target, tuple):
                 self._drag_start = None
                 self._cut_site_menu = self._build_cut_site_members_menu(
@@ -1569,14 +1570,14 @@ class SequenceViewer(QGraphicsView):
                 self.activate_cut_site(cut_site_target)
                 event.accept()
                 return
-            feature = self._feature_at(event.pos())
+            feature = self._feature_at(pos)
             if feature is not None:
                 self._drag_start = None
                 self.set_selected_feature(feature)
                 self.feature_clicked.emit(feature)
                 event.accept()
                 return
-            self._drag_start = self._base_at(self.mapToScene(event.pos()))
+            self._drag_start = self._base_at(self.mapToScene(pos))
             self._selection = None
             self._update_selection_item()
         super().mousePressEvent(event)
@@ -1643,7 +1644,7 @@ class SequenceViewer(QGraphicsView):
         if self._drag_start is None:
             super().mouseMoveEvent(event)
             return
-        current = self._base_at(self.mapToScene(event.pos()))
+        current = self._base_at(self.mapToScene(event.position().toPoint()))
         start = min(self._drag_start, current)
         end = max(self._drag_start, current)
         if end - start > 0:

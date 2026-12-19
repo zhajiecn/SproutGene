@@ -11,7 +11,7 @@ from sproutgene.core.feature_template_store import FeatureTemplateStore
 from sproutgene.core import session_recovery
 from sproutgene.core.sgene_format import import_sgene_document
 from sproutgene.ui.main_window import MainWindow
-from tests.test_g5_feature_template_ui import window, open_target, seed, run, select
+from tests.test_g5_feature_template_ui import close_test_window, window, open_target, seed, run, select
 
 
 def annotate(w,policy='oriented'):
@@ -136,7 +136,8 @@ def test_restart_two_windows_annotations_selection_filters_and_library_missing(w
         ra._activate_document(rs);assert ra._on_save();assert ra._close_document();assert ra._open_file(str(pa));semantic(ra,expected_a)
     finally:
         for owner in list(restored._window_group.windows):
-            owner._recovery_enabled=False;owner.hide();owner.close();owner.deleteLater()
+            owner._recovery_enabled = False
+            close_test_window(owner)
         QApplication.processEvents();w._set_hidden_feature_types(set())
 
 
