@@ -189,8 +189,30 @@ begin
     SuppressibleMsgBox(CustomMessage('Busy'), mbError, MB_OK, IDOK);
 end;
 
+procedure RemoveOldFile(Name, Digest: String);
+var
+  OldPath: String;
+begin
+  OldPath := ExpandConstant('{app}\_internal\') + Name;
+  if FileExists(OldPath) then
+    try
+      if CompareText(GetSHA256OfFile(OldPath), Digest) = 0 then
+        if not DeleteFile(OldPath) then
+          Log('Could not retire ' + Name);
+    except
+      Log('Preserving unreadable file ' + Name);
+    end;
+end;
+
+procedure RetirePreviousBinaries;
+begin
+#include "retired-0301.iss"
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
+  if CurStep = ssPostInstall then
+    RetirePreviousBinaries;
   if (CurStep = ssPostInstall) and not WizardIsTaskSelected('associate') then begin
     if RegValueExists(HKCU, ExtensionKey + '\OpenWithProgids', ProjectId) then begin
       RemoveDefaultIfOwned;

@@ -112,7 +112,7 @@ a = Analysis(
     # This GUI/SDK does not provide a readline-based interactive shell. CPython's
     # site/doctest/debugging imports are optional collectors of its GNU extension;
     # retain those standard-library modules, but never ship the extension/library.
-    excludes=["readline", "gnureadline", "html2text", "snapgene_reader", "primer3", "primer3.bindings", "primer3.thermoanalysis", "PyQt5", "PyQt6", "PyQt6.sip", "sip", "PySide2",
+    excludes=["tkinter", "_tkinter", "readline", "gnureadline", "html2text", "snapgene_reader", "primer3", "primer3.bindings", "primer3.thermoanalysis", "PyQt5", "PyQt6", "PyQt6.sip", "sip", "PySide2",
               "pytest", "_pytest", "pygments", "PySide6.QtPdf", "PySide6.QtPdfWidgets",
               "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtQuickWidgets",
               "PySide6.QtVirtualKeyboard"] + unused_qt_modules,
@@ -122,6 +122,10 @@ a = Analysis(
     optimize=0,
 )
 QtLibraryInfo.collect_plugins = collect_qt_plugins_original
+
+# Do not redistribute OS files or a second OpenSSL pair from the builder PATH.
+from scripts.validate_windows_bundle import excluded_runtime
+a.binaries = [entry for entry in a.binaries if not excluded_runtime(entry[0])]
 
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="SproutGene",

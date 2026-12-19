@@ -126,6 +126,9 @@ Test-Version '0.3.0.2'
 Test-Link $desktop
 Test-Link $menu
 Confirm-Condition ((Get-FileHash $inside).Hash -eq $sampleHash) 'Upgrade preserves project'
+foreach ($obsolete in @('ucrtbase.dll', 'libssl-3-x64.dll', '_tkinter.pyd')) {
+    Confirm-Condition (!(Test-Path "$target\_internal\$obsolete")) "Retired $obsolete"
+}
 python -m scripts.verify_windows_install $stage $target upgrade
 Confirm-Condition ((Get-ItemPropertyValue $settings UpgradeTest) -eq '示例') 'Preserved test setting'
 Remove-Candidate 'remove-upgrade'

@@ -36,6 +36,15 @@ def inventory(folder):
     return files
 
 
+def excluded_runtime(filename):
+    """Only use Windows 11 system API sets, CPython OpenSSL and the Qt UI."""
+    name = Path(filename).name.lower()
+    return (name.startswith("api-ms-win-") and name.endswith(".dll")) or name in {
+        "ucrtbase.dll", "libcrypto-3-x64.dll", "libssl-3-x64.dll",
+        "tcl86t.dll", "tk86t.dll", "_tkinter.pyd",
+    }
+
+
 def verify_layout(folder):
     internal = folder / "_internal"
     for rel in ("sproutgene/core/native/sanger_scores.dll", "primer3_engine/engine_manifest.json",
@@ -43,6 +52,9 @@ def verify_layout(folder):
                 "primer3_engine/bin/primer3_seqtm.exe", "test_plasmid.gb", "LICENSE",
                 "sproutgene/core/data/independent_codon_usage_v1.json"):
         check((internal / rel).is_file(), f"Missing runtime file: {rel}")
+    for entry in internal.iterdir():
+        check(not excluded_runtime(entry) and entry.name not in {"_tk_data", "_tcl_data", "tcl8"},
+              f"Unexpected runtime component: {entry.name}")
     for name in ("qwindows.dll", "qoffscreen.dll"):
         check(any(p.parent.name == "platforms" for p in internal.rglob(name)), f"Missing {name}")
     for name in ("help_assets", "license_assets"):
