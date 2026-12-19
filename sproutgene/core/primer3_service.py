@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import OrderedDict
 from dataclasses import dataclass, asdict
 import hashlib
+import os
 import json
 from math import isfinite
 from threading import Lock
@@ -18,6 +19,12 @@ from sproutgene.core.primer3_protocol import (
     parse_record, serialize_record,
 )
 from sproutgene.core.tasks import CancellationToken
+
+
+def _parameter_path(identity):
+    # Both child processes start in the verified runtime directory. Use an
+    # ASCII path on Windows so the CLI does not decode a Unicode user path.
+    return "primer3_config" if os.name == "nt" else str(identity.directory / "primer3_config")
 
 
 @dataclass(frozen=True)
@@ -73,7 +80,7 @@ def design(
     identity = _ready(engine_config, token)
     notify("正在准备模板与设计参数…")
     params = request.parameters
-    params["PRIMER_THERMODYNAMIC_PARAMETERS_PATH"] = str(identity.directory / "primer3_config")
+    params["PRIMER_THERMODYNAMIC_PARAMETERS_PATH"] = _parameter_path(identity)
     record = serialize_record({"SEQUENCE_ID": request.request_id,
                                "SEQUENCE_TEMPLATE": request.template, **params})
     notify("正在本地计算候选引物…")
@@ -179,7 +186,7 @@ def structure_check(engine_config=None, cancellation_token=None) -> dict:
     run = run_engine_tool(identity.executables["structure"],
                           ["-a", "HAIRPIN", "-s1", "ACGTTGCAACGTTGCAACGT", "-r",
                            "-mv", "50", "-dv", "1.5", "-n", "0.6", "-d", "50",
-                           "-t", "37", "-path", str(identity.directory / "primer3_config")],
+                           "-t", "37", "-path", _parameter_path(identity)],
                           cwd=identity.directory, timeout_seconds=10,
                           cancellation_token=token, max_stdout_bytes=65_536)
     try:

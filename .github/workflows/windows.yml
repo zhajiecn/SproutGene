@@ -42,6 +42,8 @@ jobs:
           Get-Command gcc, g++, mingw32-make, make, patch, objdump -ErrorAction SilentlyContinue | Format-Table Name,Source
           if (Get-Command gcc -ErrorAction SilentlyContinue) { gcc -dumpmachine }
           exit 0
+      - name: Build standalone Windows engines
+        run: python scripts/build_primer3_engine_windows.py
       - run: python -m pip install --disable-pip-version-check --no-cache-dir -q -r requirements.txt
       - run: python -m pip check
       - run: python scripts/build_sanger_scores.py
@@ -62,3 +64,19 @@ jobs:
         if: success() || failure()
         timeout-minutes: 6
         run: python -m pytest -q -rs --tb=short --maxfail=10 tests/test_g2_help.py tests/test_ui.py tests/test_ui_regressions.py tests/test_uiux.py tests/test_sequence_view.py tests/test_plasmid_view.py
+      - name: Native engine diagnostics
+        run: |
+          python -m sproutgene.main --runtime-check .local/windows/reports/runtime.json
+          $result = Get-Content -Raw -Encoding utf8 .local/windows/reports/runtime.json | ConvertFrom-Json
+          $result | Select-Object passed,tm_celsius,hairpin_tm_celsius,design_candidate_count,error | ConvertTo-Json
+          if (!$result.passed -or $LASTEXITCODE) { throw "CLI runtime check failed" }
+      - name: Real engine and Sanger regression tests
+        timeout-minutes: 8
+        run: >-
+          python -m pytest -q -rs --tb=short --maxfail=10
+          tests/test_desktop_native.py tests/test_primer3_sdk.py tests/test_thermodynamics.py
+          tests/test_packaged_runtime_check.py tests/test_primer3_ui.py tests/test_primer_result_export.py
+          tests/test_sanger_trace.py tests/test_g5_consensus_core.py tests/test_g5_consensus_checkpoint.py
+      - name: Full Windows regression
+        timeout-minutes: 12
+        run: python -m pytest -q -rs --tb=short --junitxml=.local/windows/reports/windows.xml

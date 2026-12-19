@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.mark.parametrize("case_id,opt", [("sdk_default", 20), ("sdk_opt23", 23)])
 def test_sdk_fields_match_frozen_binding_results(case_id, opt):
     import sproutgene as sg
-    cases = json.loads((ROOT / "tests/fixtures/primer3_cli/design_baseline.json").read_text())["cases"]
+    cases = json.loads((ROOT / "tests/fixtures/primer3_cli/design_baseline.json").read_text(encoding="utf-8"))["cases"]
     case = next(item for item in cases if item["request"]["id"] == case_id)
     expected = case["original_binding_observation"]["value"]
     pairs = sg.design_primers(case["request"]["seq_args"]["SEQUENCE_TEMPLATE"], primer_opt_size=opt)

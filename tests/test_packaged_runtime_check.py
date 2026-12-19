@@ -10,7 +10,7 @@ def test_runtime_check_uses_real_independent_design_tm_and_structure(tmp_path):
     result = subprocess.run([sys.executable, '-m', 'sproutgene.main', '--runtime-check', str(path)],
                             capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
-    report = json.loads(path.read_text())
+    report = json.loads(path.read_text(encoding="utf-8"))
     assert report['passed'] and report['primer3_tm_available']
     assert math.isfinite(report['tm_celsius']) and math.isfinite(report['hairpin_tm_celsius'])
 
