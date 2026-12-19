@@ -28,6 +28,9 @@ def qt_binding_check(output_path):
         dyld._dyld_get_image_name.argtypes = [ctypes.c_uint32]
         dyld._dyld_get_image_name.restype = ctypes.c_char_p
         images = [dyld._dyld_get_image_name(i).decode() for i in range(dyld._dyld_image_count())]
+    elif sys.platform == "win32":
+        from sproutgene.platform.windows_modules import loaded_images
+        images = loaded_images()
     markers = {}
     for symbol, fragment in (("SGQtSvgReplacementMarker", "QtSvg.framework"),
                              ("SGShibokenReplacementMarker", "libshiboken6")):
@@ -50,8 +53,8 @@ def qt_binding_check(output_path):
         "qt_library_paths": {kind.name: QtCore.QLibraryInfo.path(kind) for kind in (
             QtCore.QLibraryInfo.LibraryPath.PrefixPath, QtCore.QLibraryInfo.LibraryPath.LibrariesPath,
             QtCore.QLibraryInfo.LibraryPath.PluginsPath)},
-        "qt_loaded_images": [p for p in images if any(s in p for s in (
-            "/Qt", "libpyside", "libshiboken", "sproutgene_accessibility"))],
+        "qt_loaded_images": [p for p in images if any(s in p.replace("\\", "/") for s in (
+            "/Qt", "/qwindows.dll", "/qoffscreen.dll", "libpyside", "libshiboken", "sproutgene_accessibility"))],
         "replacement_markers": markers,
         "python_replacement_marker": getattr(PySide6.support, "_sproutgene_replacement_probe", None),
         "no_settings_or_recovery_used": True,

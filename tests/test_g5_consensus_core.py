@@ -48,7 +48,7 @@ def test_real_binary_parser_against_frozen_signals(name):
     batch = import_reads([ImportInput('ab1',path=FIXTURES/name)])
     assert batch.complete, batch.reason
     r = batch.reads[0]
-    existing = json.loads((FIXTURES/'reads_example.json').read_text())['reads']
+    existing = json.loads((FIXTURES/'reads_example.json').read_text(encoding="utf-8"))['reads']
     if name.startswith(('forward','reverse')):
         e = next(x for x in existing if x['filename']==name)
         assert r.raw_sequence==e['raw_sequence'] and r.phred==tuple(e['phred'])
@@ -210,7 +210,7 @@ def test_automatic_trim_edges_only_and_empty_exclusion():
     assert result.complete and result.placements[0].status=='excluded' and not result.can_continue
 
 
-@pytest.mark.parametrize('case',json.loads((FIXTURES/'placement_cases.json').read_text())['cases'],ids=lambda c:c['id'])
+@pytest.mark.parametrize('case',json.loads((FIXTURES/'placement_cases.json').read_text(encoding="utf-8"))['cases'],ids=lambda c:c['id'])
 def test_frozen_exact_placements_through_production_mapper(case):
     ref=ReferenceSnapshot.create(case['reference'],topology=case['topology'])
     p=MappingParameters(min_aligned_bases=len(case['read']),min_identity=1,near_score_delta=0)
@@ -224,7 +224,7 @@ def test_frozen_exact_placements_through_production_mapper(case):
     assert actual==sorted(tuple(v) for v in case['expected'])
 
 
-MAPPING_FIXTURE = json.loads((FIXTURES.parent/'g5_consensus_mapping/affine_cases.json').read_text())
+MAPPING_FIXTURE = json.loads((FIXTURES.parent/'g5_consensus_mapping/affine_cases.json').read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize('case',MAPPING_FIXTURE['cases'],ids=lambda c:c['id'])
@@ -385,7 +385,7 @@ def test_public_instrument_fixture_quality_peaks_and_channels(name):
 
 
 def test_public_instrument_files_fixed_and_source_license_recorded():
-    manifest=json.loads((INSTRUMENT/'provenance.json').read_text())
+    manifest=json.loads((INSTRUMENT/'provenance.json').read_text(encoding="utf-8"))
     assert manifest['version']=='Biopython tag biopython-187'
     assert any(s['file']=='LICENSE.rst' for s in manifest['sources'])
     for s in manifest['sources']:

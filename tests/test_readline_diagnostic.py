@@ -17,7 +17,7 @@ def test_source_cli_proves_workloads_but_cannot_claim_frozen_package(tmp_path):
         cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True,
         timeout=30, env=dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_API="pyside6"),
     )
-    report = json.loads(output.read_text())
+    report = json.loads(output.read_text(encoding="utf-8"))
     assert process.returncode == 1
     assert report["frozen"] is False and report["passed"] is False
     assert report["workloads"] == {"science": True, "html_import": True}
@@ -37,7 +37,7 @@ def test_image_scan_failure_cannot_report_readline_free(monkeypatch, tmp_path):
         raise OSError("dyld query unavailable")
     monkeypatch.setattr(diagnostic, "loaded_images", fail)
     assert diagnostic.readline_check(output) == 1
-    report = json.loads(output.read_text())
+    report = json.loads(output.read_text(encoding="utf-8"))
     assert report["passed"] is False
     assert report["loaded_images_checked"] is False
     assert report["scan_errors"] == ["OSError: dyld query unavailable"]
@@ -55,7 +55,7 @@ def test_scientific_import_attempt_is_recorded_and_blocker_restored(monkeypatch,
         __import__("readline")
     monkeypatch.setattr(primer3_diagnostic, "runtime_check", attempt)
     assert diagnostic.readline_check(output) == 1
-    report = json.loads(output.read_text())
+    report = json.loads(output.read_text(encoding="utf-8"))
     assert report["passed"] is False
     assert report["forbidden_import_attempts"] == ["readline"]
     assert report["workloads"]["science"] is False

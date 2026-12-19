@@ -21,6 +21,9 @@ REQUIRED_MODULES = (
 
 
 def loaded_images():
+    if sys.platform == "win32":
+        from sproutgene.platform.windows_modules import loaded_images as windows_images
+        return windows_images()
     if sys.platform != "darwin":
         raise RuntimeError("The frozen Readline check currently targets macOS")
     dyld = ctypes.CDLL(None)
@@ -77,7 +80,7 @@ def readline_check(output_path):
         report["parent_loaded_images"] = images
         report["readline_library_images"] = sorted(
             path for path in images
-            if any(name in Path(path).name.lower() for name in ("libreadline", "libhistory", "gnureadline"))
+            if any(name in Path(path).name.lower() for name in ("readline", "libhistory"))
         )
         report["readline_python_modules"] = sorted(
             name for name in sys.modules if name.split(".")[0] in FORBIDDEN_ROOTS

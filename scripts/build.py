@@ -69,8 +69,9 @@ def build(dist=DIST_DIR, work=BUILD_DIR, spec=SPEC_FILE):
     app_path = dist / "SproutGene.app"
     if not app_path.is_dir():
         raise RuntimeError("Build did not produce SproutGene.app")
-    size = sum(p.lstat().st_blocks * 512 for p in app_path.rglob("*") if not p.is_symlink())
-    print(f"Candidate built: {app_path}\nAllocated size: {size / (1024 * 1024):.1f} MB")
+    stats = (p.lstat() for p in app_path.rglob("*") if not p.is_symlink())
+    size = sum(s.st_blocks * 512 if hasattr(s, "st_blocks") else s.st_size for s in stats)
+    print(f"Candidate built: {app_path}\nBundle size: {size / (1024 * 1024):.1f} MB")
     return app_path
 
 

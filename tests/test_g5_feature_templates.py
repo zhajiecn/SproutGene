@@ -87,7 +87,8 @@ def test_strict_library_fields(change):
 
 
 @pytest.mark.parametrize("raw", [b"not-json", b"\xff", b'{"format":1,"format":2}',
-                                 b'{"revision":NaN}', b" " * (5 * 1024 * 1024 + 1)])
+                                 b'{"revision":NaN}', b" " * (5 * 1024 * 1024 + 1)],
+                         ids=["invalid", "encoding", "duplicate", "nan", "oversized"])
 def test_corrupt_oversized_and_duplicate_json_keys_rejected(raw):
     with pytest.raises(TemplateValidationError):
         decode_library(raw)

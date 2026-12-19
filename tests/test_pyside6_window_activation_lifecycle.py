@@ -5,6 +5,7 @@ passing lifecycle check fixes the separate template-worker crash reproducer.
 """
 
 import gc
+from pathlib import Path
 import time
 
 import pytest
@@ -65,7 +66,7 @@ def windows(tmp_path, monkeypatch, stable_qapplication):
         created.append(window)
         assert not window._recovery_enabled
         assert window._feature_template_store is store
-        assert settings._settings().fileName() == str(settings_path)
+        assert Path(settings._settings().fileName()) == settings_path
         return window
 
     yield make

@@ -56,11 +56,11 @@ class _ImportStop(RuntimeError):
 class _ImportGuard:
     def __init__(self, limits, token):
         self.limits, self.token = limits, token
-        self.start = self.read_start = time.monotonic()
+        self.start = self.read_start = time.perf_counter()
 
     def check(self):
         self.token.raise_if_cancelled()
-        now = time.monotonic()
+        now = time.perf_counter()
         if now-self.start >= self.limits.task_timeout_seconds or now-self.read_start >= self.limits.read_timeout_seconds:
             raise _ImportStop('timed_out', '读段导入超时')
 
@@ -261,7 +261,7 @@ def import_reads(inputs, *, existing=(), limits=None, cancellation=None):
     new, duplicates = [], []
     try:
         for item in inputs:
-            guard.read_start = time.monotonic()
+            guard.read_start = time.perf_counter()
             guard.check()
             if item.path is not None:
                 path = Path(item.path)

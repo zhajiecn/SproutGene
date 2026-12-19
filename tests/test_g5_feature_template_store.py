@@ -122,7 +122,8 @@ def test_invalid_crud_never_writes_library(tmp_path, kind):
     assert not store.lock_path.exists()
 
 
-@pytest.mark.parametrize("content", [b"broken", b'{"schema_version":9}', b" " * (5*1024*1024+1)])
+@pytest.mark.parametrize("content", [b"broken", b'{"schema_version":9}', b" " * (5*1024*1024+1)],
+                         ids=["broken", "future", "oversized"])
 def test_corrupt_or_future_library_is_not_empty_or_overwritten(tmp_path, content):
     store = _store(tmp_path)
     empty = store.load()

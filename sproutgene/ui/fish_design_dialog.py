@@ -125,10 +125,10 @@ class FishDesignWorker(QThread):
             reports = list(self.existing_f2)
             if self.imported_f2_paths and self.existing_f1 is None:
                 self.phase.emit("读取并核对已有 F2 报告…")
-                manifest = json.loads(Path(self.manifest_path).read_text()) if self.manifest_path else None
+                manifest = json.loads(Path(self.manifest_path).read_text(encoding="utf-8")) if self.manifest_path else None
                 for filename in self.imported_f2_paths:
                     self.token.raise_if_cancelled()
-                    report = json.loads(Path(filename).read_text())
+                    report = json.loads(Path(filename).read_text(encoding="utf-8"))
                     if manifest and (report.get("background_id") != manifest.get("background_id") or
                                      report.get("background_sha256") != manifest.get("fasta_sha256") or
                                      report.get("index_version") != manifest.get("index_version")):
@@ -566,7 +566,7 @@ class FishDesignDialog(QDialog):
             self._background_detail.setText("缺背景时仅生成未筛查候选草稿。")
         else:
             try:
-                data = json.loads(Path(filename).read_text())
+                data = json.loads(Path(filename).read_text(encoding="utf-8"))
                 coverage = data.get("coverage", {})
                 self._background_detail.setText(
                     f"{data.get('background_id', '未知背景')} · {data.get('sequence_count', '?')} 条 · "

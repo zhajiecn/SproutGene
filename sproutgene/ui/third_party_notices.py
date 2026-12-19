@@ -41,7 +41,7 @@ class ThirdPartyNoticesDialog(QDialog):
         for file in sorted(ASSET_ROOT.rglob("*")):
             if file.is_file() and (file.suffix in {".txt", ".md", ".json", ".html"}
                                    or file.name.startswith(("LICENSE", "LICENCE", "COPYING", "AUTHORS"))):
-                relative = str(file.relative_to(ASSET_ROOT))
+                relative = file.relative_to(ASSET_ROOT).as_posix()
                 if relative in {row[1] for row in self._catalog}:
                     continue
                 self._catalog.append((relative, relative))

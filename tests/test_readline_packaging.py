@@ -178,7 +178,11 @@ def test_metadata_budget_and_nested_depth_fail_closed(tmp_path, monkeypatch):
 def test_unsafe_archive_names_fail_closed_without_extracting(tmp_path, name):
     module = inspector()
     path = tmp_path / "unsafe.zip"
-    path.write_bytes(zip_bytes([(name, b"synthetic")]))
+    # ZipFile normalizes backslashes on Windows. Write the intended raw
+    # member name into both headers without changing offsets or payload.
+    safe_name = name.replace("\\", "~")
+    data = zip_bytes([(safe_name, b"synthetic")])
+    path.write_bytes(data.replace(safe_name.encode(), name.encode()))
     assert module.readline_artifacts(tmp_path)["readline_scan_errors"]
     assert list(tmp_path.iterdir()) == [path]
 

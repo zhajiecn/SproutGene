@@ -14,6 +14,9 @@ from sproutgene.core.primer3_service import build_design_request, design, struct
 
 
 def loaded_images() -> list[str]:
+    if sys.platform == "win32":
+        from sproutgene.platform.windows_modules import loaded_images as windows_images
+        return windows_images()
     if sys.platform != "darwin":
         return []
     dyld = ctypes.CDLL(None)
@@ -42,7 +45,7 @@ def runtime_check(output_path) -> int:
             child_pids.append(estimate.provenance["independent_process_id"])
         bindings = [name for name in sys.modules if name == "primer3" or name.startswith("primer3.")]
         images = loaded_images()
-        forbidden = [path for path in images if any(word in path.lower() for word in
+        forbidden = [path for path in images if any(word in path.replace("\\", "/").lower() for word in
                      ("libprimer3", "/primer3/", "primer3.bindings"))]
         report.update(primer3_tm_available=estimate.is_available, tm_celsius=estimate.value_celsius,
                       tm_error=estimate.reason, tm_provenance=estimate.provenance,

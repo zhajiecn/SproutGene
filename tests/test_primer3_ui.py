@@ -1,5 +1,6 @@
 """Independent local Primer3 UI lifecycle and isolation checks."""
 import time
+from pathlib import Path
 
 from PySide6.QtCore import QTimer
 
@@ -406,7 +407,8 @@ def test_engine_configuration_saves_only_detected_path(monkeypatch, stable_qappl
         d.accept(); assert not saved
         d._start_probe(); settle(stable_qapplication, lambda: not d.running)
         assert d._buttons.button(QDialogButtonBox.StandardButton.Save).isEnabled()
-        d.accept(); assert len(saved) == 1 and saved[0].endswith("/new engine")
+        d.accept()
+        assert saved == [str(Path("new engine").resolve())]
     finally:
         close_primer_owner(d, stable_qapplication)
 

@@ -1,4 +1,6 @@
 """Dynamic fragment snapshots retain accessible labels without row removal."""
+import sys
+
 import pytest
 from PySide6.QtCore import QCoreApplication, QEvent, Qt
 from PySide6.QtGui import QAccessible
@@ -36,7 +38,12 @@ def test_real_typing_and_accessible_queries_never_remove_fragment_rows(dialog,mo
         assert accessible is not None and accessible.object() is combo
         assert accessible.role()==QAccessible.Role.ComboBox
         assert combo.accessibleName()=='待组装片段'
-        assert accessible.text(QAccessible.Text.Name)==combo.currentText()
+        # Windows exposes the field label as Name and the selection as Value.
+        if sys.platform == "win32":
+            assert accessible.text(QAccessible.Text.Name)==combo.accessibleName()
+            assert accessible.text(QAccessible.Text.Value)==combo.currentText()
+        else:
+            assert accessible.text(QAccessible.Text.Name)==combo.currentText()
         assert model.flags(model.index(0)) & Qt.ItemFlag.ItemIsEnabled
     assert removed.count()==inserted.count()==0
 

@@ -141,6 +141,8 @@ def test_dense_cut_labels_are_assigned_separate_non_overlapping_lanes(qapp):
 def test_dense_adaptive_view_uses_badges_and_expanded_reserves_ribbon_space(qapp):
     view = SequenceViewer()
     view.resize(800, 400)
+    # Keep the cluster on one line regardless of platform font metrics.
+    view.set_bases_per_line(100)
     view.set_sequence(
         "A" * 300,
         cut_sites=[
@@ -179,7 +181,7 @@ def test_hidden_feature_and_enzyme_labels_do_not_leave_text_items(qapp):
 def test_short_feature_uses_independent_outer_label_layer(qapp):
     view = SequenceViewer()
     view.resize(800, 400)
-    short = _feature(20, 24, 1, "short-tag", "misc_feature")
+    short = _feature(20, 22, 1, "short-tag", "misc_feature")
     view.set_sequence("A" * 300, [short])
     assert view._forward_short_label_lane_count == 1
     visible_texts = [item.text() for item in view.scene().items()

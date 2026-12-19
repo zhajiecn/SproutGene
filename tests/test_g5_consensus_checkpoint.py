@@ -26,7 +26,7 @@ from scripts.g5_consensus_mapping_oracle import exhaustive_fitting
 
 INTERVALS = (1, 2, 31, 32, 33, 64, 128)
 FIX = Path(__file__).parent/'fixtures/g5_consensus_mapping/affine_cases.json'
-FROZEN = json.loads(FIX.read_text())
+FROZEN = json.loads(FIX.read_text(encoding="utf-8"))
 
 
 def access(ref, query, p=None, strand=1, *, options=None, limits=None, token=None, progress=None):

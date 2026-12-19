@@ -71,14 +71,26 @@ jobs:
           $result = Get-Content -Raw -Encoding utf8 .local/windows/reports/runtime.json | ConvertFrom-Json
           $result | Select-Object passed,tm_celsius,hairpin_tm_celsius,design_candidate_count,error | ConvertTo-Json
           if (!$result.passed -or $LASTEXITCODE) { throw "CLI runtime check failed" }
+      - name: Numerical parity and Unicode engine paths
+        run: python -m pytest -q -s --tb=short tests/test_desktop_native.py
       - name: Real engine and Sanger regression tests
         timeout-minutes: 8
         run: >-
-          python -m pytest -q -rs -s --tb=short --maxfail=10
-          tests/test_desktop_native.py tests/test_primer3_sdk.py tests/test_thermodynamics.py
+          python -m pytest -q -ra --tb=short --maxfail=10
+          tests/test_primer3_sdk.py tests/test_thermodynamics.py
           tests/test_packaged_runtime_check.py tests/test_primer3_ui.py tests/test_primer_result_export.py
           tests/test_sanger_trace.py tests/test_g5_consensus_core.py tests/test_g5_consensus_checkpoint.py
+      - name: Map export with native Windows fonts
+        env:
+          QT_QPA_PLATFORM: windows
+        run: python -m pytest -q -ra --tb=short tests/test_g2_map_export.py
       - name: Full Windows regression
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
-        run: python -X utf8 -m pytest -q -ra --tb=short -o faulthandler_timeout=90 --junitxml=.local/windows/reports/windows.xml
+        run: python -X utf8 -m pytest -q -ra --tb=short -o faulthandler_timeout=90 --ignore=tests/test_g2_map_export.py --junitxml=.local/windows/reports/windows.xml
+      - name: Build a temporary directory bundle after regression gates pass
+        timeout-minutes: 8
+        run: python scripts/build_windows.py .local/windows/runs/candidate
+      - name: Verify unpacked Windows app without publishing artifacts
+        timeout-minutes: 7
+        run: python scripts/validate_windows_bundle.py .local/windows/runs/candidate

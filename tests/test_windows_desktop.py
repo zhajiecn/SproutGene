@@ -102,3 +102,10 @@ def test_windows_orphan_cannot_keep_pipe_open(tmp_path):
             if time.monotonic() >= deadline:
                 pytest.fail("orphan still holds its file")
             time.sleep(.02)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows module inventory")
+def test_native_windows_modules(stable_qapplication):
+    from sproutgene.platform.windows_modules import loaded_images
+    libraries = {Path(p).name.lower() for p in loaded_images()}
+    assert {"kernel32.dll", "qt6core.dll", "qt6widgets.dll"} <= libraries
