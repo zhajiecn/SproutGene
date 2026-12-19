@@ -2,18 +2,21 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from datetime import datetime
 from hashlib import sha256
 import json
 
-from PySide6.QtCore import QTimer, Slot
-from PySide6.QtGui import QFont
+from PySide6.QtCore import QPersistentModelIndex, QTimer, Slot, Qt
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit, QPushButton,
-    QSpinBox, QDialogButtonBox, QTableWidget, QTableWidgetItem, QHeaderView,
-    QMessageBox, QGroupBox, QProgressBar,
+    QSpinBox, QDialogButtonBox, QTableWidgetItem, QToolButton,
+    QMessageBox, QGroupBox, QProgressBar, QApplication, QMenu, QFileDialog,
 )
 from Bio.SeqFeature import SeqFeature, FeatureLocation
 
+from sproutgene.ui.primer_result_export import ResultRow, clipboard_text, csv_path, write_csv
+from sproutgene.ui.primer_result_table import PrimerResultTable
+from sproutgene.ui.viewer_style import mono_font
 from sproutgene.ui.primer3_worker import Primer3Worker, gui_engine_config
 
 
@@ -28,6 +31,7 @@ class PrimerDesignDialog(QDialog):
         self._original_template = "".join(template_seq.split()).upper()
         self._result = None
         self._row_data = {}
+        self._rows = ()
         self._design_result = None
         self._worker = None
         self._closing = False
@@ -35,6 +39,8 @@ class PrimerDesignDialog(QDialog):
         self._result_fingerprint = None
         self.setWindowTitle("引物设计")
         self.setMinimumSize(650, 560)
+        available = self.screen().availableGeometry()
+        self.resize(min(1040, available.width() - 40), min(730, available.height() - 64))
         layout = QVBoxLayout(self)
         layout.setSpacing(8)
         template_group = QGroupBox("模板序列")
@@ -43,7 +49,7 @@ class PrimerDesignDialog(QDialog):
         self._template_input.setPlaceholderText("输入模板序列 (5′→3′)…")
         self._template_input.setPlainText(template_seq)
         template_layout.addWidget(self._template_input)
-        layout.addWidget(template_group)
+        layout.addWidget(template_group, 2)
         parameters = QGroupBox("设计参数")
         row = QHBoxLayout(parameters)
         row.addWidget(QLabel("产物长度："))
@@ -65,27 +71,66 @@ class PrimerDesignDialog(QDialog):
         row.addWidget(self._num_return)
         row.addStretch()
         layout.addWidget(parameters)
-        self._result_table = QTableWidget(0, 7)
-        self._result_table.setHorizontalHeaderLabels(
-            ["#", "正向引物", "反向引物", "产物", "Tm(F/R)", "GC%(F/R)", "评分"])
-        self._result_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self._result_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
-        header = self._result_table.horizontalHeader()
-        for column, width in ((0, 30), (3, 75), (4, 125), (5, 125), (6, 60)):
-            header.setSectionResizeMode(column, QHeaderView.ResizeMode.Fixed)
-            header.resizeSection(column, width)
-        for column in (1, 2):
-            header.setSectionResizeMode(column, QHeaderView.ResizeMode.Stretch)
-        self._result_table.verticalHeader().setVisible(False)
-        layout.addWidget(self._result_table, 1)
+        self._result_table = PrimerResultTable(self)
+        tools = QHBoxLayout()
+        self._result_count = QLabel("候选结果")
+        tools.addWidget(self._result_count)
+        tools.addStretch()
+        self._width_btn = QToolButton()
+        self._width_btn.setText("调整列宽")
+        self._width_btn.setToolTip("拖动列边界可调整列宽，双击可适应内容")
+        self._width_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self._width_btn.setMenu(self._result_table.width_menu)
+        tools.addWidget(self._width_btn)
+        self._copy_btn = QToolButton()
+        self._copy_btn.setAccessibleName("复制候选结果")
+        self._copy_btn.setToolTip("复制选中行，或展开菜单选择范围")
+        self._copy_btn.clicked.connect(self._copy_rows)
+        self._copy_menu = QMenu(self._copy_btn)
+        self._copy_btn.setMenu(self._copy_menu)
+        self._copy_menu.aboutToShow.connect(self._populate_copy_menu)
+        tools.addWidget(self._copy_btn)
+        self._export_btn = QToolButton()
+        self._export_btn.setText("导出 CSV…")
+        self._export_btn.setAccessibleName("导出全部结果为 CSV")
+        self._export_btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        self._export_btn.clicked.connect(self._export_csv)
+        export_menu = QMenu(self._export_btn)
+        self._export_all = export_menu.addAction("导出全部…", self._export_csv)
+        self._export_selected = export_menu.addAction(
+            "导出选中…", lambda: self._export_csv(selected_only=True))
+        self._export_btn.setMenu(export_menu)
+        tools.addWidget(self._export_btn)
+        for button in (self._width_btn, self._copy_btn, self._export_btn):
+            button.setMinimumHeight(30)
+            button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            button.setStyleSheet("""
+                QToolButton {
+                    font-size: 12px; padding: 3px 23px 3px 10px;
+                    border: 1px solid rgba(128, 143, 152, 155); border-radius: 5px;
+                    background: transparent;
+                }
+                QToolButton:hover, QToolButton:focus { border-color: palette(highlight); }
+                QToolButton:pressed { background: rgba(90, 144, 163, 50); }
+                QToolButton::menu-button { width: 20px; border-left: 1px solid rgba(128,143,152,130); }
+                QToolButton::menu-indicator { subcontrol-position: right center; right: 6px; width: 10px; height: 10px; }
+                QToolButton::menu-arrow { width: 10px; height: 10px; }
+            """)
+        self._notice_timer = QTimer(self, singleShot=True, interval=2000)
+        self._notice_timer.timeout.connect(self._refresh_actions)
+        self._result_table.copy_requested.connect(self._copy_rows)
+        self._result_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self._result_table.customContextMenuRequested.connect(self._table_menu)
+        self._result_table.itemSelectionChanged.connect(self._refresh_actions)
+        layout.addLayout(tools)
+        self._result_table.setMinimumHeight(146)
+        layout.addWidget(self._result_table, 3)
         self._metadata = QLabel("尚未设计；计算在本机完成")
         self._metadata.setWordWrap(True)
         layout.addWidget(self._metadata)
         self._backfill_btn = QPushButton("回填选中行引物对 → 序列视图")
         self._backfill_btn.setEnabled(False)
         self._backfill_btn.clicked.connect(self._on_backfill)
-        if not allow_backfill:
-            self._backfill_btn.setToolTip("选区模板使用局部坐标，仅查看设计结果；不能直接回填到母分子")
         row = QHBoxLayout()
         row.addStretch()
         row.addWidget(self._backfill_btn)
@@ -105,17 +150,149 @@ class PrimerDesignDialog(QDialog):
         layout.addLayout(row)
         row = QHBoxLayout()
         self._run_btn = QPushButton("设计引物")
-        self._run_btn.setStyleSheet("font-weight: bold; background: #d4edda;")
+        self._run_btn.setStyleSheet("font-weight: bold; background: #d4edda; color: #153b29;")
         self._run_btn.clicked.connect(self._run)
         row.addStretch()
         row.addWidget(self._run_btn)
         self._buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        self._buttons.button(QDialogButtonBox.StandardButton.Close).setText("关闭")
         self._buttons.rejected.connect(self.reject)
         row.addWidget(self._buttons)
         layout.addLayout(row)
         self._template_input.textChanged.connect(self._input_changed)
         for control in (self._product_min, self._product_max, self._num_return):
             control.valueChanged.connect(self._input_changed)
+
+        self._refresh_actions()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._width_btn.setVisible(self.width() >= 720)
+
+    def _results_valid(self):
+        return (bool(self._rows) and not self.running and not self._closing
+                and self._design_result is not None
+                and len(self._rows) == self._result_table.rowCount() == len(self._row_data)
+                and self._result_fingerprint == self._fingerprint())
+
+    def _refresh_actions(self):
+        valid = self._results_valid()
+        count = len(self._rows) if valid else 0
+        selected = len(self._result_table.selected_rows()) if valid else 0
+        self._result_count.setText(f"候选结果 {count} 行 · 已选 {selected} 行")
+        self._backfill_btn.setEnabled(valid and self._can_backfill() and selected <= 1)
+        if not self._allow_backfill:
+            reason = "选区模板使用局部坐标，可复制或导出，不能直接回填到母分子"
+        elif not self._can_backfill():
+            reason = "输入模板已改变，请使用原文档完整模板重新设计后回填"
+        elif selected > 1:
+            reason = "回填仅支持单行，请只选择一个结果"
+        else:
+            reason = ""
+        self._backfill_btn.setToolTip(reason)
+        self._export_btn.setEnabled(valid)
+        self._export_btn.setToolTip(f"导出全部 {count} 行，或展开菜单导出选中行")
+        self._export_all.setEnabled(valid)
+        self._export_all.setText(f"导出全部 {count} 行…")
+        self._export_selected.setEnabled(selected > 0)
+        self._export_selected.setText(f"导出选中 {selected} 行…")
+        self._copy_btn.setEnabled(valid)
+        self._copy_btn.setText("复制选中行" if selected else "复制")
+        self._copy_btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup if selected
+                                    else QToolButton.ToolButtonPopupMode.InstantPopup)
+
+    def _export_csv(self, checked=False, *, selected_only=False):
+        if not self._results_valid():
+            self._refresh_actions()
+            self._notice("结果已失效，请重新设计")
+            return
+        snapshot = self._rows
+        selected = self._result_table.selected_rows()
+        if selected_only and not selected:
+            self._notice("请先选择要导出的行")
+            return
+        rows = tuple(snapshot[i] for i in selected) if selected_only else snapshot
+        scope = "选中" if selected_only else "全部"
+        filename, _ = QFileDialog.getSaveFileName(
+            self, f"导出{scope} {len(rows)} 行为 CSV",
+            datetime.now().strftime("primer_results_%Y%m%d_%H%M%S.csv"),
+            "CSV 文件 (*.csv)", options=QFileDialog.Option.DontConfirmOverwrite)
+        if not filename:
+            return
+        path = csv_path(filename)
+        if path.exists() and QMessageBox.question(
+                self, "确认覆盖", f"文件已存在，是否覆盖？\n{path}",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            return
+        # Both dialogs may run nested event loops; never export a different batch.
+        if (snapshot is not self._rows or not self._results_valid()
+                or (selected_only and selected != self._result_table.selected_rows())):
+            self._refresh_actions()
+            self._notice("结果或选区已变化，请重新导出")
+            return
+        try:
+            write_csv(path, rows)
+        except (OSError, ValueError, TypeError) as exc:
+            QMessageBox.warning(self, "CSV 导出失败", f"{exc}\n请检查文件或另选保存位置。")
+            return
+        self._notice(f"已导出 {len(rows)} 行")
+
+    def _notice(self, text):
+        self._result_count.setText(text)
+        self._notice_timer.start()
+
+    def _copy_rows(self, checked=False, *, all_rows=False, header=False, column=None, cell=None):
+        if not self._results_valid():
+            self._refresh_actions()
+            self._notice("结果已失效，请重新设计")
+            return
+        indices = range(len(self._rows)) if all_rows else self._result_table.selected_rows()
+        if cell is not None:
+            if not cell.isValid():
+                return
+            indices = (cell.row(),)
+            column = cell.column()
+        if not indices:
+            self._notice("请先选择要复制的行")
+            return
+        rows = [self._rows[i] for i in indices]
+        headers = self._result_table.HEADERS if header else ()
+        text = clipboard_text(rows, headers=headers, column=column)
+        QApplication.clipboard().setText(text)
+        self._notice("已复制单元格" if cell is not None else f"已复制 {len(rows)} 行")
+
+    def _add_copy_actions(self, menu):
+        n = len(self._result_table.selected_rows())
+        for label, options in (
+            (f"复制选中 {n} 行", {}),
+            ("复制选中行（含表头）", {"header": True}),
+            ("仅复制正向列", {"column": 1}),
+            ("仅复制反向列", {"column": 2}),
+        ):
+            action = menu.addAction(label)
+            action.setEnabled(n > 0)
+            action.triggered.connect(lambda checked=False, opts=options: self._copy_rows(**opts))
+        menu.addSeparator()
+        menu.addAction(f"复制全部 {len(self._rows)} 行（含表头）",
+                       lambda: self._copy_rows(all_rows=True, header=True))
+
+    def _populate_copy_menu(self):
+        self._copy_menu.clear()
+        self._add_copy_actions(self._copy_menu)
+
+    def _table_menu(self, pos):
+        if not self._results_valid():
+            return
+        table = self._result_table
+        index = QPersistentModelIndex(table.context_cell(pos))
+        menu = QMenu(self)
+        if index.isValid():
+            menu.addAction("复制当前单元格", lambda: self._copy_rows(cell=index))
+            menu.addSeparator()
+        self._add_copy_actions(menu)
+        menu.exec(table.viewport().mapToGlobal(pos))
+        menu.deleteLater()
 
     @property
     def running(self):
@@ -141,11 +318,12 @@ class PrimerDesignDialog(QDialog):
         self._result_table.setRowCount(0)
         self._row_data = {}
         self._result = None
+        self._rows = ()
         self._design_result = None
         self._result_fingerprint = None
-        self._backfill_btn.setEnabled(False)
         self._metadata.setText("尚无有效设计结果")
         self._metadata.setToolTip("")
+        self._refresh_actions()
 
     def _input_changed(self):
         self._generation += 1
@@ -162,17 +340,21 @@ class PrimerDesignDialog(QDialog):
             self._clear_results()
             self._status.setText("设计来源或参数已变化，请重新设计")
             return
-        row = self._result_table.currentRow()
-        if row not in self._row_data:
+        rows = self._result_table.selected_rows()
+        if len(rows) > 1:
+            self._notice("回填仅支持单行")
+            return
+        if not self._results_valid() or not rows or rows[0] not in self._row_data:
             QMessageBox.information(self, "提示", "请先选中一个引物对结果行")
             return
-        self._result = self._row_data[row]
+        self._result = self._row_data[rows[0]]
         self.accept()
 
     def _set_busy(self, busy):
         self._run_btn.setEnabled(not busy)
         self._cancel_btn.setEnabled(busy)
         self._progress.setRange(0, 0 if busy else 1)
+        self._refresh_actions()
 
     def _run(self):
         if self.running:
@@ -253,22 +435,17 @@ class PrimerDesignDialog(QDialog):
         self._row_data = {}
         provenance = deepcopy(result.provenance)
         provenance["source_document"] = deepcopy(self._source_context)
-        for i in range(count):
-            items = [str(i + 1), results[f"PRIMER_LEFT_{i}_SEQUENCE"],
-                results[f"PRIMER_RIGHT_{i}_SEQUENCE"],
-                f"{results[f'PRIMER_PAIR_{i}_PRODUCT_SIZE']} bp",
-                f"{results[f'PRIMER_LEFT_{i}_TM']:.1f} / {results[f'PRIMER_RIGHT_{i}_TM']:.1f}",
-                f"{results[f'PRIMER_LEFT_{i}_GC_PERCENT']:.1f} / {results[f'PRIMER_RIGHT_{i}_GC_PERCENT']:.1f}",
-                f"{results[f'PRIMER_PAIR_{i}_PENALTY']:.1f}"]
+        rows = tuple(ResultRow.from_result(results, i) for i in range(count))
+        for i, row in enumerate(rows):
+            items = row.cells()
             for column, text in enumerate(items):
                 cell = QTableWidgetItem(text)
-                cell.setFont(QFont("Courier New", 10))
+                cell.setFont(mono_font(12))
                 cell.setToolTip(text)
                 self._result_table.setItem(i, column, cell)
             self._row_data[i] = self._build_backfill(i, results, result.request.template, provenance=provenance)
-        self._backfill_btn.setEnabled(count > 0 and self._can_backfill())
-        if self._allow_backfill and not self._can_backfill():
-            self._backfill_btn.setToolTip("输入模板已改变，仅查看结果；请使用原文档完整模板重新设计后回填")
+        self._rows = rows
+        self._refresh_actions()
         if count:
             self._status.setText(f"计算完成；返回 {count} 个候选引物对")
         else:

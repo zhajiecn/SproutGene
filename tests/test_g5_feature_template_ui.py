@@ -116,6 +116,27 @@ def wait_finished(dialog, timeout=5000):
     while dialog.running and time.monotonic()<deadline:QTest.qWait(10)
     assert not dialog.running
 
+def close_test_window(owner):
+    """Only queue deletion once the window accepts closing and its workers stop."""
+    if owner._feature_template_match_dialog and owner._feature_template_match_dialog.running:
+        owner._feature_template_match_dialog.cancel();wait_finished(owner._feature_template_match_dialog)
+    # A pending selection timer can start a worker while a dialog closes.
+    # Never force-delete its parent after an ignored close event.
+    owner.hide()
+    owner._selection_info_bar.cancel_tasks()
+    deadline = time.monotonic() + 5
+    while owner._selection_info_bar.tm_running and time.monotonic() < deadline:
+        QTest.qWait(10)
+    assert not owner._selection_info_bar.tm_running
+    deadline = time.monotonic() + 5
+    while not owner.close():
+        if time.monotonic() >= deadline:
+            pytest.fail("Window did not finish closing after cancellation")
+        QCoreApplication.processEvents()
+        time.sleep(0.005)
+    owner.deleteLater()
+
+
 @pytest.fixture
 def window(tmp_path,monkeypatch):
     monkeypatch.setattr(QMessageBox,'warning',lambda *a,**k:QMessageBox.StandardButton.Ok)
@@ -125,18 +146,7 @@ def window(tmp_path,monkeypatch):
     w._hidden_feature_types=set()
     yield w
     for owner in list(w._window_group.windows):
-        if owner._feature_template_match_dialog and owner._feature_template_match_dialog.running:
-            owner._feature_template_match_dialog.cancel();wait_finished(owner._feature_template_match_dialog)
-        # A selection can start a background job while the dialog is open.
-        # MainWindow rejects close until cancellation and thread exit complete.
-        owner.hide()
-        deadline = time.monotonic() + 5
-        while not owner.close():
-            if time.monotonic() >= deadline:
-                pytest.fail("Window did not finish closing after cancellation")
-            QCoreApplication.processEvents()
-            time.sleep(0.005)
-        owner.deleteLater()
+        close_test_window(owner)
     QCoreApplication.sendPostedEvents(None,QEvent.Type.DeferredDelete)
 
 
@@ -172,6 +182,12 @@ def run(w):
 
 
 def select(d,indices=None):
+    # The independent selection preview may still be running when matching
+    # finishes. Exercise the dialog only once its normal busy guard clears.
+    deadline = time.monotonic() + 5
+    while d.busy() and time.monotonic() < deadline:
+        QTest.qWait(10)
+    assert not d.busy()
     for i in (range(len(d.rows)) if indices is None else indices):
         if d.rows[i].can_select:d.table.item(i,0).setCheckState(Qt.CheckState.Checked)
     d.refresh_apply()

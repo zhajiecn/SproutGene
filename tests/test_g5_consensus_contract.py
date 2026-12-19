@@ -62,7 +62,8 @@ def test_existing_parser_preserves_explicit_missing_data(name,quality,signals):
 
 
 def test_fasta_read_records_have_no_invented_phred():
-    records=list(SeqIO.parse(FIXTURES/'reads_plain.fasta','fasta'))
+    with (FIXTURES / "reads_plain.fasta").open(encoding="utf-8") as stream:
+        records = list(SeqIO.parse(stream, "fasta"))
     assert [str(r.seq) for r in records]==['ATGCCAGT','TCGAACTG']
     assert all('phred_quality' not in r.letter_annotations for r in records)
 

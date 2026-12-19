@@ -96,7 +96,8 @@ def load_records(filepath: str) -> list:
     errors = []
     for fmt in formats:
         try:
-            records = list(SeqIO.parse(filepath, fmt))
+            with path.open("rt") as stream:
+                records = list(SeqIO.parse(stream, fmt))
             if records:
                 return records
         except Exception as exc:

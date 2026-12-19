@@ -187,7 +187,7 @@ class TestMainWindowBackfill:
         w._on_undo()
         assert len(w._seq_view._primers) == 0
         assert len(w._seq_view._features) == len(rec.features)
-        assert w._tab_widget.currentIndex() == 0
+        assert w._tab_widget.currentIndex() == 2  # restore initial circular map
         assert w._redo_action.isEnabled()
         assert "PCR 模拟回填" in w._redo_action.text()
 

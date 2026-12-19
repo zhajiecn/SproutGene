@@ -311,3 +311,14 @@ def set_enzyme_panel_preferences(filter_mode, active_group=""):
     s = _settings()
     s.setValue("enzyme_panel/filter_mode", filter_mode)
     s.setValue("enzyme_panel/active_group", active_group or "")
+
+
+def remove_recent_file(filepath: str) -> None:
+    """Remove a single recent entry, without modifying the file itself."""
+    files = [p for p in get_recent_files() if p != filepath]
+    store = _settings()
+    store.beginWriteArray("recent_files", len(files))
+    for index, path in enumerate(files):
+        store.setArrayIndex(index)
+        store.setValue("path", path)
+    store.endArray()

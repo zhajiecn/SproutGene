@@ -104,8 +104,8 @@ class TestLabels:
         ]
         v._draw_outer_labels()
         assert len(v._label_groups) == 1
-        assert v._label_groups[0]["display"].startswith("AlphaLongLabel")
-        assert v._label_groups[0]["display"].endswith(",+1")
+        assert v._label_groups[0]["display"] == "特征 2 项 ▸"
+        assert v._label_groups[0]["labels"] == ["AlphaLongLabel", "BetaLongLabel"]
 
     def test_far_labels_not_grouped(self, qapp):
         v = PlasmidView()
@@ -215,13 +215,21 @@ class TestRegionAndRotation:
         start = v.mapFromScene(v._point_at(100, v._index_radius))
         end = v.mapFromScene(v._point_at(220, v._index_radius))
         press = QMouseEvent(QMouseEvent.Type.MouseButtonPress, QPointF(start),
+                            QPointF(v.viewport().mapToGlobal(start)),
                             Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton,
                             Qt.KeyboardModifier.NoModifier)
         release = QMouseEvent(QMouseEvent.Type.MouseButtonRelease, QPointF(end),
+                              QPointF(v.viewport().mapToGlobal(end)),
                               Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton,
                               Qt.KeyboardModifier.NoModifier)
         v.mousePressEvent(press)
         assert v._region_start is not None
+        move = QMouseEvent(QMouseEvent.Type.MouseMove, QPointF(end),
+                           QPointF(v.viewport().mapToGlobal(end)),
+                           Qt.MouseButton.NoButton, Qt.MouseButton.LeftButton,
+                           Qt.KeyboardModifier.NoModifier)
+        v.mouseMoveEvent(move)
+        assert not v._region_drag_item.path().isEmpty()
         v.mouseReleaseEvent(release)
         assert len(selected) == 1
         assert selected[0][0] == pytest.approx(100, abs=1)
@@ -284,6 +292,7 @@ class TestNavigationTools:
         v.set_navigation_mode("pan")
         start = v.mapFromScene(v._point_at(100, v._index_radius))
         press = QMouseEvent(QMouseEvent.Type.MouseButtonPress, QPointF(start),
+                            QPointF(v.viewport().mapToGlobal(start)),
                             Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton,
                             Qt.KeyboardModifier.NoModifier)
         v.mousePressEvent(press)

@@ -1,4 +1,4 @@
-# 安装 SproutGene 0.2.6 公开预览版
+# 安装 SproutGene 0.3.0 公开预览版
 
 [English](install-macos.md) · [中文主页](../README_zh-CN.md)
 
@@ -8,13 +8,13 @@
 
 ## 1. 下载并校验
 
-打开 [v0.2.6 版本页](https://github.com/zhajiecn/SproutGene/releases/tag/v0.2.6)，确认仓库是 `zhajiecn/SproutGene`。展开 **Assets**，选择 **SproutGene-0.2.6-macOS-arm64.dmg**。文件名以 Source 开头的下载项是源码。第三方材料包供查看组件来源与许可证。
+在[版本列表](https://github.com/zhajiecn/SproutGene/releases)中找到 v0.3.0，确认仓库是 `zhajiecn/SproutGene`。展开 **Assets**，选择 **SproutGene-0.3.0-macOS-arm64.dmg**。文件名以 Source 开头的下载项是源码。第三方材料包供查看组件来源与许可证。
 
 如果文件在“下载”中，打开“终端”运行以下两行。
 
 ```sh
 cd ~/Downloads
-shasum -a 256 SproutGene-0.2.6-macOS-arm64.dmg
+shasum -a 256 SproutGene-0.3.0-macOS-arm64.dmg
 ```
 
 完整结果的前 64 个字符应与版本页及下方一致。
@@ -27,7 +27,7 @@ shasum -a 256 SproutGene-0.2.6-macOS-arm64.dmg
 
 ## 2. 拖放安装与首次打开
 
-![0.2.6 安装镜像中的 SproutGene 与应用程序快捷方式](images/install-0.2.6.jpg)
+![上一版 0.2.6 安装镜像中的 SproutGene 与应用程序快捷方式](images/install-0.2.6.jpg)
 
 1. 双击 DMG，将左侧 **SproutGene** 拖入右侧 **Applications（应用程序）**，也可复制应用并粘贴至“应用程序”。等待复制完成。
 2. 在访达侧栏推出镜像。从“应用程序”双击 SproutGene。

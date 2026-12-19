@@ -3,6 +3,19 @@
 This log starts with the 0.2.6 source snapshot. Version numbers identify
 the application code. See the release page for publication time and tested systems.
 
+## 0.3.0 — Workspace and stability preview · 2026-12-19
+
+- Open recent files on the welcome screen. Use focus mode, improved theme
+  contrast and remembered panel settings to make more room for reading.
+- Read sequence line endings and map labels more easily as the window changes size.
+  Search and sort the feature table and jump to the same feature across views.
+- Resize primer result columns, copy cells or rows, and export selected or
+  all rows as CSV. Outdated results cannot be exported.
+- Fix background pipe cleanup during cancellation and timeout, window shutdown
+  races, file handles left open and deprecated mouse event calls.
+- The Apple Silicon preview targets macOS 15.0. It is ad-hoc signed and
+  lacks Apple notarization. First launch may be blocked.
+
 ## [0.2.6 — Public preview for macOS](https://github.com/zhajiecn/SproutGene/releases/tag/v0.2.6) · 2026-12-18
 
 - Linked the English and Chinese project pages to GitHub Issues, CI and

@@ -35,7 +35,8 @@ def test_public_reference_and_synthetic_files_match_frozen_manifest():
 
     background = manifest["synthetic_background_fixture"]
     background_path = ROOT / background["fasta_path"]
-    records = list(SeqIO.parse(background_path, "fasta"))
+    with background_path.open(encoding="utf-8") as stream:
+        records = list(SeqIO.parse(stream, "fasta"))
     assert len(records) == background["sequence_count"] == 4
     assert hashlib.sha256(background_path.read_bytes()).hexdigest() == background[
         "file_sha256"
@@ -94,11 +95,8 @@ def test_negative_strand_source_mapping_has_biological_order(case):
 def test_synthetic_background_distinguishes_target_paralog_and_isoform():
     cases = _fixture()["background_cases"]
     target_t = _fixture()["orientation_cases"][0]["expected_target_t"]
-    records = {
-        rec.id: str(rec.seq) for rec in SeqIO.parse(
-            ROOT / "fixtures" / "synthetic_background.fasta", "fasta"
-        )
-    }
+    with (ROOT / "fixtures" / "synthetic_background.fasta").open(encoding="utf-8") as stream:
+        records = {rec.id: str(rec.seq) for rec in SeqIO.parse(stream, "fasta")}
     complete = cases[0]
     assert target_t in records[complete["expected_target_id"]]
     assert target_t in records[complete["forbidden_exact_id"]]

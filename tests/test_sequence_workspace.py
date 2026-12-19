@@ -19,16 +19,21 @@ def test_focus_reading_hides_and_restores_dock_panels(qapp):
         window.show()
         window._open_file("test_plasmid.gb")
         qapp.processEvents()
+        assert window._enzyme_panel.isHidden()
+        window._enzyme_panel.toggleViewAction().trigger()
         assert not window._enzyme_panel.isHidden()
         window._set_focus_reading(True)
         assert window._focus_reading is True
         assert window._enzyme_panel.isHidden()
         assert window._history_panel.isHidden()
         assert window._tab_widget.currentIndex() == 1
+        window._set_focus_reading(False)
+        assert not window._enzyme_panel.isHidden()
+        assert window._tab_widget.currentIndex() == 2
         window._restore_default_workspace()
         assert window._focus_reading is False
-        assert not window._enzyme_panel.isHidden()
-        assert not window._history_panel.isHidden()
+        assert window._enzyme_panel.isHidden()
+        assert window._history_panel.isHidden()
     finally:
         window.close()
 

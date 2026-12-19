@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLay
 from sproutgene.core.selection_copy import SequenceSelection
 from sproutgene.core.thermodynamics import TmConditions, TmEstimate, calculate_tm
 from sproutgene.core.sequence_search import SequenceSearchMatch
-from sproutgene.ui.viewer_style import FEATURE_COLORS, label_font
+from sproutgene.ui.viewer_style import feature_color, label_font
 from sproutgene.ui.feature_visibility import feature_type_name, normalize_hidden_types
 from sproutgene.ui.primer3_worker import Primer3Worker, gui_engine_config
 
@@ -390,7 +390,7 @@ class SequenceOverview(QWidget):
             return
 
         for feature in self.visible_features:
-            color = FEATURE_COLORS.get(feature.type, QColor("#9DEAED"))
+            color = QColor(feature_color(feature))
             parts = list(getattr(feature.location, "parts", ()) or ())
             if not parts:
                 parts = [feature.location]
