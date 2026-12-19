@@ -1,5 +1,5 @@
-; Exact file names and SHA-256 of superseded binaries shipped in 0.3.0.1.
-; Inventory from portable SHA-256 f0d960638a19b9cb7c69fbac36f5df530330b8dca5bf0e19c88438137bbb02b6.
+// Exact file names and SHA-256 of superseded binaries shipped in 0.3.0.1.
+// Inventory from portable SHA-256 f0d960638a19b9cb7c69fbac36f5df530330b8dca5bf0e19c88438137bbb02b6.
   RemoveOldFile('_tkinter.pyd', '6f7bdc2f60a1795b58ec7015ec262d6b234aa8d0f022185de0f52bac4adab449');
   RemoveOldFile('api-ms-win-core-console-l1-1-0.dll', '88ace577a9c51061cb7d1a36babbbefa48212fadc838ffde98fdfff60de18386');
   RemoveOldFile('api-ms-win-core-datetime-l1-1-0.dll', '1bd81dfd19204b44662510d9054852fb77c9f25c1088d647881c9b976cc16818');

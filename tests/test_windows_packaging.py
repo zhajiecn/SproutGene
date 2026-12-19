@@ -124,6 +124,7 @@ def test_retired_windows_files_are_specific_and_not_active():
     from scripts.validate_windows_bundle import excluded_runtime
     text = (Path(__file__).resolve().parents[1] / "installer/windows/retired-0301.iss").read_text()
     names = re.findall(r"RemoveOldFile\('([\w.-]+)', '[0-9a-f]{64}'\);", text)
+    assert all(line.strip().startswith(("//", "RemoveOldFile(")) for line in text.splitlines())
     assert len(set(names)) == text.count("RemoveOldFile(") == 49
     assert all(excluded_runtime(name) for name in names)
     for name in ("libcrypto-3.dll", "libssl-3.dll", "python311.dll", "vcruntime140.dll", "qwindows.dll"):
