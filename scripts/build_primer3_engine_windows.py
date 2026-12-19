@@ -45,8 +45,9 @@ def build():
     src = source / "src"
     entry = MATERIAL / "entrypoints/primer3_seqtm.c"
     flags = "-O2 -ffp-contract=off -fno-fast-math"
+    # Upstream uses pre-C23 declarations such as extern double strtod().
     make = shutil.which("mingw32-make") or "make"
-    subprocess.run([make, "TESTOPTS=--windows", "CFLAGS=" + flags,
+    subprocess.run([make, "TESTOPTS=--windows", "CFLAGS=" + flags + " -std=gnu11",
                     "CXXFLAGS=" + flags + " -std=c++11", "LDFLAGS=-static",
                     TOOLS["design"], TOOLS["structure"]], cwd=src, check=True)
     subprocess.run(["gcc", *flags.split(), "-std=c99", "-static", "-I.", str(entry),
@@ -71,7 +72,7 @@ def build():
                         for f in files if f["path"].startswith("primer3_config/"))
     digest = hashlib.sha256("".join(f"{key}\t{value}\n" for key, value in parameters).encode())
     inputs = [archive, *patches, entry, Path(__file__).resolve(), ROOT / "scripts/build_primer3_engine.py"]
-    build_info = {"compiler": compiler, "target": triplet, "flags": flags, "static": True,
+    build_info = {"compiler": compiler, "target": triplet, "flags": flags, "c": "gnu11", "cxx": "c++11", "static": True,
                   "inputs": {f.relative_to(ROOT).as_posix(): sha256(f) for f in inputs}}
     manifest = {
         "schema_version": 1, "protocol_version": 1, "engine_version": "2.6.1+sgcli1",
