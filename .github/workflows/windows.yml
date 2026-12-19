@@ -37,6 +37,11 @@ jobs:
           New-Item -ItemType Directory -Force .local/windows/tmp, .local/windows/reports | Out-Null
           "TEMP=$PWD\.local\windows\tmp" >> $env:GITHUB_ENV
           "TMP=$PWD\.local\windows\tmp" >> $env:GITHUB_ENV
+      - name: Record available native build tools
+        run: |
+          Get-Command gcc, g++, mingw32-make, make, patch, objdump -ErrorAction SilentlyContinue | Format-Table Name,Source
+          if (Get-Command gcc -ErrorAction SilentlyContinue) { gcc -dumpmachine }
+          exit 0
       - run: python -m pip install --disable-pip-version-check --no-cache-dir -q -r requirements.txt
       - run: python -m pip check
       - run: python scripts/build_sanger_scores.py

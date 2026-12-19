@@ -1,4 +1,6 @@
 """Desktop review regressions. Use Qt scene geometry, not pixel-perfect snapshots."""
+from pathlib import Path
+
 import pytest
 from Bio.SeqRecord import SeqRecord
 from Bio.Seq import Seq
@@ -170,7 +172,7 @@ def test_welcome_and_shortcuts(window, stable_qapplication):
     from sproutgene.ui.welcome import recent_label
     assert window._welcome.isVisible()
     paths = ["/one/shared/test.gb", "/two/shared/test.gb"]
-    assert recent_label(paths[0], paths) == "one/shared/test.gb"
+    assert recent_label(paths[0], paths) == str(Path("one", "shared", "test.gb"))
     assert window._open_file("test_plasmid.gb")
     assert not window._welcome.isVisible()
     window._tab_widget.setCurrentIndex(0)
