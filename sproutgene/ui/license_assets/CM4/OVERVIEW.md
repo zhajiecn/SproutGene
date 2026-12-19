@@ -22,7 +22,7 @@
 
 - SproutGene-QtCorrespondingSource-6.11.1/：固定 Qt / PySide / shiboken 源码归档、补丁、构建和替换说明、清单。
 - SproutGene-Primer3EngineSource-2.6.1-sgcli1-2195aae4461b-notice03/：独立 GPL 引擎的完整源码、协议、补丁、构建和重建证据。源码交付边界不包含主程序自研代码。
-- SproutGene-ThirdPartyMaterials-0.2.6/：此 CM4 原始通知树、未修改的 certifi 2026.7.22 完整 MPL 源码及交付清单。
+- SproutGene-ThirdPartyMaterials-0.3.0/：此 CM4 原始通知树、未修改的 certifi 2026.7.22 完整 MPL 源码及交付清单。
 - SproutGene-GNURuntimeSource-13.4.0-arm64-sonoma/：GCC 13.4.0 完整官方源码、与实际运行库对应的固定 Homebrew 配方和 Darwin 补丁、完整许可、构建及 libquadmath 替换说明。当前已确认官方 bottle 与实际运行库的 UUID 和全部 arm64 文件段一致；该新材料及替换验收仍在形成，须以最终交付清单和验收记录确认，不能把本索引当作已完成验证。
 
 ## 发布边界
