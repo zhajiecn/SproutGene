@@ -1,6 +1,6 @@
 SproutGene 0.3.0 · Windows 11 x64 安装测试版
 
-本安装版使用同一构建中通过校验的便携版程序文件（安装版本 0.3.0.2），无需另装 Python 或 Qt。
+本安装版使用同一构建中通过校验的便携版程序文件（安装版本 0.3.0.3），无需另装 Python 或 Qt。
 开始菜单可启动 SproutGene。桌面快捷方式和 .sgene 项目关联可在安装时选择。
 已有默认应用时，请在 Windows 的“打开方式”中选择 SproutGene。
 默认位置为 %LOCALAPPDATA%\Programs\SproutGene。请将项目和备份保存在程序目录之外。

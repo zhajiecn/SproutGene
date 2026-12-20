@@ -40,3 +40,29 @@ def test_build_report_required_and_zip_checked(tmp_path, monkeypatch):
         with pytest.raises(RuntimeError, match=error):
             installer.stage_verified(run, dest, "a" * 40)
         assert not dest.exists()
+
+
+def test_setup_uses_native_directory_page_for_new_installations():
+    from configparser import ConfigParser
+
+    spec = (installer.ROOT / "installer/windows/SproutGene.iss").read_text(encoding="utf-8-sig")
+    setup = ConfigParser(interpolation=None)
+    setup.read_string("[Setup]" + spec.split("[Setup]")[1].split("[Languages]")[0])
+    options = setup["Setup"]
+    assert options["DisableDirPage"] == "auto"
+    assert options["DefaultDirName"] == r"{localappdata}\Programs\SproutGene"
+    assert options["PrivilegesRequired"] == "lowest"
+    assert '#define ProductId "SproutGene.Windows.x64"' in spec
+    for key in ("UsePreviousAppDir", "AlwaysShowDirOnReadyPage", "AppendDefaultDirName"):
+        assert options.getboolean(key)
+    for key in ("AllowRootDirectory", "AllowUNCPath", "AllowNetworkDrive", "DisableReadyPage"):
+        assert not options.getboolean(key)
+    assert '#include "directory.iss"' in spec
+
+
+def test_directory_limits_follow_archive_and_utf16(tmp_path):
+    name = "中文 路径" + "a" * 30 + "🌱"
+    (tmp_path / name).write_bytes(b"data")
+    note = tmp_path / "Installation.txt"
+    note.write_bytes(b"test")
+    assert installer.install_limits(tmp_path, [name], note) == {"longest": len(name) + 1, "bytes": 8}

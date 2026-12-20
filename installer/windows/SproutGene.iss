@@ -6,7 +6,7 @@
   #define BuildVersion "0.3.0.0"
   #define OutputName "UpgradeFixture"
 #else
-  #define BuildVersion "0.3.0.2"
+  #define BuildVersion "0.3.0.3"
   #define OutputName "SproutGene-0.3.0-Windows-x64-Setup"
 #endif
 
@@ -28,7 +28,13 @@ ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.22000
 DefaultDirName={localappdata}\Programs\SproutGene
-DisableDirPage=yes
+DisableDirPage=auto
+AppendDefaultDirName=yes
+DisableReadyPage=no
+AlwaysShowDirOnReadyPage=yes
+AllowRootDirectory=no
+AllowUNCPath=no
+AllowNetworkDrive=no
 DisableProgramGroupPage=yes
 WizardStyle=modern
 Compression=lzma2/fast
@@ -49,8 +55,22 @@ zhcn.ProjectTask=使用 SproutGene 打开 .sgene 项目（保留已有默认应�
 en.ProjectTask=Open .sgene projects with SproutGene (preserve existing defaults)
 zhcn.Busy=请保存项目并退出 SproutGene 后重试。安装程序不会强制关闭窗口。
 en.Busy=Please save your work and exit SproutGene before retrying.
-zhcn.Occupied=此目录已包含其他文件或已有不同的安装目录。请保留原文件并检查安装位置。
-en.Occupied=This folder contains other files or an installation already exists elsewhere. Check the installation location.
+zhcn.Occupied=所选文件夹已有其他文件。请选择空文件夹，或新建一个独立文件夹。
+en.Occupied=This folder is not empty. Choose an empty folder or create a dedicated folder.
+zhcn.LocalOnly=请选择本机固定磁盘上的独立文件夹。请勿使用磁盘根目录、系统目录、网络路径或目录链接。
+en.LocalOnly=Choose a dedicated folder on a local fixed drive. Avoid drive roots, system directories, network paths and linked folders.
+zhcn.NoAccess=当前账户无法访问或写入该文件夹。请更换安装位置或检查权限。
+en.NoAccess=Cannot read or write this folder. Choose a writable location or check permissions.
+zhcn.TooLong=完整安装路径过长。请选择更短的目录，例如 D:\Apps\SproutGene。
+en.TooLong=The installed file paths would be too long. Choose a shorter folder such as D:\Apps\SproutGene.
+zhcn.NoSpace=安装位置的磁盘空间不足。请释放空间或选择其他位置。
+en.NoSpace=Insufficient free space. Free some space or choose another location.
+zhcn.BrokenRecord=原安装记录不完整或不一致。请检查原安装位置或通过 Windows 设置修复或卸载旧版。
+en.BrokenRecord=Installation records are missing or inconsistent. Check the previous location or repair or uninstall the previous copy.
+zhcn.MissingInstall=找不到原安装目录或卸载程序。请确认原磁盘已连接且盘符未变。
+en.MissingInstall=The previous folder or uninstaller is missing. Reconnect the original drive and check its drive letter.
+zhcn.MoveInstall=已安装 SproutGene，将在原位置更新。如需更改位置，请取消安装，备份项目并卸载旧版后重新安装。
+en.MoveInstall=SproutGene will be updated in its current folder. To move it, cancel Setup, back up projects, uninstall and reinstall.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
@@ -149,38 +169,7 @@ begin
     or FileBusy('_internal\sproutgene\core\native\sanger_scores.dll');
 end;
 
-function HasFiles(Dir: String): Boolean;
-var
-  Entry: TFindRec;
-begin
-  Result := False;
-  if FindFirst(AddBackslash(Dir) + '*', Entry) then
-    try
-      repeat
-        if (Entry.Name <> '.') and (Entry.Name <> '..') then begin
-          Result := True;
-          Break;
-        end;
-      until not FindNext(Entry);
-    finally
-      FindClose(Entry);
-    end;
-end;
-
-function PrepareToInstall(var NeedsRestart: Boolean): String;
-var
-  Previous, Target: String;
-begin
-  Result := '';
-  Target := ExpandConstant('{app}');
-  if RegQueryStringValue(HKCU, 'Software\SproutGene\WindowsSetup', 'InstallDir', Previous) then begin
-    if CompareText(Previous, Target) <> 0 then
-      Result := CustomMessage('Occupied');
-  end else if HasFiles(Target) then
-    Result := CustomMessage('Occupied');
-  if (Result = '') and AppBusy then
-    Result := CustomMessage('Busy');
-end;
+#include "directory.iss"
 
 function InitializeUninstall: Boolean;
 begin

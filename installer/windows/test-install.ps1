@@ -122,7 +122,7 @@ $inside = "$target\用户项目.sgene"
 Copy-Item $sample $inside
 Set-Content -LiteralPath "$target\README-Windows.txt" -Value 'Fixture of a file replaced by upgrade'
 Invoke-Candidate $setup 'upgrade' 'desktopicon,associate'
-Test-Version '0.3.0.2'
+Test-Version '0.3.0.3'
 Test-Link $desktop
 Test-Link $menu
 Confirm-Condition ((Get-FileHash $inside).Hash -eq $sampleHash) 'Upgrade preserves project'
@@ -143,7 +143,7 @@ Move-Item -LiteralPath $inside -Destination "$stage\preserved.sgene"
 New-Item -Path $ext -Force | Out-Null
 Set-Item -Path $ext -Value 'Test.PreviousHandler'
 Invoke-Candidate $setup 'clean' '!desktopicon,!associate'
-Test-Version '0.3.0.2'
+Test-Version '0.3.0.3'
 Test-Link $menu
 Confirm-Condition (!(Test-Path $desktop) -and !(Test-Path $prog)) 'Fresh installation honors opt-out'
 python -m scripts.verify_windows_install $stage $target clean

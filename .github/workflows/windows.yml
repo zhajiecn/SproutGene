@@ -8,7 +8,55 @@ concurrency:
   group: desktop-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  wizard:
+    if: contains(github.event.head_commit.message, '[wizard-check]')
+    runs-on: windows-2025
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: SproutGene_windows
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: SproutGene_windows
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      # Isolated iteration only. Never upload a build containing this reference ZIP.
+      - name: Stage known public application for installer-only tests
+        run: |
+          $run = '.local/windows/runs/candidate'
+          New-Item -ItemType Directory -Force "$run/reports",.local/windows/tmp | Out-Null
+          "TEMP=$PWD\.local\windows\tmp" >> $env:GITHUB_ENV
+          "TMP=$PWD\.local\windows\tmp" >> $env:GITHUB_ENV
+          python -m pip install --disable-pip-version-check --no-cache-dir pillow==12.3.0
+          $uri = 'https://github.com/zhajiecn/SproutGene/releases/download/windows-v0.3.0-preview.1/SproutGene-0.3.0-Windows-x64.zip'
+          Invoke-WebRequest $uri -OutFile "$run/candidate.zip" -MaximumRetryCount 2
+          @'
+          from pathlib import Path
+          import hashlib, json, zipfile
+          folder = Path(".local/windows/runs/candidate")
+          src = folder / "candidate.zip"
+          digest = hashlib.sha256(src.read_bytes()).hexdigest()
+          assert digest == "31e7113e26fbf44b77f8955c129570d18569f516a40757ce071bc5b6c36170cf"
+          with zipfile.ZipFile(src) as z:
+              files = {p.filename.removeprefix("SproutGene/"): hashlib.sha256(z.read(p)).hexdigest()
+                       for p in z.infolist() if not p.is_dir()}
+          (folder / "reports/files.json").write_text(json.dumps(files))
+          (folder / "reports/SHA256SUMS.txt").write_text(digest + "  candidate.zip")
+          '@ | python -
+      - name: Compile installer and upgrade fixture
+        run: ./installer/windows/build.ps1 -Revision 04f8f4ac65959e3d8520ed2aaf51ef227df39a92
+      - name: Exercise Windows installer
+        env:
+          CI_MACHINE: ${{ runner.environment }}
+        run: ./installer/windows/test-install.ps1
   exchange0:
+    if: "!contains(github.event.head_commit.message, '[wizard-check]')"
     uses: ./.github/workflows/project-transfer.yml
     with:
       os: macos-15

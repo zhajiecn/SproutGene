@@ -14,6 +14,14 @@ ZIP_SHA256 = "f0d960638a19b9cb7c69fbac36f5df530330b8dca5bf0e19c88438137bbb02b6"
 PAYLOAD_FILES = 2433
 
 
+def install_limits(app, files, notice):
+    # Count Windows UTF-16 units. Include the extra notice and generated uninstaller.
+    lengths = [len(name.encode("utf-16-le")) // 2 for name in files]
+    longest = max(lengths + [len(notice.name), len("unins000.exe")])
+    total = sum((app / name).stat().st_size for name in files) + notice.stat().st_size
+    return {"longest": longest, "bytes": total}
+
+
 def stage(archive, destination, *, digest=ZIP_SHA256, revision=REVISION, expected=None):
     from PIL import Image
 
@@ -47,6 +55,9 @@ def stage(archive, destination, *, digest=ZIP_SHA256, revision=REVISION, expecte
     check(revision in (app / "README-Windows.txt").read_text(encoding="utf-8"),
           "Wrong application revision")
     (destination / "files.json").write_text(json.dumps(files, indent=2), encoding="utf-8")
+    limits = install_limits(app, files, ROOT / "installer/windows/Installation.txt")
+    (destination / "limits.json").write_text(json.dumps(limits), encoding="ascii")
+    print("Directory limits", limits)
     with Image.open(ROOT / "assets/macos/SproutGene.png") as image:
         image.save(destination / "SproutGene.ico",
                    sizes=[(x, x) for x in (16, 24, 32, 48, 64, 128, 256)])
