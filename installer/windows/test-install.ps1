@@ -83,6 +83,13 @@ function Open-Project([string]$Path) {
             Where-Object { $_.Path -eq $exe -and $_.MainWindowTitle.Contains((Split-Path $Path -Leaf)) } |
             Select-Object -First 1
         if ($window) { return $window }
+        if ($n % 4 -eq 3) {
+            foreach ($app in (Get-Process -Name SproutGene -ErrorAction SilentlyContinue)) {
+                if ($app.Path -eq $exe) {
+                    python -X utf8 installer/windows/check_wizard.py restore $app.Id | Out-Host
+                }
+            }
+        }
     }
     Get-Process -Name SproutGene -ErrorAction SilentlyContinue | Select-Object Id,MainWindowTitle | Out-Host
     throw 'Windows shell did not open the expected project window'
@@ -107,6 +114,12 @@ $junction = "$stage\link"
 New-Item -ItemType Junction -Path $junction -Target $bad | Out-Null
 Invoke-Candidate $setup 'linked-parent' '' -Directory "$junction\New" -Blocked
 Confirm-Condition (!(Test-Path "$bad\New") -and !(Test-Path $record) -and !(Test-Path $uninstall)) 'Rejected paths leave no installation'
+
+# Drive the actual wizard, without /DIR, and verify the real install destinations.
+python -X utf8 installer/windows/check_wizard.py default
+Test-Version '0.3.0.3'
+Test-Link $menu
+Remove-Candidate 'remove-default'
 
 # Test 0.3.0.1 separately when the original test artifact is available.
 if (Test-Path "$stage/previous.exe") {
@@ -166,7 +179,7 @@ New-ItemProperty $settings -Name 'UpgradeTest' -Value '示例' | Out-Null
 $inside = "$target\用户项目.sgene"
 Copy-Item $sample $inside
 Set-Content -LiteralPath "$target\README-Windows.txt" -Value 'Fixture of a file replaced by upgrade'
-Invoke-Candidate $setup 'upgrade' 'desktopicon,associate'
+python -X utf8 installer/windows/check_wizard.py upgrade
 Test-Version '0.3.0.3'
 Test-Link $desktop
 Test-Link $menu
@@ -188,7 +201,10 @@ Move-Item -LiteralPath $inside -Destination "$stage\preserved.sgene"
 $target = $custom
 $exe = "$target\SproutGene.exe"
 Write-Host "Reinstall drives $([IO.Path]::GetPathRoot($default)) -> $([IO.Path]::GetPathRoot($target))"
-Invoke-Candidate $setup 'custom' 'desktopicon,associate' -Directory $target
+python -X utf8 installer/windows/check_wizard.py custom
+Test-Version '0.3.0.3'
+Test-Link $menu
+Invoke-Candidate $setup 'custom' 'desktopicon,associate'
 Test-Version '0.3.0.3'
 Test-Link $menu
 Test-Link $desktop
