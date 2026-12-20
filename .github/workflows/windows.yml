@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   wizard:
-    if: contains(github.event.head_commit.message, '[wizard-check]')
+    if: contains(github.event.head_commit.message, '[wizard-check]') || contains(github.event.head_commit.message, '[wizard-parallel]')
     runs-on: windows-2025
     timeout-minutes: 12
     defaults:
@@ -245,11 +245,19 @@ jobs:
         run: |
           if ($env:EXPECTED -ne $env:UPLOADED) { throw "Artifact digest mismatch" }
       - name: Identify only the tested installer
-        if: steps.package.outputs.file != ''
+        if: steps.package.outputs.file != '' || (github.repository == 'zhajiecn/SproutGene' && contains(github.event.head_commit.message, '[windows-setup-test]'))
         id: verified
         run: |
           $file = '.local/windows/runs/i/output/SproutGene-0.3.0-Windows-x64-Setup.exe'
           $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
+          $info = (Get-Item -LiteralPath $file).VersionInfo
+          $version = @($info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart, $info.FilePrivatePart) -join '.'
+          if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw "Missing installer version" }
+          $name = "SproutGene-$version-Windows-x64-Setup.exe"
+          New-Item -ItemType Directory -Force windows-download | Out-Null
+          Copy-Item -LiteralPath $file -Destination "windows-download/$name"
+          if ((Get-FileHash -LiteralPath "windows-download/$name").Hash -ne $hash) { throw "Copy mismatch" }
+          "file=$name" >> $env:GITHUB_OUTPUT
           Write-Host "Verified installer $((Get-Item $file).Length) bytes SHA256 $hash"
           "sha256=$hash" >> $env:GITHUB_OUTPUT
           "Tested installer SHA-256 $hash" >> $env:GITHUB_STEP_SUMMARY
@@ -258,8 +266,7 @@ jobs:
         id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: SproutGene_windows/.local/windows/runs/i/output/SproutGene-0.3.0-Windows-x64-Setup.exe
-          include-hidden-files: true
+          path: SproutGene_windows/windows-download/${{ steps.verified.outputs.file }}
           archive: false
           retention-days: 30
           if-no-files-found: error

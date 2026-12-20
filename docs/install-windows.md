@@ -6,9 +6,14 @@ Use a standard account. The interface and offline help are in Chinese. Python an
 Get-FileHash .\SproutGene-0.3.0-Windows-x64* -Algorithm SHA256
 ```
 
-* **Setup** installs for the current user under %LOCALAPPDATA%\Programs\SproutGene. Select optional desktop and .sgene integration. Launch from Start. Use Open with if another application is the default.
-* **ZIP** needs full extraction into a fresh short path. Keep _internal next to SproutGene.exe. The two editions can share settings and recovery data in the same account.
-* **Upgrade or roll back** after saving project copies outside the program folder and closing all windows. Install 0.3.0.3 over 0.3.0.1. To revert, uninstall via Settings > Apps > Installed apps, then use your verified earlier test package and backup. User settings can remain after uninstall. Keep each extracted ZIP in a separate directory.
+## Choose or change the installation folder
+
+* **New installation** — Select Browse and choose a parent folder. Verify the final path, for example `D:\Research Apps\SproutGene`. Alternatively type the full destination. The default is `%LOCALAPPDATA%\Programs\SproutGene`. Confirm the location on the Ready page. Use Back to edit it.
+* **Location** — Choose an empty or new writable folder on a local fixed drive. Avoid drive roots, system folders, network shares and linked folders. If the path is too long, try a shorter location such as `D:\Apps\SproutGene`.
+* **Upgrade or repair** — Save all work and exit first. Setup 0.3.0.3 can update 0.3.0.2 in place. When a previous installation is found, Setup skips folder selection and shows the existing location for confirmation.
+* **Move to another drive** — Verify a backup of your projects outside the application folder. Uninstall via Settings > Apps > Installed apps. Run the new installer and choose a new folder. Projects, preferences and recovery data are not moved by changing the program folder. Restore an offline drive before trying again.
+* **Launch and rollback** — Desktop and .sgene integration are optional. Start from the Start menu. Use Open with if another application is the default. To roll back, uninstall the test build and use the verified previous installer and backups.
+* **ZIP** — Extract the whole archive into a separate folder. Keep `_internal` next to SproutGene.exe. Both editions can share settings and recovery data in the same account.
 
 Edit, save and reopen a built-in example first. MAFFT, BLAST+ and external databases are optional separate installations. Windows ARM and Windows 10 are outside this test scope.
 

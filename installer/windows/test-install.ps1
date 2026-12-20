@@ -219,6 +219,8 @@ Remove-Candidate 'remove-custom'
 # Existing handler, opt out, opt in without takeover and uninstall.
 New-Item -Path $ext -Force | Out-Null
 Set-Item -Path $ext -Value 'Test.PreviousHandler'
+New-Item -ItemType Directory -Force $target | Out-Null
+Confirm-Condition (@(Get-ChildItem -LiteralPath $target -Force).Count -eq 0) 'Existing empty target'
 Invoke-Candidate $setup 'clean' '!desktopicon,!associate' -Directory $target
 Test-Version '0.3.0.3'
 Test-Link $menu

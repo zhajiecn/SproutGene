@@ -72,6 +72,13 @@ en.MissingInstall=The previous folder or uninstaller is missing. Reconnect the o
 zhcn.MoveInstall=已安装 SproutGene，将在原位置更新。如需更改位置，请取消安装，备份项目并卸载旧版后重新安装。
 en.MoveInstall=SproutGene will be updated in its current folder. To move it, cancel Setup, back up projects, uninstall and reinstall.
 
+zhcn.NestedDir=安装位置中连续出现两个 SproutGene 文件夹。确认保留这两层目录吗？选择“否”可返回修改。
+en.NestedDir=The path contains two consecutive SproutGene folders. Keep both levels? Choose No to edit the path.
+
+[Messages]
+zhcn.SelectDirBrowseLabel=点击“浏览”选择上级文件夹，或输入完整的安装路径。请选择独立的空文件夹。
+en.SelectDirBrowseLabel=Browse for a parent folder or enter the full installation path. Choose a separate empty folder.
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 Name: "associate"; Description: "{cm:ProjectTask}"; Flags: unchecked

@@ -146,6 +146,16 @@ def exercise(mode):
             require(Path(text(edit)) == default, "Unexpected initial directory")
             browse = wait_for(lambda: button(form, "browse", "浏览"), "Browse")
             print("PASS wizard", mode, "directory and Browse visible", text(browse), text(edit), flush=True)
+            if mode == "custom":
+                typed = STAGE / "工具" / "芽苗"
+                set_path(edit, typed)
+                next_page()
+                wait_for(lambda: not directory(), "tasks after typing")
+                click(wait_for(lambda: button(form, "back", "上一步"), "Back to typed path"))
+                wait_for(directory, "check typed path")
+                require(Path(text(directory())) == typed, "Setup appended a second directory")
+                require(not typed.exists(), "Setup wrote files before confirmation")
+                print("PASS wizard retained manually typed path", typed, flush=True)
             click(browse)
             dialog = wait_for(lambda: top("TSelectFolderForm"), "folder chooser")
             if mode == "custom":

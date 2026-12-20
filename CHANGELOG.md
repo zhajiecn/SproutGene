@@ -3,7 +3,13 @@
 This log starts with the 0.2.6 source snapshot. Version numbers identify
 the application code. See the release page for publication time and tested systems.
 
-## Windows x64 preview candidate · unreleased
+## Windows x64 installer 0.3.0.3 · test build
+
+- Show Browse and a destination field on first installation. Display the selected location before installation.
+- Keep upgrades and repairs in the original directory. Back up projects and uninstall before moving to another drive.
+- Validate the destination in interactive and unattended setups. Test the bilingual wizard and the upgrade from the published installer.
+
+## Windows x64 Preview 1 · 2026-12-20
 
 - Application 0.3.0, Windows file and installer version 0.3.0.2. Preserves the 1.4 project format.
 - Added frozen timezone and numerical checks, Windows notices and bilingual setup guides.

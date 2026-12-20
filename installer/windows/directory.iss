@@ -137,12 +137,19 @@ end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
-  Problem: String;
+  Problem, Dir: String;
 begin
   Result := True;
   if CurPageID <> wpSelectDir then Exit;
-  Problem := DirectoryProblem(WizardDirValue);
-  if Problem = '' then Exit;
+  Dir := RemoveBackslashUnlessRoot(WizardDirValue);
+  Problem := DirectoryProblem(Dir);
+  if Problem = '' then begin
+    if not WizardSilent and
+      (CompareText(ExtractFileName(Dir), '{#Product}') = 0) and
+      (CompareText(ExtractFileName(ExtractFileDir(Dir)), '{#Product}') = 0) then
+      Result := MsgBox(CustomMessage('NestedDir'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
+    Exit;
+  end;
   Result := False;
   Log('SproutGene directory rejected: ' + Problem);
   if not WizardSilent then MsgBox(Problem, mbError, MB_OK);
