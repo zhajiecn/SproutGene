@@ -7,8 +7,11 @@ if ($env:RUNNER_OS -ne 'Windows' -or $env:GITHUB_ACTIONS -ne 'true' -or
 $stage = (Resolve-Path '.local/windows/runs/i').Path
 $setup = "$stage\output\SproutGene-0.3.0-Windows-x64-Setup.exe"
 $fixture = "$stage\output\UpgradeFixture.exe"
-$target = "$stage\中文 路径\SproutGene"
+$custom = "$stage\中文 路径\SproutGene"
+$default = Join-Path $env:LOCALAPPDATA 'Programs\SproutGene'
+$target = $default
 $exe = "$target\SproutGene.exe"
+$record = 'HKCU:\Software\SproutGene\WindowsSetup'
 $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'SproutGene.lnk'
 $desktop = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'SproutGene.lnk'
 $classes = 'HKCU:\Software\Classes'
@@ -27,13 +30,16 @@ function Confirm-Condition($Value, [string]$Message) {
 function Read-Default([string]$Key) {
     if (Test-Path -LiteralPath $Key) { return (Get-Item -LiteralPath $Key).GetValue('') }
 }
-function Invoke-Candidate([string]$File, [string]$Label, [string]$Tasks, [switch]$Blocked) {
+function Invoke-Candidate([string]$File, [string]$Label, [string]$Tasks,
+                          [string]$Directory = '', [switch]$Blocked) {
     $log = "$stage\$Label.log"
     $params = $common + @("/LOG=""$log""")
-    if ($Tasks) { $params += @("/DIR=""$target""", "/MERGETASKS=""$Tasks""") }
+    if ($Directory) { $params += "/DIR=""$Directory""" }
+    if ($Tasks) { $params += "/MERGETASKS=""$Tasks""" }
     $p = Start-Process -FilePath $File -ArgumentList $params -PassThru
     if (!$p.WaitForExit(150000)) { throw "Timed out at $Label" }
     if ($Blocked) {
+        if ($p.ExitCode -eq 0) { Get-Content -LiteralPath $log -Tail 20 }
         Confirm-Condition ($p.ExitCode -ne 0) "$Label safely refused"
     } elseif ($p.ExitCode -ne 0) {
         Get-Content -LiteralPath $log -Tail 28
@@ -54,6 +60,9 @@ function Test-Link([string]$Path) {
     else { Write-Host 'PASS Shortcut resolves to installed app' }
 }
 function Test-Version([string]$Version) {
+    $stored = Get-ItemPropertyValue $record InstallDir
+    $location = Get-ItemPropertyValue $uninstall InstallLocation
+    Confirm-Condition ($stored.TrimEnd('\') -eq $target -and $location.TrimEnd('\') -eq $target) 'Registry paths match destination'
     Confirm-Condition ((Get-ItemPropertyValue $uninstall DisplayVersion) -eq $Version) "Registered $Version"
 }
 function Remove-Candidate([string]$Label) {
@@ -61,7 +70,7 @@ function Remove-Candidate([string]$Label) {
     Confirm-Condition ((Split-Path $path -Parent) -eq $target) 'Uninstaller belongs to this test'
     Invoke-Candidate $path $Label ''
     for ($n=0; $n -lt 60 -and (Test-Path $path); $n++) { Start-Sleep -Milliseconds 500 }
-    foreach ($item in @($exe,$menu,$desktop,$prog,$uninstall,"$target\_internal\primer3_engine\bin\primer3_core.exe")) {
+    foreach ($item in @($exe,$menu,$desktop,$prog,$uninstall,$record,"$target\_internal\primer3_engine\bin\primer3_core.exe")) {
         if (Test-Path $item) { throw "Unexpected residue $item" }
     }
     Confirm-Condition ((Get-FileHash $sample).Hash -eq $sampleHash) "$Label preserves user project"
@@ -79,20 +88,47 @@ function Open-Project([string]$Path) {
     throw 'Windows shell did not open the expected project window'
 }
 
-foreach ($item in @($ext,$prog,$menu,$desktop,$target,$uninstall,'HKCU:\Software\SproutGene\WindowsSetup')) {
+foreach ($item in @($ext,$prog,$menu,$desktop,$target,$custom,$uninstall,'HKCU:\Software\SproutGene\WindowsSetup')) {
     if (Test-Path $item) { throw "Refusing to alter an existing installation or association: $item" }
 }
 $others = @('.gb','.dna') | ForEach-Object { "$_=$(Read-Default "$classes\$_")" }
 Copy-Item 'sproutgene/ui/help_assets/examples/dna.sgene' -Destination $sample
 $sampleHash = (Get-FileHash $sample).Hash
 
-$prior = '0.3.0.0'
+# Check silent failures separately from the real wizard. Never pass /DIR for the default test.
+$bad = "$stage\occupied"
+New-Item -ItemType Directory $bad | Out-Null
+Copy-Item $sample "$bad\keep.sgene"
+Invoke-Candidate $setup 'fresh-occupied' '' -Directory $bad -Blocked
+Confirm-Condition ((Get-FileHash "$bad\keep.sgene").Hash -eq $sampleHash) 'Preserved unrelated file'
+Invoke-Candidate $setup 'too-long' '' -Directory ("$stage\" + ('a' * 85)) -Blocked
+Invoke-Candidate $setup 'system' '' -Directory "$env:WINDIR\SproutGene" -Blocked
+$junction = "$stage\link"
+New-Item -ItemType Junction -Path $junction -Target $bad | Out-Null
+Invoke-Candidate $setup 'linked-parent' '' -Directory "$junction\New" -Blocked
+Confirm-Condition (!(Test-Path "$bad\New") -and !(Test-Path $record) -and !(Test-Path $uninstall)) 'Rejected paths leave no installation'
+
+# Test 0.3.0.1 separately when the original test artifact is available.
 if (Test-Path "$stage/previous.exe") {
-    $fixture = "$stage/previous.exe"
-    if ((Get-FileHash $fixture).Hash -ne '8163fbb3a6417cdd0ff01b53206d8d8a6e366e382f4f36c73c6226346db3bafa') {
-        throw 'Unexpected upgrade baseline'
+    if ((Get-FileHash "$stage/previous.exe").Hash -ne '8163fbb3a6417cdd0ff01b53206d8d8a6e366e382f4f36c73c6226346db3bafa') {
+        throw 'Unexpected legacy upgrade baseline'
     }
-    $prior = '0.3.0.1'
+    Invoke-Candidate "$stage/previous.exe" 'legacy' '!desktopicon,!associate'
+    Test-Version '0.3.0.1'
+    Invoke-Candidate $setup 'legacy-upgrade' '!desktopicon,!associate'
+    Test-Version '0.3.0.3'
+    foreach ($obsolete in @('ucrtbase.dll','_tk_data','_tcl_data','tcl8','_tkinter.pyd')) {
+        Confirm-Condition (!(Test-Path "$target\_internal\$obsolete")) "Legacy removal $obsolete"
+    }
+    Remove-Candidate 'remove-legacy'
+}
+$prior = '0.3.0.0'
+if (Test-Path "$stage/released.exe") {
+    $fixture = "$stage/released.exe"
+    if ((Get-FileHash $fixture).Hash -ne 'e8a3e31763375e0c5d970d371a8525b06f28a82f7dbc0a3e8d84ff730aa455d3') {
+        throw 'Unexpected 0.3.0.2 upgrade baseline'
+    }
+    $prior = '0.3.0.2'
 }
 Write-Host "Upgrade baseline $prior"
 Invoke-Candidate $fixture 'previous' 'desktopicon,associate'
@@ -103,6 +139,15 @@ Test-Link $menu
 Test-Link $desktop
 Confirm-Condition ((Read-Default $ext) -eq $progId) 'Opt-in .sgene association'
 Confirm-Condition ((Read-Default "$prog\shell\open\command") -eq ('"' + $exe + '" "%1"')) 'Quoted project path'
+Invoke-Candidate $setup 'attempt-move' '' -Directory $custom -Blocked
+Test-Version $prior
+Confirm-Condition (!(Test-Path $custom)) 'Cross-directory upgrade did not create a second install'
+$originalDir = Get-ItemPropertyValue $record InstallDir
+try {
+    Set-ItemProperty -Path $record -Name InstallDir -Value "$stage\Offline"
+    Invoke-Candidate $setup 'conflicting-record' '' -Blocked
+} finally { Set-ItemProperty -Path $record -Name InstallDir -Value $originalDir }
+Test-Version $prior
 $project = Open-Project $sample
 Write-Host 'PASS Windows shell opened Chinese and space-containing project name'
 Invoke-Candidate $setup 'busy' 'desktopicon,associate' -Blocked
@@ -135,14 +180,30 @@ Remove-Candidate 'remove-upgrade'
 Confirm-Condition ((Get-ItemPropertyValue $settings UpgradeTest) -eq '示例') 'Preserved test setting'
 Confirm-Condition (!(Read-Default $ext)) 'Removed own association'
 Confirm-Condition ((Get-FileHash $inside).Hash -eq $sampleHash) 'Uninstall preserves unmanaged project inside application directory'
-Invoke-Candidate $setup 'occupied' 'desktopicon,associate' -Blocked
+Invoke-Candidate $setup 'occupied' 'desktopicon,associate' -Directory $target -Blocked
 Confirm-Condition ((Get-FileHash $inside).Hash -eq $sampleHash) 'Unmanaged destination preserved'
 Move-Item -LiteralPath $inside -Destination "$stage\preserved.sgene"
+
+# Reinstall at a different path and repeat without /DIR to check remembered location.
+$target = $custom
+$exe = "$target\SproutGene.exe"
+Write-Host "Reinstall drives $([IO.Path]::GetPathRoot($default)) -> $([IO.Path]::GetPathRoot($target))"
+Invoke-Candidate $setup 'custom' 'desktopicon,associate' -Directory $target
+Test-Version '0.3.0.3'
+Test-Link $menu
+Test-Link $desktop
+Confirm-Condition ((Read-Default "$prog\shell\open\command") -eq ('"' + $exe + '" "%1"')) 'Shell uses new location'
+$project = Open-Project $sample
+if (!$project.CloseMainWindow() -or !$project.WaitForExit(30000)) { throw 'Custom app did not close' }
+Invoke-Candidate $setup 'remembered' 'desktopicon,associate'
+Test-Version '0.3.0.3'
+Confirm-Condition (!(Test-Path "$default\SproutGene.exe")) 'Repair did not reinstall in the default location'
+Remove-Candidate 'remove-custom'
 
 # Existing handler, opt out, opt in without takeover and uninstall.
 New-Item -Path $ext -Force | Out-Null
 Set-Item -Path $ext -Value 'Test.PreviousHandler'
-Invoke-Candidate $setup 'clean' '!desktopicon,!associate'
+Invoke-Candidate $setup 'clean' '!desktopicon,!associate' -Directory $target
 Test-Version '0.3.0.3'
 Test-Link $menu
 Confirm-Condition (!(Test-Path $desktop) -and !(Test-Path $prog)) 'Fresh installation honors opt-out'

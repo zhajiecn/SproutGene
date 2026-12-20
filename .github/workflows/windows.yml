@@ -51,6 +51,14 @@ jobs:
           '@ | python -
       - name: Compile installer and upgrade fixture
         run: ./installer/windows/build.ps1 -Revision 04f8f4ac65959e3d8520ed2aaf51ef227df39a92
+      - name: Obtain public 0.3.0.2 for upgrade and repair
+        run: |
+          $url = 'https://github.com/zhajiecn/SproutGene/releases/download/windows-v0.3.0-preview.1/SproutGene-0.3.0-Windows-x64-Setup.exe'
+          $file = '.local/windows/runs/i/released.exe'
+          Invoke-WebRequest $url -OutFile $file -MaximumRetryCount 2
+          if ((Get-FileHash $file).Hash -ne 'e8a3e31763375e0c5d970d371a8525b06f28a82f7dbc0a3e8d84ff730aa455d3') {
+            throw 'Release SHA-256 mismatch'
+          }
       - name: Exercise Windows installer
         env:
           CI_MACHINE: ${{ runner.environment }}
@@ -184,6 +192,14 @@ jobs:
 
       - name: Build per-user installer from this validated ZIP
         run: ./installer/windows/build.ps1
+      - name: Obtain public 0.3.0.2 for upgrade and repair
+        run: |
+          $url = 'https://github.com/zhajiecn/SproutGene/releases/download/windows-v0.3.0-preview.1/SproutGene-0.3.0-Windows-x64-Setup.exe'
+          $file = '.local/windows/runs/i/released.exe'
+          Invoke-WebRequest $url -OutFile $file -MaximumRetryCount 2
+          if ((Get-FileHash $file).Hash -ne 'e8a3e31763375e0c5d970d371a8525b06f28a82f7dbc0a3e8d84ff730aa455d3') {
+            throw 'Release SHA-256 mismatch'
+          }
       - name: Fetch previously tested installer for a real upgrade
         if: github.repository == 'zhajiecn/SproutGene' && contains(github.event.head_commit.message, '[upgrade-0301]')
         env:
