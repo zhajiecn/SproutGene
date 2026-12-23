@@ -215,6 +215,11 @@ def test_two_window_rejection_preserves_documents(ui, how, monkeypatch):
     peer = u.w._on_move_document_window()
     u.w._replace_sequence_range(0,3,"CCC")
     peer._replace_sequence_range(0,3,"AAA")
+    # Do not let the debounced Tm jobs race an unrelated simulated download.
+    from tests.test_primer3_ui import settle
+    settle(u.app, lambda: all(not w._selection_info_bar._tm_timer.isActive()
+                               and w._selection_info_bar._tm_worker is None
+                               and not w._has_running_primer3_tasks() for w in (u.w, peer)))
     begin(u)
     if how == "savefail":
         monkeypatch.setattr(peer, "_on_save", lambda:False)

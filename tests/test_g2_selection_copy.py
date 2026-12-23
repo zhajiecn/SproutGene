@@ -328,11 +328,10 @@ def test_translation_close_logs_through_snapshot_model(qapp, monkeypatch):
     try:
         window._open_file("tests/fixtures/circular_cross_origin.gb")
         window._set_coordinate_selection(1, 12)
-        def close_preview(self):
-            return QDialog.DialogCode.Rejected
-        monkeypatch.setattr(TranslationCopyDialog, "exec", close_preview)
         for _ in range(12):
-            window._show_translation_copy()
+            dialog = window._show_translation_copy()
+            assert dialog.isVisible() and not dialog.isModal()
+            dialog.reject()
         assert window._history_panel._model.data(window._history_panel._model.index(0)).find("查看翻译") >= 0
         assert not window._is_modified()
     finally:

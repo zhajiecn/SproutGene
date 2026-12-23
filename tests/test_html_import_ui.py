@@ -197,7 +197,12 @@ def test_menu_follows_current_document_and_readonly_cancel_keeps_edits(
     def inspect_and_cancel(dialog):
         seen.append((dialog.windowTitle(), dialog._snapshot, dialog._notice.text()))
         return QDialog.DialogCode.Rejected
-    monkeypatch.setattr(HtmlImportSourceDialog, "exec", inspect_and_cancel)
+    show = HtmlImportSourceDialog.show
+    def check_show(dialog):
+        show(dialog)
+        assert not dialog.isModal()
+        inspect_and_cancel(dialog)
+    monkeypatch.setattr(HtmlImportSourceDialog, "show", check_show)
     window._html_import_source_action.trigger()
     assert state(window) == before
     assert "A" in seen[-1][0] and "未保存编辑" in seen[-1][2]

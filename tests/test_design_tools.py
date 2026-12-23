@@ -172,3 +172,90 @@ def test_window_bounds():
             FlankWindow.build(PlasmidSelection(a, b, 300, "A"*300), topology, 200)
     with pytest.raises(ValueError):
         build_design_request("A"*300, target=(50, 200), product_max=210)
+
+
+def test_utility_windows_and_nested_pages(design_window):
+    w = design_window
+    assert w._open_file("test_plasmid.gb")
+    for action in (w._on_gibson, w._on_golden_gate, w._on_ligation,
+                   w._on_codon_optimize, w._on_pcr, w._on_gel, w._on_alignment,
+                   w._on_multiple_alignment, w._on_llm_design, w._show_help,
+                   w._on_feedback, w._on_about, w._on_tm_conditions,
+                   w._enzyme_panel._manage_groups_dialog, w._on_primer3_engine_settings):
+        d = action()
+        assert d.isVisible() and d is action() and not d.isModal()
+        assert not QApplication.activeModalWidget()
+        w._seq_view.set_selection(3, 6)
+        assert w._current_dna_selection().length == 3
+        if action in (w._on_pcr, w._on_gibson, w._on_codon_optimize):
+            nested = d._help()
+            assert nested.isVisible() and not QApplication.activeModalWidget()
+            nested.close()
+        if action == w._on_about:
+            for nested in (d._show_application_terms(), d._show_notices()):
+                assert nested.isVisible() and not QApplication.activeModalWidget()
+                nested.close()
+        d.close()
+        QApplication.processEvents()
+    assert not w._tools and not w._is_modified()
+
+
+def test_utility_guards_and_draft(design_window, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    from PySide6.QtTest import QTest
+    from sproutgene.ui.update_safety import blockers
+    w = design_window
+    a = w._active_session
+    pcr = w._on_pcr()
+    QTest.keyClicks(pcr._primer_f_input, "TCG")
+    assert "工具" in blockers(w._window_group)
+    w.show()
+    monkeypatch.setattr(QMessageBox, "question", lambda *a: QMessageBox.StandardButton.Cancel)
+    assert not w.close() and pcr.isVisible()
+    alignment = w._on_alignment()
+    assert w._open_file(str(tmp_path / "b.sgene"))
+    alignment.reference_coordinate_selected.emit(5)
+    assert w._current_dna_selection() is None
+    w._activate_document(a)
+    alignment.reference_coordinate_selected.emit(5)
+    assert w._current_dna_selection().start == 5
+    pcr.reject()
+    alignment.reject()
+
+
+def test_busy_tool_prevents_move_close_quit_and_update(design_window):
+    import threading
+    from PySide6.QtCore import QThread
+    from sproutgene.ui.update_safety import blockers
+    w = design_window
+    d = w._on_alignment()
+    gate = threading.Event()
+
+    class Held(QThread):
+        def run(self):
+            gate.wait(10)
+    thread = Held(d)
+    thread.start()
+    try:
+        with pytest.raises(ValueError, match="工具任务"):
+            w._window_group.move_current(w)
+        assert not w.close()
+        assert not w._window_group.quit_all()
+        assert blockers(w._window_group)
+    finally:
+        gate.set()
+        assert thread.wait(3000)
+    d.reject()
+
+
+def test_control_multi_products_do_not_backfill(design_window):
+    from sproutgene.core.flanking_pcr import FlankWindow, verify_candidates
+    from sproutgene.core.primer3_service import build_design_request, design
+    from sproutgene.core.tasks import CancellationToken
+    seq = str(design_window._record.seq)
+    s = PlasmidSelection(200, 800, 2000, seq*2)
+    window = FlankWindow.build(s, "linear", 200)
+    request = build_design_request(window.template, product_min=636, product_max=1000,
+                                   target=window.target)
+    _, rows = verify_candidates(window, design(request), None, CancellationToken(), lambda _: None)
+    assert rows and all(row.mapped is None and "需核对" in row.details[3] for row in rows)

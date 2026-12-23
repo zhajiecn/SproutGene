@@ -302,16 +302,12 @@ class PCRDialog(QDialog):
         if not all_products and self._selected_index is None:
             return
         lane = pcr_lane(self._report, indices, 'PCR 全部候选' if all_products else 'PCR 所选产物')
-        dialog = GelDialog(self, (lane,))
-        try:
-            dialog.exec()
-        finally:
-            dialog.deleteLater()
+        from sproutgene.ui.tool_windows import auxiliary
+        return auxiliary(self, ("pcr_gel", repr(lane)), lambda parent: GelDialog(parent, (lane,)))
 
     def _help(self):
-        dialog=HelpDialog(self,topic='pcr')
-        try:dialog.exec()
-        finally:dialog.deleteLater()
+        from sproutgene.ui.tool_windows import auxiliary
+        return auxiliary(self, "help", lambda parent: HelpDialog(parent, topic="pcr"))
 
     def _defer_close(self,result=None):
         if self._worker is not None and not self._worker._ui_completed:

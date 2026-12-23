@@ -355,11 +355,8 @@ class CodonResultDialog(QDialog):
             self.accept()
 
     def _help(self):
-        dialog = HelpDialog(self, topic="codon")
-        try:
-            dialog.exec()
-        finally:
-            dialog.deleteLater()
+        from sproutgene.ui.tool_windows import auxiliary
+        return auxiliary(self, "help", lambda parent: HelpDialog(parent, topic="codon"))
 
     def done(self, result):
         if self._worker and not self._worker._ui_completed:

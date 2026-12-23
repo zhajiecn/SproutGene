@@ -95,19 +95,24 @@ class TestMainWindowAssemblySources:
     ):
         received = {}
 
-        class StubAssemblyDialog:
+        from PySide6.QtWidgets import QDialog
+        class StubAssemblyDialog(QDialog):
             def __init__(self, parent, mode, fragment_sources):
+                super().__init__(parent)
+                self._report = self._open_product_path = None
                 received["parent"] = parent
                 received["mode"] = mode
                 received["sources"] = fragment_sources
 
             def exec(self):
-                return 0
+                raise AssertionError("unexpected modal assembly")
 
         monkeypatch.setattr(main_window_module, "AssemblyDialog", StubAssemblyDialog)
         window = MainWindow()
         window._open_file("test_plasmid.gb")
-        getattr(window, action_name)()
+        dialog = getattr(window, action_name)()
+        assert dialog.isVisible() and not dialog.isModal()
+        dialog.reject()
 
         assert received["parent"] is window
         assert received["mode"] == expected_mode

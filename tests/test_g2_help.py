@@ -201,18 +201,19 @@ def test_help_context_and_preview_are_readonly(window, monkeypatch):
     assert window._open_file(str(example_path('dna')))
     state = (window._current_file, window._project_state, window._design_workspace,
              deepcopy(window._record), window._is_modified())
-    original_exec = HelpDialog.exec
     topics = []
-    def close_help(dialog):
+    def topic():
+        dialog = window._tools["help"]
+        assert dialog.isVisible() and not dialog.isModal()
         topics.append(dialog.topics.currentData())
-        QTimer.singleShot(0, dialog.reject)
-        return original_exec(dialog)
-    monkeypatch.setattr(HelpDialog, 'exec', close_help)
     window._sequence_search_bar._help.click()
+    topic()
     tm = TmConditionsDialog(TmConditions(), window)
     tm.help_requested.connect(lambda: window._show_help('tm', parent=tm))
     tm._help.click()
+    topic()
     window._show_help('overview')
+    topic()
     assert topics == ['search', 'tm', 'overview']
     assert (window._current_file, window._project_state, window._design_workspace, window._is_modified()) == (state[0],state[1],state[2],state[4])
     assert window._record.features == state[3].features

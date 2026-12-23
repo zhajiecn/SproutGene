@@ -3,6 +3,7 @@ from dataclasses import replace
 import json
 import re
 from pathlib import Path
+from sproutgene.ui.tool_windows import confirm_edit
 from PySide6.QtCore import Qt,QThread,QTimer,Signal,Slot
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QLabel,QTextEdit,QPlainTextEdit,QPushButton,
     QComboBox,QSpinBox,QCheckBox,QListWidget,QListWidgetItem,QAbstractItemView,QDialogButtonBox,
@@ -157,7 +158,7 @@ class AssemblyResultDialog(QDialog):
         if not 0<=i<len(fragments):return
         dialog=FragmentEndsDialog(fragments[i],self)
         try:
-            if dialog.exec()==QDialog.DialogCode.Accepted:
+            if confirm_edit(dialog)==QDialog.DialogCode.Accepted:
                 self._overrides[i]=(self._blocks()[i],dialog.fragment);self._imported.pop(i,None);self._input_changed()
         finally:dialog.deleteLater()
 
@@ -289,9 +290,9 @@ class AssemblyResultDialog(QDialog):
         self._status.setText('所选方案已保存为独立项目。')
         if open_after:self._open_product_path=path;self.accept()
     def _help(self):
-        dialog=HelpDialog(self,topic='assembly')
-        try:dialog.exec()
-        finally:dialog.deleteLater()
+        from sproutgene.ui.tool_windows import auxiliary
+        return auxiliary(self, "help", lambda parent: HelpDialog(parent, topic="assembly"))
+
     def done(self,result):
         if self._worker and not self._worker._ui_completed:
             self._closing=True;self._pending_done=result;self.cancel();self._refresh_actions();return

@@ -440,7 +440,8 @@ class EnzymePanel(QDockWidget):
 
     def _manage_groups_dialog(self):
         from sproutgene.ui.enzyme_groups_dialog import EnzymeGroupsDialog
-        EnzymeGroupsDialog(self, self).exec()
+        from sproutgene.ui.tool_windows import auxiliary
+        return auxiliary(self, "enzyme_groups", lambda parent: EnzymeGroupsDialog(self, parent))
 
     def _get_selected_enzymes(self) -> list:
         selected = []

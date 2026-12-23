@@ -3,6 +3,7 @@ from uuid import uuid4
 import os
 from PySide6.QtWidgets import QApplication
 from sproutgene.core import session_recovery
+from sproutgene.ui.tool_windows import busy_tools, can_leave_tools
 
 
 class WindowGroup:
@@ -56,6 +57,9 @@ class WindowGroup:
         if any(w._has_running_primer3_tasks() for w in self.windows):
             raise ValueError('Primer3 计算仍在运行；请等待结束或取消后再移动/合并')
 
+        if any(busy_tools(w) for w in self.windows):
+            raise ValueError("工具任务仍在运行，请等待或取消后再移动/合并")
+
     def checkpoint(self,initiator,*,for_exit=False,windows=None):
         selected=list(self.windows if windows is None else windows)
         for w in selected:w._capture_document()
@@ -102,6 +106,7 @@ class WindowGroup:
             raise
         finally:
             self.busy=False;self.refresh_actions()
+            for w in self.windows:w._refresh_tools()
             for w in self.windows:w._schedule_session_checkpoint()
 
     def move_current(self,source):
@@ -120,6 +125,7 @@ class WindowGroup:
     def merge_into(self,target):
         self._check_transition()
         others=[w for w in self.windows if w is not target]
+        if not all(can_leave_tools(w) for w in others):return False
         if not others:return False
         sessions=list(target._sessions)+[s for w in others for s in w._sessions]
         ids=[s.session_id for s in sessions]
@@ -145,6 +151,7 @@ class WindowGroup:
         if w._has_running_template_tasks(cancel=True):return False
         if w._has_running_fish_tasks(cancel=True):return False
         if w._has_running_primer3_tasks(cancel=True):return False
+        if not can_leave_tools(w):return False
         self.busy=True;self._stop_timers()
         try:
             w._capture_document()
@@ -184,6 +191,7 @@ class WindowGroup:
         if any(w._has_running_fish_tasks(cancel=True) for w in self.windows):return False
         primer3_running = [w._has_running_primer3_tasks(cancel=True) for w in self.windows]
         if any(primer3_running):return False
+        if not all(can_leave_tools(w) for w in self.windows):return False
         self.busy=True;self._stop_timers()
         try:
             for w in list(self.windows):

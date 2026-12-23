@@ -3,6 +3,7 @@ import os
 from PySide6.QtCore import QThread, QProcess
 from PySide6.QtWidgets import QApplication
 from sproutgene.core.design_workspace import DesignWorkspace
+from sproutgene.ui.tool_windows import has_drafts
 
 
 class Blocked(Exception):
@@ -20,6 +21,8 @@ def blockers(group, own_dialog=None):
     for w in group.windows:
         if w._recovery_pending or w._restoring_session or w._switching_session:
             return "正在恢复会话或切换文档，请稍后重试。"
+        if has_drafts(w):
+            return "请先保留输入并关闭有修改的工具窗口，再更新。"
         if w._save_in_progress:
             return "项目正在保存，请等待保存结束。"
         for name, running in (("Primer3", w._has_running_primer3_tasks),

@@ -1,6 +1,7 @@
 """Local template management. CRUD affects the library, never a document."""
 import json
 
+from sproutgene.ui.tool_windows import confirm_edit
 from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit,
                             QPlainTextEdit, QComboBox, QCheckBox, QPushButton, QLabel,
@@ -242,7 +243,7 @@ class FeatureLibraryDialog(QDialog):
             self.reload()
         dialog = TemplateEditorDialog(template=template, editing=editing, save_callback=save, parent=self)
         try:
-            return dialog.exec()
+            return confirm_edit(dialog)
         finally:
             dialog.deleteLater()
 
