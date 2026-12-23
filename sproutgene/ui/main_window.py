@@ -21,6 +21,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtCore import Qt, QTimer, QStandardPaths, QEvent, QMimeData, QThread, Slot
 
+from sproutgene.ui.tool_windows import DocumentSource, present
 from sproutgene.ui.feature_table import FeatureBrowser, coordinates, direction, feature_name
 from sproutgene.ui.document_display import clean_field, display_name
 from sproutgene.ui.welcome import Welcome, recent_label
@@ -119,6 +120,7 @@ class MainWindow(QMainWindow):
         from sproutgene.ui.window_group import WindowGroup
         self._window_group = window_group or WindowGroup()
         self._window_id = str(uuid4())
+        self._tools = {}
         self._group_closing = False
         self._feature_template_store = feature_template_store or FeatureTemplateStore()
         self._feature_library_dialog = None
@@ -2243,6 +2245,7 @@ class MainWindow(QMainWindow):
     _feature_signature = staticmethod(feature_signature)
 
     def _update_modified_state(self):
+        self._refresh_tools()
         self._update_window_title()
         self._refresh_document_tabs()
         self._schedule_session_checkpoint()
@@ -2342,6 +2345,7 @@ class MainWindow(QMainWindow):
             raise
         finally:self._switching_session=switching
         self._activation_generation+=1
+        self._refresh_tools()
         self._invalidate_consensus_dialog('文档撤销/重做')
         self._close_fish_design_dialogs()
         self._schedule_session_checkpoint()
@@ -2532,6 +2536,7 @@ class MainWindow(QMainWindow):
             raise
         finally:
             self._switching_session = False
+            self._refresh_tools()
         self._document_tabs.blockSignals(True)
         self._document_tabs.setCurrentIndex(self._sessions.index(session) if session in self._sessions else -1)
         self._document_tabs.blockSignals(False)
@@ -3132,6 +3137,8 @@ class MainWindow(QMainWindow):
         self._close_fish_design_dialogs()
         for dialog in (self._feature_library_dialog, self._feature_template_match_dialog,self._consensus_dialog):
             if dialog is not None:dialog.close()
+        for tool in tuple(self._tools.values()):
+            tool.close()
         self._window_group.remove(self)
         for session in self._sessions:self._dispose_document(session)
         super().closeEvent(event)
@@ -3299,6 +3306,7 @@ class MainWindow(QMainWindow):
             self._last_save_stages = list(dialog.stage_history)
             self._save_dialog = None
             self._save_in_progress = False
+            self._refresh_tools()
             dialog.deleteLater()
             for window in self._window_group.windows:
                 window._schedule_session_checkpoint()
@@ -3827,20 +3835,7 @@ class MainWindow(QMainWindow):
         )
 
     def _design_primers_for_plasmid_selection(self, selection: PlasmidSelection):
-        """以选区拼接序列为模板设计引物，不把局部坐标错误回填到母质粒。"""
-        dialog = self._primer_design_dialog(selection.sequence_5_to_3, allow_backfill=False,
-            source_scope="plasmid_selection", source_ranges=selection.ranges)
-        dialog.setWindowTitle("图谱选区引物设计")
-        try:
-            dialog.exec()
-        finally:
-            dialog.deleteLater()
-        self._status_bar.showMessage(
-            f"图谱选区引物设计：模板 {selection.length:,} bp"
-        )
-        self._log_action(
-            f"图谱选区引物设计: {selection.coordinate_preview}（{selection.length:,} bp）"
-        )
+        return self._open_primer_tool("plasmid_selection", selection)
 
     def _create_feature_from_plasmid_selection(self, selection: PlasmidSelection):
         dialog = CreateFeatureDialog(selection, self)
@@ -3929,15 +3924,8 @@ class MainWindow(QMainWindow):
         """Feature Track 上选中区域 → 打开引物设计"""
         if not self._record:
             return
-        seq = PlasmidSelection(start, end, len(self._record.seq), str(self._record.seq)).sequence_5_to_3
-        from sproutgene.ui.primer_dialog import PrimerDesignDialog
-        dialog = self._primer_design_dialog(seq, allow_backfill=False,
-            source_scope="sequence_selection", source_ranges=((start, end),))
-        try:
-            dialog.exec()
-        finally:
-            dialog.deleteLater()
-        self._log_action(f"Track 选区引物设计: {start}-{end} ({end-start} bp)")
+        selection = PlasmidSelection(start, end, len(self._record.seq), str(self._record.seq))
+        return self._open_primer_tool("sequence_selection", selection)
 
     def _on_track_feature_clicked(self, feat):
         """Track 上点击特征 → 序列视图跳转到对应位置"""
@@ -4241,16 +4229,36 @@ class MainWindow(QMainWindow):
             self._open_file(product_path)
 
     def _on_primer(self):
-        seq = str(self._record.seq) if self._record else ""
-        context = self._design_context_token()
-        dialog = self._primer_design_dialog(seq, allow_backfill=self._record is not None)
-        try:
-            dialog.exec()
-            if self._design_context_token() == context:
-                self._apply_dialog_backfill(dialog, "引物设计")
-        finally:
-            dialog.deleteLater()
-        self._log_action("引物设计")
+        return self._open_primer_tool("full_document")
+
+    def _refresh_tools(self):
+        for tool in tuple(self._tools.values()):
+            refresh = getattr(tool, "refresh_source", None)
+            if refresh:
+                refresh()
+
+    def _open_primer_tool(self, scope, selection=None):
+        source = DocumentSource.capture(self)
+        if selection and (self._record is None or selection.sequence != str(self._record.seq)):
+            self._status_bar.showMessage("选区来源已变更，请重新选择")
+            return
+        key = ("primer", source, scope)
+        def create():
+            template = selection.sequence_5_to_3 if selection else (
+                str(self._record.seq) if self._record is not None else "")
+            dialog = self._primer_design_dialog(template, source_scope=scope,
+                source_ranges=selection.ranges if selection else (),
+                allow_backfill=not selection and self._record is not None)
+            dialog.bind_document(
+                self._display_name() if self._record is not None else "手工模板",
+                lambda: source.current(self),
+                lambda: self._apply_dialog_backfill(dialog, "引物设计", expected=source),
+                self._current_dna_selection if selection else None, selection)
+            return dialog
+
+        dialog = present(self, key, create)
+        dialog.refresh_source()
+        return dialog
 
     def _primer_design_dialog(self, template, *, allow_backfill=True,
                               source_scope="full_document", source_ranges=()):
@@ -4262,8 +4270,10 @@ class MainWindow(QMainWindow):
             source_ranges=[list(pair) for pair in source_ranges],
             source_sequence_sha256=sha256(str(self._record.seq).upper().encode()).hexdigest()
                 if self._record is not None else None)
+        stamp = DocumentSource.capture(self)
+        source["topology"] = stamp.topology
         return PrimerDesignDialog(self, template_seq=template, engine_config=gui_engine_config(),
-            context_provider=self._design_context_token, source_context=source,
+            context_provider=lambda: stamp, source_context=source,
             allow_backfill=allow_backfill)
 
     def _primer_provenance(self):
@@ -4645,8 +4655,10 @@ class MainWindow(QMainWindow):
         if reply == QMessageBox.StandardButton.Yes:
             self._execute_design_change(after, "删除设计对象")
 
-    def _apply_dialog_backfill(self, dialog, source: str):
+    def _apply_dialog_backfill(self, dialog, source: str, *, expected=None):
         """N05: 对话框回填 -> 序列视图引物轨道/产物特征"""
+        if expected is not None and not expected.current(self):
+            return False
         data = dialog.backfill_result()
         if not data:
             return
@@ -4665,7 +4677,13 @@ class MainWindow(QMainWindow):
         added_primers = []
         for item in primers:
             start, end, direction = item["start"], item["end"], item["direction"]
+            if not 0 <= start < end <= len(sequence) or direction not in (-1, 1):
+                return False
             binding = sequence[start:end]
+            if expected is not None:
+                target = binding if direction == 1 else str(Seq(binding).reverse_complement())
+                if not item["sequence"].upper().endswith(target.upper()):
+                    return False
             full_sequence = item.get("sequence") or (
                 binding if direction == 1 else str(Seq(binding).reverse_complement())
             )
@@ -4714,6 +4732,7 @@ class MainWindow(QMainWindow):
         self._status_bar.showMessage(
             f"{source}: 已回填 {len(primers)} 条引物到序列视图"
         )
+        return True
 
     def _on_gel(self):
         session = self._active_session

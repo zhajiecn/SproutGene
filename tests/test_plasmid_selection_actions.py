@@ -90,33 +90,17 @@ class TestPlasmidSelectionActions:
 
     def test_primer_dialog_receives_selection_sequence(self, qapp, monkeypatch):
         window = self._open_cross_origin_window()
-        seen = {}
-
-        class FakePrimerDialog:
-            def __init__(self, parent, template_seq, **kwargs):
-                seen["parent"] = parent
-                seen["template"] = template_seq
-                seen["options"] = kwargs
-
-            def setWindowTitle(self, title):
-                seen["title"] = title
-
-            def exec(self):
-                return 0
-
-            def deleteLater(self):
-                seen["disposed"] = True
-
-        monkeypatch.setattr("sproutgene.ui.main_window.PrimerDesignDialog", FakePrimerDialog)
         try:
             sequence = str(window._record.seq)
             selection = PlasmidSelection(180, 220, len(sequence), sequence)
-            window._design_primers_for_plasmid_selection(selection)
-            assert seen["options"]["allow_backfill"] is False
-            assert seen["options"]["source_context"]["source_ranges"] == [[180, 200], [0, 20]]
-            assert seen["disposed"]
-            assert seen["template"] == selection.sequence_5_to_3
-            assert seen["title"] == "图谱选区引物设计"
+            dialog = window._design_primers_for_plasmid_selection(selection)
+            assert dialog.parent() is window and dialog.isVisible() and not dialog.isModal()
+            assert not dialog._allow_backfill
+            assert dialog._source_context["source_ranges"] == [[180, 200], [0, 20]]
+            assert dialog._template_input.toPlainText() == selection.sequence_5_to_3
+            assert "选区内" in dialog.windowTitle()
+            dialog.close()
+            assert not window._tools
         finally:
             window.close()
             window.deleteLater()
