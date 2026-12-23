@@ -3,7 +3,7 @@
 from PySide6.QtCore import Qt
 from Bio.SeqFeature import CompoundLocation
 from PySide6.QtWidgets import (
-    QComboBox,
+    QComboBox, QColorDialog, QPushButton, QWidget, QHBoxLayout,
     QDialog,
     QDialogButtonBox,
     QFormLayout,
@@ -25,6 +25,99 @@ FEATURE_TYPES = (
     "terminator",
     "rep_origin",
 )
+
+
+from PySide6.QtGui import QColor
+from types import SimpleNamespace
+from sproutgene.ui.viewer_style import original_color, custom_color
+
+
+def apply_color(feature, color):
+    if color is None:
+        feature.qualifiers.pop("sg_color", None)
+    elif isinstance(color, str) and custom_color(SimpleNamespace(qualifiers={"sg_color": color})):
+        feature.qualifiers["sg_color"] = [color.upper()]
+    else:
+        raise ValueError("颜色必须为 #RRGGBB")
+
+
+class FeatureColorField(QWidget):
+    """Stage a single override without modifying imported qualifiers."""
+    def __init__(self, feature=None, type_combo=None):
+        super().__init__()
+        self.original = feature
+        self.kind = type_combo
+        self.override = custom_color(feature)
+        self.changed = False
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        colors = QHBoxLayout()
+        for value in ("#52B9AA", "#579BDB", "#7566C5", "#CF75AD",
+                      "#DC626C", "#ED9149", "#EDC651", "#83B955"):
+            swatch = QPushButton()
+            swatch.setFixedSize(26, 24)
+            swatch.setAccessibleName("颜色 " + value)
+            swatch.setToolTip(value)
+            swatch.setStyleSheet("QPushButton{background:" + value +
+                                 ";border:1px solid #999;border-radius:5px}"
+                                 "QPushButton:focus{border:2px solid palette(text)}")
+            swatch.clicked.connect(lambda checked=False, v=value: self.choose(v))
+            colors.addWidget(swatch)
+        colors.addStretch()
+        layout.addLayout(colors)
+        row = QHBoxLayout()
+        self.sample = QLabel()
+        self.sample.setFixedSize(24, 24)
+        self.label = QLabel()
+        self.label.setTextFormat(Qt.TextFormat.PlainText)
+        custom = QPushButton("自定义…")
+        custom.clicked.connect(self.pick)
+        restore = QPushButton("恢复原色")
+        restore.clicked.connect(lambda: self.choose(None))
+        for widget in (self.sample, self.label, custom, restore):
+            row.addWidget(widget)
+        layout.addLayout(row)
+        if type_combo is not None:
+            type_combo.currentTextChanged.connect(self.refresh)
+        self.refresh()
+
+    def refresh(self):
+        kind = self.kind.currentText() if self.kind else self.original.type
+        data = SimpleNamespace(type=kind, qualifiers=getattr(self.original, "qualifiers", {}))
+        self.value = self.override or original_color(data)
+        self.sample.setStyleSheet(f"background:{self.value};border:1px solid #999;border-radius:5px")
+        label = "自定义" if self.override else ("原色" if self.original is not None else "随类型")
+        if not self.changed and "sg_color" in data.qualifiers and not self.override:
+            label = "颜色无效，已回退"
+        self.label.setText(f"{label}  {self.value.upper()}")
+
+    def choose(self, value):
+        self.override = value
+        self.changed = True
+        self.refresh()
+
+    def pick(self):
+        color = QColorDialog.getColor(QColor(self.value), self, "选择特征颜色",
+                                      QColorDialog.ColorDialogOption.DontUseNativeDialog)
+        if color.isValid():
+            self.choose(color.name())
+
+    def spec(self):
+        return {"color": self.override} if self.changed else {}
+
+
+class FeatureColorDialog(QDialog):
+    def __init__(self, feature, parent):
+        super().__init__(parent)
+        self.setWindowTitle("修改特征颜色")
+        layout = QVBoxLayout(self)
+        self.field = FeatureColorField(feature)
+        layout.addWidget(self.field)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok |
+                                   QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
 
 
 class CreateFeatureDialog(QDialog):
@@ -57,6 +150,8 @@ class CreateFeatureDialog(QDialog):
         form.addRow("名称：", self._name_input)
         form.addRow("类型：", self._type_combo)
         form.addRow("链方向：", self._strand_combo)
+        self._color = FeatureColorField(getattr(self, "_feature", None), self._type_combo)
+        form.addRow("颜色：", self._color)
         layout.addLayout(form)
 
         buttons = QDialogButtonBox(
@@ -76,6 +171,7 @@ class CreateFeatureDialog(QDialog):
     def feature_spec(self) -> dict:
         """返回写入 ``SeqFeature`` 所需的用户选择。"""
         return {
+            **self._color.spec(),
             "name": self._name_input.text().strip(),
             "type": self._type_combo.currentText(),
             "strand": self._strand_combo.currentData(),
@@ -108,6 +204,8 @@ class EditFeatureDialog(QDialog):
         form.addRow("名称：", self._name_input)
         form.addRow("类型：", self._type_combo)
         form.addRow("链方向：", self._strand_combo)
+        self._color = FeatureColorField(getattr(self, "_feature", None), self._type_combo)
+        form.addRow("颜色：", self._color)
 
         self._start_input = QSpinBox()
         self._end_input = QSpinBox()
@@ -145,6 +243,7 @@ class EditFeatureDialog(QDialog):
 
     def feature_spec(self) -> dict:
         return {
+            **self._color.spec(),
             "name": self._name_input.text().strip(),
             "type": self._type_combo.currentText().strip(),
             "strand": self._strand_combo.currentData(),
