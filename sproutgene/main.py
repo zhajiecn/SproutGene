@@ -89,15 +89,21 @@ def main():
         """Queue Finder events until the startup recovery prompt has finished."""
         def event(self, event):
             if event.type() == QEvent.Type.FileOpen and event.file():
-                self.pending.append(event.file())
-                QTimer.singleShot(0, self.drain)
+                self.queue_file(event.file())
                 return True
             return super().event(event)
+
+        def queue_file(self, path):
+            self.pending.append(path)
+            if self.group and self.group.update_locked and self.group.updater:
+                self.group.updater.cancel("收到新的打开文件请求，已暂缓安装。")
+            QTimer.singleShot(0, self.drain)
 
         def drain(self):
             if self.group is None:
                 return
-            if self.group.busy or any(w._recovery_pending for w in self.group.windows):
+            if (self.group.busy or self.group.update_locked or self.group.update_handoff
+                    or any(w._recovery_pending or w._save_in_progress for w in self.group.windows)):
                 QTimer.singleShot(150, self.drain)
                 return
             window = self.group.active
@@ -131,6 +137,12 @@ def main():
     app.group = window._window_group
     window.show()
     QTimer.singleShot(0, app.drain)
+
+    if sys.platform == "darwin" and getattr(sys, "frozen", False) and app.platformName() == "cocoa":
+        from sproutgene.platform.macos_updater import load_backend
+        from sproutgene.ui.update_controller import UpdateController
+        app.updates = UpdateController(app, app.group, load_backend(app))
+        QTimer.singleShot(0, app.updates.start)
 
     sys.exit(app.exec())
 

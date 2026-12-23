@@ -8,3 +8,6 @@
 /docs/fish_design/fixtures/** -text
 /sproutgene/ui/license_assets/** -text
 *.icns binary
+
+# Preserve upstream license bytes, including original line-end spaces.
+/sproutgene/ui/license_assets/Sparkle-2.11.1/LICENSE.txt -whitespace

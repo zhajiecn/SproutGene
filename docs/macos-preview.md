@@ -4,13 +4,15 @@
 
 先按 [中文启动说明](../README_zh-CN.md) 创建环境、构建本地组件并通过测试。在仓库根目录执行下列命令。
 
+此处构建供离线手动安装。带 Sparkle 的构建与签名发布请按[更新操作手册](macos-updates.md)操作。
+
 ## 1. 应用
 
 仓库中已有可用的图标和安装背景。需要调整时，编辑 [图标矢量源文件](../assets/macos/SproutGene.svg) 和 [资源生成脚本](../scripts/build_macos_assets.py)，运行 `python scripts/build_macos_assets.py`。检查生成的资源再构建。
 
 ```sh
 python scripts/build.py
-python scripts/validate_macos_bundle.py .local/build/dist/SproutGene.app --report .local/bundle_validation.json
+python scripts/validate_macos_bundle.py --manual .local/build/dist/SproutGene.app --report .local/bundle_validation.json
 ```
 
 构建脚本要求输出目录为空。重新构建可使用新的检出目录，或通过 `--distpath`、`--workpath` 指定新的独立路径并同步修改后续命令。保留验证报告中的错误信息，分享前检查本机路径。
@@ -22,7 +24,7 @@ python scripts/validate_macos_bundle.py .local/build/dist/SproutGene.app --repor
 ```sh
 python -m venv .local/dmg-env
 .local/dmg-env/bin/python -m pip install -r scripts/requirements-dmg.txt
-.local/dmg-env/bin/python scripts/build_macos_dmg.py --output .local/SproutGene-preview.dmg
+.local/dmg-env/bin/python scripts/build_macos_dmg.py --manual --output .local/SproutGene-preview.dmg
 ```
 
 脚本先检查 APP 的签名完整性，再创建只读压缩镜像。挂载后检查应用、指向 /Applications 的快捷方式、Finder 图标位置及镜像内的签名完整性。通过后输出 SHA-256。脚本不处理 Developer ID 签名、公证、发布或系统安装。

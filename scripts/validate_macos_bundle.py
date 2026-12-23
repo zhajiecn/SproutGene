@@ -614,7 +614,22 @@ def run_diagnostic(executable, argument, report, *, timeout, env):
         return {"completed": False, "error": type(exc).__name__, "detail": str(exc)}
 
 
-def validate(bundle: Path, startup_seconds: float = 5.0) -> dict:
+# Explicit capability levels. Bumping the SDK version never adds a runnable build.
+DIAGNOSTICS = {"0.2.2": 1, "0.2.3": 2, "0.2.4": 3, "0.2.5": 4, "0.2.6": 4,
+               "0.3.0": 4, "0.3.1": 5}
+
+
+def arm64_inventory(physical, updater):
+    if not updater:
+        return physical["architectures"] == ["arm64"]
+    return bool(physical.get("macho")) and all(
+        row["architectures"] == ["arm64"] or
+        (row["path"].startswith("Frameworks/Sparkle.framework/Versions/B/") and
+         set(row["architectures"]) == {"arm64", "x86_64"})
+        for row in physical["macho"])
+
+
+def validate(bundle: Path, startup_seconds: float = 5.0, *, test_public=None, manual=False) -> dict:
     contents = bundle.resolve() / "Contents"
     info = plistlib.loads((contents / "Info.plist").read_bytes())
     executable = contents / "MacOS" / info["CFBundleExecutable"]
@@ -648,12 +663,28 @@ def validate(bundle: Path, startup_seconds: float = 5.0) -> dict:
     result["unused_qt_components_absent"] = not physical["unwanted_qt_paths"]
     result["minimum_system_consistent"] = (physical["all_macho_have_minos"]
         and version_tuple(info.get("LSMinimumSystemVersion", "0")) >= version_tuple(physical["maximum_macos_minos"]))
-    result["arm64_package"] = physical["architectures"] == ["arm64"]
-    # Do not pass an unsupported diagnostic flag to an old executable: it could
-    # fall through to its normal GUI and read user settings/session recovery.
-    result["safe_diagnostic_version"] = info["CFBundleVersion"] in {"0.2.2", "0.2.3", "0.2.4", "0.2.5", "0.2.6", "0.3.0"}
-    independent_primer3 = info["CFBundleVersion"] in {"0.2.3", "0.2.4", "0.2.5", "0.2.6", "0.3.0"}
-    independent_html_import = info["CFBundleVersion"] in {"0.2.4", "0.2.5", "0.2.6", "0.3.0"}
+    level = DIAGNOSTICS.get(info["CFBundleVersion"], 0)
+    result["safe_diagnostic_version"] = level > 0
+    independent_primer3 = level >= 2
+    independent_html_import = level >= 3
+    result["arm64_package"] = arm64_inventory(physical, level >= 5 and not manual)
+    if level >= 5:
+        result["updater_valid"] = False
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from macos_release_policy import inspect_update, inspect_manual
+            if manual:
+                inspect_manual(contents, info)
+            else:
+                inspect_update(contents, info, test_public)
+            result["updater_valid"] = not manual
+            result["manual_build"] = manual
+            result["rehearsal"] = test_public is not None
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            result["updater_error"] = str(exc)
+            return result
+        finally:
+            sys.path.pop(0)
     # Unknown future versions still cannot run diagnostics automatically; their
     # zero-readline static policy must also never silently revert to the past.
     readline_policy = version_tuple(info["CFBundleVersion"]) >= (0, 2, 5)
@@ -730,10 +761,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path)
     parser.add_argument("--report", required=True, type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--test-public", type=Path)
+    mode.add_argument("--manual", action="store_true", help="Local build without updater")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("This check requires macOS")
-    report = validate(args.bundle)
+    report = validate(args.bundle, test_public=args.test_public, manual=args.manual)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(report, indent=2, ensure_ascii=False))

@@ -39,3 +39,7 @@ htmlcov/
 *.app/
 *.p12
 *.p8
+*.key
+*.pem
+*.ed25519
+appcast.xml

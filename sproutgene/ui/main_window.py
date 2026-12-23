@@ -3,6 +3,7 @@
 Phase 1 Week 6: Qt 6 框架（当前使用 PySide6） + 文件 I/O + 序列视图 + 质粒图谱
 """
 import os
+import sys
 from copy import deepcopy
 from collections import Counter
 from dataclasses import replace
@@ -1418,6 +1419,15 @@ class MainWindow(QMainWindow):
         help_menu.addAction(self._feedback_action)
         help_menu.addSeparator()
 
+        if sys.platform == "darwin":
+            for key, title in (("check", "检查更新…"), ("settings", "软件更新设置…")):
+                action = QAction(title, self)
+                action.setMenuRole(QAction.MenuRole.NoRole)
+                action.triggered.connect(lambda checked=False, k=key: self._request_update(k))
+                self._help_actions["update_" + key] = action
+                help_menu.addAction(action)
+            help_menu.addSeparator()
+
         about_action = QAction("关于 SproutGene(&A)...", self)
         about_action.triggered.connect(self._on_about)
         help_menu.addAction(about_action)
@@ -1441,6 +1451,13 @@ class MainWindow(QMainWindow):
     def _setup_status_bar(self):
         self._status_bar = self.statusBar()
         self._status_bar.showMessage("就绪")
+
+    def _request_update(self, key):
+        updater = self._window_group.updater
+        if updater is not None:
+            updater.request(settings=key == "settings")
+        else:
+            self._status_bar.showMessage("应用内更新仅适用于配置了更新服务的 Mac 安装版。", 5000)
 
     def _apply_saved_theme(self):
         """启动时恢复上次保存的主题偏好"""
@@ -2631,7 +2648,8 @@ class MainWindow(QMainWindow):
         return True
 
     def _schedule_session_checkpoint(self):
-        if (self._recovery_enabled and not self._switching_session
+        if (self._recovery_enabled and not self._window_group.update_locked
+                and not self._window_group.update_handoff and not self._switching_session
                 and not self._recovery_pending and not self._restoring_session
                 and not self._window_group.busy and not any(w._recovery_pending or w._restoring_session for w in self._window_group.windows)):
             if self._sessions:
@@ -3100,6 +3118,9 @@ class MainWindow(QMainWindow):
         return bool(running)
 
     def closeEvent(self, event):
+        if self._window_group.update_locked:
+            event.ignore()
+            return
         if self._has_running_primer3_tasks(cancel=True):
             event.ignore()
             return

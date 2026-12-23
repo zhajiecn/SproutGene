@@ -7,6 +7,9 @@ from sproutgene.core import session_recovery
 
 class WindowGroup:
     def __init__(self):
+        self.updater = None
+        self.update_locked = False
+        self.update_handoff = False
         self.windows=[]
         self.active=None
         self.busy=False
@@ -42,7 +45,7 @@ class WindowGroup:
     def _check_transition(self):
         if any(w._save_in_progress for w in self.windows):
             raise ValueError('保存任务仍在运行，请等待完成后再移动/合并')
-        if self.busy or QApplication.activeModalWidget() is not None:
+        if self.busy or self.update_locked or self.update_handoff or QApplication.activeModalWidget() is not None:
             raise ValueError('当前有窗口操作或模态对话框，请先完成或取消')
         if any(w._has_running_consensus_tasks() for w in self.windows):
             raise ValueError('共识任务仍在运行；请等待或取消后再移动/合并')
@@ -132,6 +135,10 @@ class WindowGroup:
         return True
 
     def close_window(self,w,*,prompt=True):
+        if self.update_locked:
+            return False
+        if self.update_handoff:
+            return True
         if self.busy:return False
         if any(other._save_in_progress for other in self.windows):return False
         if w._has_running_consensus_tasks(cancel=True):return False
@@ -156,10 +163,20 @@ class WindowGroup:
 
     def remove(self,w):
         if w in self.windows:self.windows.remove(w)
+        if not self.windows and self.updater:
+            self.updater.stop()
         if self.active is w:self.active=self.windows[0] if self.windows else None
         self.refresh_actions()
 
     def quit_all(self):
+        if self.update_locked:
+            return False
+        if self.update_handoff:
+            # All windows have already passed the atomic update preflight.
+            for w in list(self.windows):
+                w._group_closing = True
+                w.close()
+            return not self.windows
         if self.busy:return False
         if any(w._save_in_progress for w in self.windows):return False
         if any(w._has_running_consensus_tasks(cancel=True) for w in self.windows):return False

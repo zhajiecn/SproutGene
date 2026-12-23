@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "product": "SproutGene",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "license": "GPL-3.0-only",
   "license_scope": "GPL-3.0-only covers SproutGene's own code and documentation. Third-party materials and separately licensed components retain their licenses.",
   "public_copyright_holder": "Jie Zha",
@@ -81,7 +81,9 @@
     "sproutgene/platform/__init__.py",
     "sproutgene/platform/gui_gc.py",
     "sproutgene/platform/macos_accessibility.py",
+    "sproutgene/platform/macos_updater.py",
     "sproutgene/platform/native/macos_accessibility_guard.m",
+    "sproutgene/platform/native/macos_updater.m",
     "sproutgene/primer.py",
     "sproutgene/ui/__init__.py",
     "sproutgene/ui/about_dialog.py",
@@ -135,6 +137,9 @@
     "sproutgene/ui/third_party_notices.py",
     "sproutgene/ui/tm_conditions_dialog.py",
     "sproutgene/ui/trace_view.py",
+    "sproutgene/ui/update_controller.py",
+    "sproutgene/ui/update_dialog.py",
+    "sproutgene/ui/update_safety.py",
     "sproutgene/ui/viewer_style.py",
     "sproutgene/ui/welcome.py",
     "sproutgene/ui/window_group.py",
@@ -216,6 +221,11 @@
       "component": "Any previously lawfully acquired GPL or other licensed copies and others' later contributions",
       "license": "License originally applicable to those copies/contributions",
       "rights": "No retroactive withdrawal, mandatory relicensing or claim of others' contributions."
+    },
+    {
+      "component": "Sparkle 2.11.1 and bundled dependencies",
+      "license": "MIT and original component terms in Sparkle-2.11.1/LICENSE.txt",
+      "rights": "Upstream framework and tools retain their original licenses. The application bridge is separate."
     }
   ],
   "source_and_notice_delivery": "See CM4/OVERVIEW.md and the applicable component notices for corresponding source and other binary distribution materials."

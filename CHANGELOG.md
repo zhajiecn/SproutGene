@@ -3,6 +3,13 @@
 This log starts with the 0.2.6 source snapshot. Version numbers identify
 the application code. See the release page for publication time and tested systems.
 
+## 0.3.1 — macOS update preview · 2026-12-23
+
+- Optional daily checks and manual update controls in Help for configured Mac builds.
+- Save affected projects across windows, wait for active tasks, then confirm installation and relaunch.
+- Verify full disk images and signed, app-specific feeds with Sparkle 2.11.1.
+- Install the first updater-enabled build manually. Source builds remain usable offline.
+
 ## 0.3.0 — Workspace and stability preview · 2026-12-19
 
 - Open recent files on the welcome screen. Use focus mode, improved theme

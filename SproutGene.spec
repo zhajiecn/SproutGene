@@ -57,6 +57,7 @@ if sys.platform == "darwin":
 
 # The standalone engine is supplied as a separate directory. Its three programs
 # only depend on macOS system libraries; no Primer3 library enters the host.
+from sproutgene import __version__
 from sproutgene.core.primer3_engine import bundled_engine_config, inspect_engine
 engine = inspect_engine(bundled_engine_config())
 engine_datas = [(str(engine.directory / name), "primer3_engine/" + str(Path(name).parent))
@@ -177,8 +178,8 @@ app = BUNDLE(
     info_plist={
         "CFBundleName": "SproutGene",
         "CFBundleDisplayName": "SproutGene",
-        "CFBundleShortVersionString": "0.3.0",
-        "CFBundleVersion": "0.3.0",
+        "CFBundleShortVersionString": __version__,
+        "CFBundleVersion": __version__,
         "CFBundleExecutable": "SproutGene",
         "CFBundlePackageType": "APPL",
         "NSHighResolutionCapable": True,

@@ -4,6 +4,8 @@
 
 ## 在应用中查看
 
+- Mac 更新组件使用 Sparkle 2.11.1。搜索 Sparkle-2.11.1/LICENSE.txt 可查阅完整上游声明，含 bsdiff、sais-lite、Ed25519 和 SUSignatureVerifier。第三方材料包提供固定版本 SDK 和摘要。
+
 - Qt / PySide / shiboken：第二项 Qt 通知、Qt 完整许可证和第三方通知；选用许可及替换边界见库替换指南。实际使用 LGPL 可选组件，动态链接本身不等于履约完成。
 - Primer3：独立命令行引擎通知与完整 GPL 原文。引擎仍为 GPL 软件；独立进程和通用协议不自动决定主程序的法律性质，不能将其标作去 GPL 的引擎。
 - HTML 导入：自研标准库文本转换；保留 MIT SnapGeneReader 来源、版权和完整许可。正式交付的生产依赖及包内实物须不含原 html2text 和旧 snapgene_reader 包。
@@ -22,7 +24,7 @@
 
 - SproutGene-QtCorrespondingSource-6.11.1/：固定 Qt / PySide / shiboken 源码归档、补丁、构建和替换说明、清单。
 - SproutGene-Primer3EngineSource-2.6.1-sgcli1-2195aae4461b-notice03/：独立 GPL 引擎的完整源码、协议、补丁、构建和重建证据。源码交付边界不包含主程序自研代码。
-- SproutGene-ThirdPartyMaterials-0.3.0/：此 CM4 原始通知树、未修改的 certifi 2026.7.22 完整 MPL 源码及交付清单。
+- SproutGene-ThirdPartyMaterials-0.3.1/：此 CM4 原始通知树、未修改的 certifi 2026.7.22 完整 MPL 源码及交付清单。
 - SproutGene-GNURuntimeSource-13.4.0-arm64-sonoma/：GCC 13.4.0 完整官方源码、与实际运行库对应的固定 Homebrew 配方和 Darwin 补丁、完整许可、构建及 libquadmath 替换说明。当前已确认官方 bottle 与实际运行库的 UUID 和全部 arm64 文件段一致；该新材料及替换验收仍在形成，须以最终交付清单和验收记录确认，不能把本索引当作已完成验证。
 
 ## 发布边界
