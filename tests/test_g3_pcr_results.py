@@ -307,23 +307,26 @@ def test_main_dialog_cancel_does_not_backfill_and_product_open_keeps_dirty_sourc
     def cancelled(d):
         d._primer_f_input.setText(str(rec.seq[100:120]));d._primer_r_input.setText(rc(str(rec.seq[300:320])))
         d._run();return QDialog.DialogCode.Rejected
-    monkeypatch.setattr(PCRDialog,'exec',cancelled)
-    w._on_pcr();assert w._record.features==original.features and not w._is_modified()
+    dialog = w._on_pcr()
+    dialog.done(cancelled(dialog))
+    assert w._record.features==original.features and not w._is_modified()
     path=tmp_path/'saved.sgene'
     def saved(d):
         d._primer_f_input.setText(str(rec.seq[100:120]));d._primer_r_input.setText(rc(str(rec.seq[300:320])))
         d._run();save_product(d._report,0,str(path));d._open_product_path=str(path)
         return QDialog.DialogCode.Accepted
-    monkeypatch.setattr(PCRDialog,'exec',saved)
+    def open_saved():
+        dialog = w._on_pcr()
+        dialog.done(saved(dialog))
     w._saved_sequence='different';assert w._is_modified()
     monkeypatch.setattr(QMessageBox,'question',lambda *a,**kw:QMessageBox.StandardButton.Cancel)
-    w._on_pcr()
+    open_saved()
     assert w._current_file==str(path) and not w._is_modified() and path.exists()
     assert len(w._sessions)==2
     w._document_tabs.setCurrentIndex(0)
     assert w._current_file==str(source) and w._is_modified()
     monkeypatch.setattr(QMessageBox,'question',lambda *a,**kw:QMessageBox.StandardButton.Discard)
-    w._on_pcr();assert w._current_file==str(path) and not w._is_modified()
+    open_saved();assert w._current_file==str(path) and not w._is_modified()
     assert 'PCR 来源' in w._info_view.toPlainText()
     assert w._record.annotations['topology']=='linear'
     assert w._sequence_search_action.isEnabled()

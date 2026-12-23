@@ -21,6 +21,8 @@ from sproutgene.ui.primer3_worker import Primer3Worker, gui_engine_config
 
 
 class PrimerDesignDialog(QDialog):
+    table_type = PrimerResultTable
+
     def __init__(self, parent=None, template_seq: str = "", *, engine_config=None,
                  context_provider=None, source_context=None, allow_backfill=True):
         super().__init__(parent)
@@ -86,7 +88,7 @@ class PrimerDesignDialog(QDialog):
         row.addWidget(self._num_return)
         row.addStretch()
         layout.addWidget(parameters)
-        self._result_table = PrimerResultTable(self)
+        self._result_table = self.table_type(self)
         tools = QHBoxLayout()
         self._result_count = QLabel("候选结果")
         tools.addWidget(self._result_count)
@@ -149,6 +151,7 @@ class PrimerDesignDialog(QDialog):
         row = QHBoxLayout()
         row.addStretch()
         row.addWidget(self._backfill_btn)
+        self._commit_row = row
         layout.addLayout(row)
         row = QHBoxLayout()
         self._status = QLabel("就绪")
@@ -288,11 +291,14 @@ class PrimerDesignDialog(QDialog):
             self._notice("结果或选区已变化，请重新导出")
             return
         try:
-            write_csv(path, rows)
+            self._write_rows(path, rows)
         except (OSError, ValueError, TypeError) as exc:
             QMessageBox.warning(self, "CSV 导出失败", f"{exc}\n请检查文件或另选保存位置。")
             return
         self._notice(f"已导出 {len(rows)} 行")
+
+    def _write_rows(self, path, rows):
+        write_csv(path, rows)
 
     def _notice(self, text):
         self._result_count.setText(text)
@@ -314,9 +320,12 @@ class PrimerDesignDialog(QDialog):
             return
         rows = [self._rows[i] for i in indices]
         headers = self._result_table.HEADERS if header else ()
-        text = clipboard_text(rows, headers=headers, column=column)
+        text = self._clipboard(rows, headers, column)
         QApplication.clipboard().setText(text)
         self._notice("已复制单元格" if cell is not None else f"已复制 {len(rows)} 行")
+
+    def _clipboard(self, rows, headers, column):
+        return clipboard_text(rows, headers=headers, column=column)
 
     def _add_copy_actions(self, menu):
         n = len(self._result_table.selected_rows())
@@ -425,6 +434,15 @@ class PrimerDesignDialog(QDialog):
         self._progress.setRange(0, 0 if busy else 1)
         self._refresh_actions()
 
+    def _operation(self, template):
+        from sproutgene.core.primer3_service import build_design_request, design
+        request = build_design_request(template, profile="gui",
+            product_min=self._product_min.value(), product_max=self._product_max.value(),
+            num_return=self._num_return.value())
+        config = self._engine_config
+        return lambda token, progress: design(request, engine_config=config,
+                                             cancellation_token=token, progress=progress)
+
     def _run(self):
         if self.running:
             return
@@ -437,18 +455,12 @@ class PrimerDesignDialog(QDialog):
             QMessageBox.warning(self, "引物设计", "请提供至少 50 bp 的模板序列")
             return
         try:
-            from sproutgene.core.primer3_service import build_design_request, design
-            request = build_design_request(template, profile="gui",
-                product_min=self._product_min.value(), product_max=self._product_max.value(),
-                num_return=self._num_return.value())
+            operation = self._operation(template)
         except Exception as exc:
             self._status.setText(f"参数无效：{exc}")
             QMessageBox.warning(self, "引物设计", str(exc))
             return
         context = self._fingerprint()
-        def operation(token, progress):
-            return design(request, engine_config=self._engine_config,
-                          cancellation_token=token, progress=progress)
         worker = Primer3Worker(operation, context=context, parent=self)
         self._worker = worker
         worker.phase.connect(self._phase)
@@ -508,13 +520,13 @@ class PrimerDesignDialog(QDialog):
         provenance["source_document"] = deepcopy(self._source_context)
         rows = tuple(ResultRow.from_result(results, i) for i in range(count))
         for i, row in enumerate(rows):
-            items = row.cells()
+            items = self._cells(row)
             for column, text in enumerate(items):
                 cell = QTableWidgetItem(text)
                 cell.setFont(mono_font(12))
                 cell.setToolTip(text)
                 self._result_table.setItem(i, column, cell)
-            self._row_data[i] = self._build_backfill(i, results, result.request.template, provenance=provenance)
+            self._row_data[i] = self._candidate_data(i, result, provenance)
         self._rows = rows
         self._refresh_actions()
         if count:
@@ -526,6 +538,12 @@ class PrimerDesignDialog(QDialog):
         self._metadata.setText(
             f"本地 Primer3；候选范围为设置的返回数量。{explanation}" + (f"\n警告：{warnings}" if warnings else ""))
         self._metadata.setToolTip(json.dumps(provenance, ensure_ascii=False, indent=2))
+
+    def _cells(self, row):
+        return row.cells()
+
+    def _candidate_data(self, index, result, provenance):
+        return self._build_backfill(index, result.raw, result.request.template, provenance=provenance)
 
     @staticmethod
     def _build_backfill(i: int, results: dict, template: str, *, provenance=None):

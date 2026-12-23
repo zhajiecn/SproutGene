@@ -142,6 +142,12 @@ class PCRDialog(QDialog):
         self._status.setText('输入或条件已变化，旧结果已清除；请重新运行。')
         self._refresh_actions()
 
+    def refresh_source(self):
+        if self._report and self._selected_index is not None:
+            self._select_product(self._model.index(self._selected_index))
+        else:
+            self._refresh_actions()
+
     def _refresh_actions(self):
         running=self._worker is not None and not self._worker._ui_completed
         valid=self._report is not None and self._selected_index is not None and not running and not self._closing
@@ -221,8 +227,10 @@ class PCRDialog(QDialog):
                 f'{p.forward.input_name} → {p.forward.coordinate_label(len(report.template.sequence))} / '
                 f'{p.reverse.input_name} ← {p.reverse.coordinate_label(len(report.template.sequence))}' for p in report.products]
         self._model.set_entries(labels)
-        if report.products:self._products.setCurrentIndex(self._model.index(0))
-        else:self._result_view.setPlainText(report.message)
+        if len(report.products) == 1:
+            self._products.setCurrentIndex(self._model.index(0))
+        else:
+            self._result_view.setPlainText(report.message)
         self._refresh_actions()
 
     def _select_product(self,index,previous=None):

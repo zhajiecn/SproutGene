@@ -91,3 +91,9 @@ class PrimerResultTable(QTableWidget):
             flags = QItemSelectionModel.SelectionFlag
             self.selectionModel().setCurrentIndex(index, flags.ClearAndSelect | flags.Rows)
         return index
+
+
+class FlankResultTable(PrimerResultTable):
+    HEADERS = PrimerResultTable.HEADERS + ("正向位置", "反向位置", "间隔 F/R (bp)", "母分子模拟", "空载体")
+    WIDTHS = PrimerResultTable.WIDTHS + (135, 135, 118, 162, 114)
+    WIDTH_KEY = "primerDesign/flanking/widths/v1"

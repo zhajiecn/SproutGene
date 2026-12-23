@@ -279,6 +279,7 @@ class PlasmidView(QGraphicsView):
         self._selected_enzyme_names: set[str] = set()
         self._display_options = PlasmidDisplayOptions()
         self._display_stats: dict = {}
+        self._primer_preview = None
         self._region_item = None
         self._search_region_item = None
         self._search_match: SequenceSearchMatch | None = None
@@ -450,6 +451,7 @@ class PlasmidView(QGraphicsView):
         seq_length, features, enzymes, name, seq = self._last
         # clear() 会销毁场景内图元；先丢弃旧选区引用，避免重绘后访问
         # 已被 Qt 删除的 QGraphicsItem（N10 编辑刷新会触发此路径）。
+        self._primer_preview = None
         self._region_item = None
         self._search_region_item = None
         self._region_drag_item = None
@@ -513,6 +515,28 @@ class PlasmidView(QGraphicsView):
         if not match.wraps_origin:
             return ((match.start, match.end),)
         return ((match.start, self._seq_length), (0, match.end))
+
+    def preview_primers(self, locations=()):
+        """Transient product and binding arcs, separate from DNA selection and export."""
+        if getattr(self, "_primer_preview", None):
+            self._scene.removeItem(self._primer_preview)
+            self._primer_preview = None
+        if not locations or not self._seq_length:
+            return
+        group = QGraphicsItemGroup()
+        for ranges, color, offset in zip(locations, ("#5195d7", "#00806e", "#c94661"), (15, 23, 23)):
+            for a, b in ranges:
+                path = self._band_path(a, min(359.9, (b-a) * 360 / self._seq_length),
+                                       self._index_radius + offset, self._index_radius + offset - 6)
+                item = QGraphicsPathItem(path)
+                item.setBrush(QColor(color))
+                item.setPen(QPen(Qt.PenStyle.NoPen))
+                item.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+                group.addToGroup(item)
+        group.setZValue(70)
+        group.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self._scene.addItem(group)
+        self._primer_preview = group
 
     def _draw_search_match(self):
         """绘制当前检索命中；跨原点时按真实物理区间拆为两段但共用一个组。"""
