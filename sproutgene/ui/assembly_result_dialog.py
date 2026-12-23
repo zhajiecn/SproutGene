@@ -285,6 +285,10 @@ class AssemblyResultDialog(QDialog):
         if not Path(path).suffix:path+='.sgene'
         if Path(path).suffix.lower()!='.sgene':self._status.setText('请使用 .sgene 保存完整来源与注释。');return
         if source_file and Path(path).resolve()==Path(source_file).resolve():self._status.setText('请选择独立文件，不能覆盖当前项目。');return
+        from sproutgene.ui.tool_windows import target_is_open
+        if not self._source_valid() or target_is_open(self, path):
+            self._status.setText("来源已变化或目标项目正在使用，请核对来源并选择独立文件。")
+            return
         try:save_product(self._report,self._selected_index,path)
         except (ValueError,OSError) as exc:self._status.setText('保存失败：'+str(exc));return
         self._status.setText('所选方案已保存为独立项目。')

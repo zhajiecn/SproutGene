@@ -235,3 +235,16 @@ def test_manifest_resource_and_noncanonical_path_guards(tmp_path):
         "files": [{"path": "large", "sha256": "0" * 64, "size_bytes": large.stat().st_size}]}))
     with pytest.raises(Primer3EngineError, match="资源上限"):
         inspect_engine(EngineConfig(tmp_path))
+
+
+def test_flank_boundaries_are_checked_again_after_design():
+    request = build_design_request("A" * 100, product_min=50, product_max=100, target=(20, 60))
+    assert request.parameters["SEQUENCE_PRIMER_PAIR_OK_REGION_LIST"] == "0,20,80,20"
+    response = (valid_design(request).replace("0,4", "0,20").replace("7,4", "99,20")
+                .replace("ACGT", "A"*20).replace("GGTT", "T"*20)
+                .replace("PRODUCT_SIZE=8", "PRODUCT_SIZE=100"))
+    assert parse_design(response, request)["PRIMER_PAIR_0_PRODUCT_SIZE"] == 100
+    for side, start, base in (("LEFT", 0, "A"), ("RIGHT", 99, "T")):
+        overlap = response.replace(f"PRIMER_{side}_0={start},20", f"PRIMER_{side}_0={start},21")
+        with pytest.raises(Primer3IncompleteError, match="外侧"):
+            parse_design(overlap.replace(base*20, base*21), request)

@@ -49,13 +49,8 @@ def present(owner, key, create, finished=None):
                 dialog.setWindowTitle(dialog.windowTitle() + " · " + owner._display_name())
         def edited():
             dialog._tool_draft = True
-        for field in dialog.findChildren(QLineEdit):
-            if not field.isReadOnly():
-                field.textEdited.connect(edited)
-        for field in dialog.findChildren(QTextEdit) + dialog.findChildren(QPlainTextEdit):
-            if not field.isReadOnly():
-                field.document().modificationChanged.connect(
-                    lambda dirty: edited() if dirty else None)
+        if key not in ("help", "terms", "notices"):
+            watch_drafts(dialog, edited)
         dialog.setWindowModality(Qt.WindowModality.NonModal)
         close = QShortcut(QKeySequence("Ctrl+W"), dialog)
         close.activated.connect(dialog.close)
@@ -77,6 +72,22 @@ def present(owner, key, create, finished=None):
     dialog.raise_()
     dialog.activateWindow()
     return dialog
+
+
+def watch_drafts(dialog, edited):
+    for field in dialog.findChildren(QLineEdit):
+        if not field.isReadOnly():
+            field.textEdited.connect(edited)
+    for field in dialog.findChildren(QTextEdit) + dialog.findChildren(QPlainTextEdit):
+        if not field.isReadOnly():
+            field.document().modificationChanged.connect(
+                lambda dirty: edited() if dirty else None)
+
+
+def target_is_open(dialog, path):
+    group = getattr(dialog.parentWidget(), "_window_group", None)
+    return group is not None and group.find_path(path) is not None
+
 
 def auxiliary(parent, key, factory):
     """Place nested viewers under the document window, even if their opener closes."""

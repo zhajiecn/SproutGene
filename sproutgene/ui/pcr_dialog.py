@@ -280,6 +280,10 @@ class PCRDialog(QDialog):
         parent_current=getattr(self.parent(),'_current_file',None)
         if any(path and Path(filepath).resolve()==Path(path).resolve() for path in (self._source_file,parent_current)):
             QMessageBox.warning(self,'请选择独立文件','PCR 产物不能覆盖当前模板项目。');return
+        from sproutgene.ui.tool_windows import target_is_open
+        if not self._source_valid() or target_is_open(self, filepath):
+            self._status.setText("来源已变化或目标项目正在使用，请核对来源并选择独立文件。")
+            return
         try:save_product(self._report,self._selected_index,filepath)
         except (ValueError,OSError) as exc:
             self._status.setText('产物保存失败：'+str(exc));return

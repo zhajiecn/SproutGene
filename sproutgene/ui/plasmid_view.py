@@ -280,6 +280,7 @@ class PlasmidView(QGraphicsView):
         self._display_options = PlasmidDisplayOptions()
         self._display_stats: dict = {}
         self._primer_preview = None
+        self._preview_locations = ()
         self._region_item = None
         self._search_region_item = None
         self._search_match: SequenceSearchMatch | None = None
@@ -397,7 +398,9 @@ class PlasmidView(QGraphicsView):
         transform = self.transform()
         center = self.mapToScene(self.viewport().rect().center())
         zoom, rotation = self._zoom_factor, self._rotation_degrees
+        preview = self._preview_locations
         self._render()
+        self.preview_primers(preview)
         if manual:
             self.auto_fit = False
             self.setTransform(transform)
@@ -452,6 +455,7 @@ class PlasmidView(QGraphicsView):
         # clear() 会销毁场景内图元；先丢弃旧选区引用，避免重绘后访问
         # 已被 Qt 删除的 QGraphicsItem（N10 编辑刷新会触发此路径）。
         self._primer_preview = None
+        self._preview_locations = ()
         self._region_item = None
         self._search_region_item = None
         self._region_drag_item = None
@@ -518,7 +522,8 @@ class PlasmidView(QGraphicsView):
 
     def preview_primers(self, locations=()):
         """Transient product and binding arcs, separate from DNA selection and export."""
-        if getattr(self, "_primer_preview", None):
+        self._preview_locations = locations
+        if self._primer_preview is not None:
             self._scene.removeItem(self._primer_preview)
             self._primer_preview = None
         if not locations or not self._seq_length:

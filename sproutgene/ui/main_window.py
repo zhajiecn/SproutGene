@@ -2328,6 +2328,7 @@ class MainWindow(QMainWindow):
             self._apply_document_snapshot(session,before)
             raise
         session.undo_stack.record_applied(DocumentStateCommand(session,command.description,before,after))
+        self._refresh_tools()
         self._refresh_undo_redo_actions()
 
     def _apply_document_snapshot(self,session,snapshot):
@@ -4192,10 +4193,10 @@ class MainWindow(QMainWindow):
 
     def _product_tool(self, mode, factory, variant=None):
         source = DocumentSource.capture(self)
-        signature = self._feature_signature(self._record.features) if self._record else ()
+        signature = self._feature_signature(self._record.features, ignore_color=True) if self._record else ()
         def valid():
             return source.current(self) and signature == (
-                self._feature_signature(self._record.features) if self._record else ())
+                self._feature_signature(self._record.features, ignore_color=True) if self._record else ())
         def create():
             dialog = factory()
             dialog._source_valid = valid
@@ -4291,6 +4292,12 @@ class MainWindow(QMainWindow):
     def _open_pcr(self, pair, topology=None, *, auto_run=False):
         source = DocumentSource.capture(self)
         key = ("pcr", source, pair if auto_run else None, topology)
+        if auto_run:
+            # A simulation may have become an independent draft. Preserve its inputs.
+            index = 0
+            while key in self._tools and self._tools[key]._generation != self._tools[key]._initial_run:
+                index += 1
+                key = ("pcr", source, pair, topology, index)
         session = self._active_session
 
         def create():
@@ -4301,6 +4308,7 @@ class MainWindow(QMainWindow):
                 dialog._topology.setCurrentIndex(dialog._topology.findData(topology))
             if auto_run:
                 dialog._start()
+                dialog._initial_run = dialog._generation
             return dialog
 
         def complete(dialog, code):
@@ -5061,13 +5069,13 @@ class MainWindow(QMainWindow):
         }
 
         source = DocumentSource.capture(self)
-        signature = self._feature_signature(self._record.features)
+        signature = self._feature_signature(self._record.features, ignore_color=True)
 
         def create():
             dialog = LLMDesignDialog(self, plasmid_context=context,
                                      enzyme_data=deepcopy(enzymes), record=deepcopy(self._record))
             dialog.source_valid = lambda: (source.current(self)
-                and signature == self._feature_signature(self._record.features))
+                and signature == self._feature_signature(self._record.features, ignore_color=True))
             return dialog
 
         return present(self, ("llm", source, signature), create)

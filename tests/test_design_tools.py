@@ -106,7 +106,7 @@ def test_feature_colors_preserve_state(design_window, tmp_path):
     form.deleteLater()
 
 
-def test_design_flanks(design_window, tmp_path):
+def test_design_flanks(design_window, tmp_path, monkeypatch):
     w = design_window
     seq = str(w._record.seq)
     w._seq_view.set_selection(200, 800)
@@ -132,6 +132,22 @@ def test_design_flanks(design_window, tmp_path):
     settle(QApplication.instance(), lambda: sim._worker._ui_completed)
     assert sim._report.primers == (d._rows[0].forward, d._rows[0].reverse)
     assert len(sim._report.products[0].sequence) == 751
+    from PySide6.QtWidgets import QFileDialog
+    source = w._active_session
+    protected = tmp_path / "b.sgene"
+    before = protected.read_bytes()
+    assert w._open_file(str(protected))
+    w._activate_document(source)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a: (str(protected), ""))
+    sim._save(False)
+    assert "正在使用" in sim._status.text() and protected.read_bytes() == before
+    sim._primer_f_input.setText("ACGT")
+    d._simulate.click()
+    fresh = next(t for t in w._tools.values() if t not in (d, sim))
+    settle(QApplication.instance(), lambda: fresh._worker._ui_completed)
+    assert fresh._report.primers[0] == d._rows[0].forward
+    assert sim._primer_f_input.text() == "ACGT"
+    fresh.reject()
     sim.reject()
     assert d._backfill_btn.isEnabled()
     d._on_backfill()
@@ -259,3 +275,28 @@ def test_control_multi_products_do_not_backfill(design_window):
                                    target=window.target)
     _, rows = verify_candidates(window, design(request), None, CancellationToken(), lambda _: None)
     assert rows and all(row.mapped is None and "需核对" in row.details[3] for row in rows)
+
+
+def test_filtered_color_change_and_export(design_window, tmp_path, monkeypatch):
+    from PySide6.QtCore import Qt
+    from sproutgene.ui.map_export import export_map, MapExportOptions
+    w = design_window
+    seq = str(w._record.seq)
+    for name, start, end in (("same", 20, 60), ("other", 100, 180), ("same", 400, 820)):
+        w._add_plasmid_selection_feature(PlasmidSelection(start, end, len(seq), seq), name, "gene", 1)
+    browser = w._feature_browser
+    browser.search.setText("same")
+    browser.table.sortByColumn(3, Qt.SortOrder.DescendingOrder)
+    assert browser.proxy.rowCount() == 2
+    selected = []
+    monkeypatch.setattr(w, "_show_feature_context_menu", lambda obj, pos: selected.append(obj))
+    w._table_feature_menu(browser.table.visualRect(browser.proxy.index(0, 0)).center())
+    assert selected[0] is w._record.features[2]
+    before = w._feature_signature(w._record.features, ignore_color=True)
+    assert w._change_feature_color(selected[0], "#27BE89")
+    assert w._feature_signature(w._record.features, ignore_color=True) == before
+    assert "sg_color" not in w._record.features[0].qualifiers
+    assert browser.search.text() == "same" and browser.proxy.rowCount() == 2
+    path = tmp_path / "colored.svg"
+    export_map(w._plasmid_view, path, MapExportOptions("svg"))
+    assert "#27be89" in path.read_text().lower()

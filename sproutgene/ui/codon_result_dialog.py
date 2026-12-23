@@ -344,6 +344,10 @@ class CodonResultDialog(QDialog):
         if Path(path).suffix.lower() != ".sgene":
             self._status.setText("请使用 .sgene 保存完整来源和注释。")
             return
+        from sproutgene.ui.tool_windows import target_is_open
+        if not self._source_valid() or target_is_open(self, path):
+            self._status.setText("来源已变化或目标项目正在使用，请核对来源并选择独立文件。")
+            return
         try:
             save_product(self._report, self._selected_index, path)
         except (ValueError, OSError) as exc:

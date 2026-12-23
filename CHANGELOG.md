@@ -3,6 +3,12 @@
 This log starts with the 0.2.6 source snapshot. Version numbers identify
 the application code. See the release page for publication time and tested systems.
 
+## Unreleased — macOS local testing
+
+- Edit or restore each feature's color from the map, sequence track or feature table.
+- Design PCR primers outside a selected insert, preview binding sites and compare an optional control.
+- Keep the main window available during design, analysis and reference tasks. Check the source document again before writing results.
+
 ## 0.3.1 — macOS update preview · 2026-12-23
 
 - Optional daily checks and manual update controls in Help for configured Mac builds.
