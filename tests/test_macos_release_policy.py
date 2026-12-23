@@ -8,7 +8,7 @@ from tests.test_readline_packaging import inspector, synthetic_bundle
 from sproutgene.platform import macos_updater as app
 
 
-@pytest.mark.parametrize("version", ["0.3.2", "0.3.10", "1.0.0"])
+@pytest.mark.parametrize("version", ["0.3.3", "0.3.10", "1.0.0"])
 def test_future_build_never_started(tmp_path, monkeypatch, version):
     module = inspector()
     bundle, _, _, calls = synthetic_bundle(module, tmp_path, monkeypatch, version)

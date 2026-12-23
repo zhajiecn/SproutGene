@@ -29,7 +29,7 @@ R="$OUT/release-env/bin/python"
 python scripts/build_macos_updater.py --sdk "$SDK" --output "$OUT/build"
 APP="$OUT/build/dist/SproutGene.app"
 python scripts/validate_macos_bundle.py "$APP" --report "$OUT/validation.json"
-"$R" scripts/build_macos_dmg.py --app "$APP" --output "$OUT/assets/SproutGene-0.3.1-macOS-arm64.dmg"
+"$R" scripts/build_macos_dmg.py --app "$APP" --output "$OUT/assets/SproutGene-0.3.2-macOS-arm64.dmg"
 "$R" scripts/package_macos_assets.py --assets "$OUT/assets" --previous "$PRIOR" --sparkle "$ARCHIVE"
 (cd "$OUT/assets" && shasum -a 256 -c SHA256SUMS.txt)
 ```
@@ -40,13 +40,13 @@ python scripts/validate_macos_bundle.py "$APP" --report "$OUT/validation.json"
 
 ## 4. 签名与部署
 
-1. 核对四份附件，手动检查应用内升级、离线启动、取消、恢复和回退。确认发布许可后从同一提交创建 v0.3.1 预发布，上传 DMG、Source.tar.gz、ThirdPartyMaterials.tar.gz 和 SHA256SUMS.txt。禁止夹带私钥、内部材料或项目数据。公开后重新匿名下载核对。
+1. 核对四份附件，手动检查应用内升级、离线启动、取消、恢复和回退。确认发布许可后从同一提交创建 v0.3.2 预发布，上传 DMG、Source.tar.gz、ThirdPartyMaterials.tar.gz 和 SHA256SUMS.txt。禁止夹带私钥、内部材料或项目数据。公开后重新匿名下载核对。
 2. 在 OUT/notes.txt 写入不超过 1200 字的中文纯文本说明，不含链接和 HTML。按 [Sparkle 发布指南](https://sparkle-project.org/documentation/publishing/) 使用固定工具依次签署 DMG 和最终 XML。生产签名前程序通过匿名 HTTPS 复核四份公开附件。安装包已发布而订阅未更新期间保留手动安装入口。
 
 ```sh
 "$R" scripts/release_macos_update.py sign --assets "$OUT/assets" --sdk "$SDK" --notes "$OUT/notes.txt" --xml "$OUT/appcast.xml"
 "$R" scripts/release_macos_update.py verify --assets "$OUT/assets" --xml "$OUT/appcast.xml"
-"$R" scripts/release_macos_update.py stage --xml "$OUT/appcast.xml" --pages "$OUT/site" --first
+"$R" scripts/release_macos_update.py stage --xml "$OUT/appcast.xml" --pages "$OUT/site"
 ```
 
 预演时 sign 追加 `--test-public "$TEST_PUB" --test-key "$TEST_KEY"`，verify 追加 `--test-public "$TEST_PUB"`，stage 追加 `--test-public "$TEST_PUB" --assets "$OUT/assets"`。预演跳过公网步骤，输出仅供内部检查。

@@ -3,7 +3,7 @@
 This log starts with the 0.2.6 source snapshot. Version numbers identify
 the application code. See the release page for publication time and tested systems.
 
-## Unreleased — macOS local testing
+## 0.3.2 — macOS preview · 2026-12-24
 
 - Edit or restore each feature's color from the map, sequence track or feature table.
 - Design PCR primers outside a selected insert, preview binding sites and compare an optional control.

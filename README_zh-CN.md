@@ -8,13 +8,13 @@
 
 SproutGene 是一款基于 Python 和 PySide6 的桌面序列编辑与分析软件。可以在质粒图谱和序列视图之间同步查看选区、编辑注释、比较序列，并将项目保存为 `.sgene`。同一套核心功能也提供 Python 接口。
 
-**0.3.1 新功能**　Mac 安装版可在帮助菜单启用每日检查或手动检查。0.3.0 用户需先手动安装首个带更新器的版本。下方源码构建默认保留手动安装方式。[更新与发布手册](docs/macos-updates.md)
+**0.3.2 新功能**　可修改和恢复单个特征的颜色，框选插入片段后设计两侧 PCR 引物，并在工具窗口打开时继续操作主窗口。0.3.1 安装版可从“帮助 → 检查更新…”升级。0.3.0 用户请手动安装。[更新与发布手册](docs/macos-updates.md)
 
-**0.3.1 · 公开预览版** · Apple Silicon · 最低系统目标 macOS 15.0 · [GPL-3.0-only](LICENSE)
+**0.3.2 · 公开预览版** · Apple Silicon · 最低系统目标 macOS 15.0 · [GPL-3.0-only](LICENSE)
 
-[下载 macOS 公开预览版](https://github.com/zhajiecn/SproutGene/releases/tag/v0.3.1) · [安装帮助](docs/install-macos-zh-CN.md)
+[下载 macOS 公开预览版](https://github.com/zhajiecn/SproutGene/releases/tag/v0.3.2) · [安装帮助](docs/install-macos-zh-CN.md)
 
-请在 Assets 中下载 **SproutGene-0.3.1-macOS-arm64.dmg**，已包含 Python。应用使用本地临时签名，未使用 Apple Developer ID 签名，未经 Apple 公证，首次打开可能受阻。界面和离线帮助为中文。下方保留源码运行说明。
+请在 Assets 中下载 **SproutGene-0.3.2-macOS-arm64.dmg**，已包含 Python。应用使用本地临时签名，未使用 Apple Developer ID 签名，未经 Apple 公证，首次打开可能受阻。界面和离线帮助为中文。下方保留源码运行说明。
 
 **0.3.0 更新**　欢迎页提供常用入口。特征表支持搜索、排序和跨视图定位。引物结果表可调整列宽、复制单元格或多行，并将选中行或全部结果导出为 CSV。
 
@@ -99,6 +99,6 @@ python scripts/validate_macos_bundle.py --manual .local/build/dist/SproutGene.ap
 
 如果在研究中使用了 SproutGene，欢迎在论文中注明实际使用的版本。可通过 [CITATION.cff](CITATION.cff) 获取引用信息。
 
-> Zha, J. *SproutGene* (version 0.3.1) [Computer software].
+> Zha, J. *SproutGene* (version 0.3.2) [Computer software].
 
 Copyright © 2026 Jie Zha。SproutGene 自有代码和文档采用 [GNU 通用公共许可证第 3 版](LICENSE)（仅限第 3 版，`GPL-3.0-only`），不提供担保。第三方作品保留各自的许可与版权声明。[独立 Primer3 引擎](third_party/primer3_engine/NOTICE.md)按 GPL-3.0-or-later 分发。详见[许可范围](sproutgene/ui/license_assets/Application/LICENSE_SCOPE.json)、[使用说明](USER_AGREEMENT.md)和[第三方材料索引](sproutgene/ui/license_assets/CM4/OVERVIEW.md)。

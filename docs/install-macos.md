@@ -1,4 +1,4 @@
-# Install the SproutGene 0.3.1 public preview
+# Install the SproutGene 0.3.2 public preview
 
 [简体中文](install-macos-zh-CN.md) · [Project home](../README.md)
 
@@ -8,13 +8,13 @@
 
 ## 1. Choose and verify the download
 
-Find v0.3.1 under [Releases](https://github.com/zhajiecn/SproutGene/releases/tag/v0.3.1). Confirm the repository is `zhajiecn/SproutGene`. Expand **Assets** and select **SproutGene-0.3.1-macOS-arm64.dmg**. The source and third-party archives are provided for developers and license review.
+Find v0.3.2 under [Releases](https://github.com/zhajiecn/SproutGene/releases/tag/v0.3.2). Confirm the repository is `zhajiecn/SproutGene`. Expand **Assets** and select **SproutGene-0.3.2-macOS-arm64.dmg**. The source and third-party archives are provided for developers and license review.
 
 If you saved the DMG in Downloads, open Terminal and run these commands.
 
 ```sh
 cd ~/Downloads
-shasum -a 256 SproutGene-0.3.1-macOS-arm64.dmg
+shasum -a 256 SproutGene-0.3.2-macOS-arm64.dmg
 ```
 
 Compare all 64 characters with the DMG entry in SHA256SUMS.txt from the same release.
@@ -42,6 +42,6 @@ Before replacing an earlier preview, back up projects and quit the app. Keep a r
 
 ## Updates and offline installation
 
-Install 0.3.1 manually if upgrading from 0.3.0. Then open Help → 检查更新… to check now, or Help → 软件更新设置… to disable daily checks. A check contacts GitHub. Save your projects and export temporary results before confirming download and relaunch. Wait for active tasks, then review the restored windows.
+The 0.3.1 Mac release can check for updates directly. Install 0.3.2 manually if upgrading from 0.3.0. Then open Help → 检查更新… to check now, or Help → 软件更新设置… to disable daily checks. A check contacts GitHub. Save your projects and export temporary results before confirming download and relaunch. Wait for active tasks, then review the restored windows.
 
 For offline use, transfer the DMG and SHA256SUMS.txt from the official release using a trusted device. Verify the exact versioned filename and checksum before opening it. Back up the previous app and projects, quit, then replace only the app. If verification fails, stop. If startup fails, restore a verified older app and test with project copies. See the [maintainer guide](macos-updates.md).

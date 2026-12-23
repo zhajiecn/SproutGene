@@ -1,4 +1,4 @@
-# 安装 SproutGene 0.3.1 公开预览版
+# 安装 SproutGene 0.3.2 公开预览版
 
 [English](install-macos.md) · [中文主页](../README_zh-CN.md)
 
@@ -8,13 +8,13 @@
 
 ## 1. 下载并校验
 
-在[版本列表](https://github.com/zhajiecn/SproutGene/releases/tag/v0.3.1)中找到 v0.3.1，确认仓库是 `zhajiecn/SproutGene`。展开 **Assets**，选择 **SproutGene-0.3.1-macOS-arm64.dmg**。文件名以 Source 开头的下载项是源码。第三方材料包供查看组件来源与许可证。
+在[版本列表](https://github.com/zhajiecn/SproutGene/releases/tag/v0.3.2)中找到 v0.3.2，确认仓库是 `zhajiecn/SproutGene`。展开 **Assets**，选择 **SproutGene-0.3.2-macOS-arm64.dmg**。文件名以 Source 开头的下载项是源码。第三方材料包供查看组件来源与许可证。
 
 如果文件在“下载”中，打开“终端”运行以下两行。
 
 ```sh
 cd ~/Downloads
-shasum -a 256 SproutGene-0.3.1-macOS-arm64.dmg
+shasum -a 256 SproutGene-0.3.2-macOS-arm64.dmg
 ```
 
 请在同一版本页下载 SHA256SUMS.txt，逐字核对 DMG 对应的 64 位摘要。
@@ -42,6 +42,6 @@ shasum -a 256 SproutGene-0.3.1-macOS-arm64.dmg
 
 ## 更新与离线安装
 
-从 0.3.0 升级时，请先手动安装一次 0.3.1。之后可在“帮助 → 检查更新…”主动检查，在“帮助 → 软件更新设置…”关闭每日检查。检查会联系 GitHub。确认下载和重启前，等现有任务结束，导出临时结果并保存项目。重启后核对恢复的窗口。
+0.3.1 安装版可直接检查更新。从 0.3.0 升级时，请先手动安装一次 0.3.2。之后可在“帮助 → 检查更新…”主动检查，在“帮助 → 软件更新设置…”关闭每日检查。检查会联系 GitHub。确认下载和重启前，等现有任务结束，导出临时结果并保存项目。重启后核对恢复的窗口。
 
 离线用户可用可信设备从同一官方版本取得 DMG 和 SHA256SUMS.txt，转移后按实际版本文件名核对摘要。先备份应用和项目，退出后只替换应用。验证失败请停止安装。不能启动时恢复已核对的旧版，用项目副本验证。详见[更新操作手册](macos-updates.md)。

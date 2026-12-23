@@ -616,7 +616,7 @@ def run_diagnostic(executable, argument, report, *, timeout, env):
 
 # Explicit capability levels. Bumping the SDK version never adds a runnable build.
 DIAGNOSTICS = {"0.2.2": 1, "0.2.3": 2, "0.2.4": 3, "0.2.5": 4, "0.2.6": 4,
-               "0.3.0": 4, "0.3.1": 5}
+               "0.3.0": 4, "0.3.1": 5, "0.3.2": 5}
 
 
 def arm64_inventory(physical, updater):
