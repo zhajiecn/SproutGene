@@ -7,6 +7,9 @@ from sproutgene.core import session_recovery
 
 class WindowGroup:
     def __init__(self):
+        # Shared document guards. Windows has no in-app installer handoff.
+        self.update_locked = False
+        self.update_handoff = False
         self.windows=[]
         self.active=None
         self.busy=False

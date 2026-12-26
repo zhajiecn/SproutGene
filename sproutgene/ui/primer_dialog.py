@@ -28,6 +28,10 @@ class PrimerDesignDialog(QDialog):
         self._context_provider = context_provider or (lambda: None)
         self._source_context = deepcopy(source_context or {})
         self._allow_backfill = allow_backfill
+        self._source_valid = lambda: True
+        self._commit = None
+        self._selection_provider = None
+        self._written = set()
         self._original_template = "".join(template_seq.split()).upper()
         self._result = None
         self._row_data = {}
@@ -43,6 +47,17 @@ class PrimerDesignDialog(QDialog):
         self.resize(min(1040, available.width() - 40), min(730, available.height() - 64))
         layout = QVBoxLayout(self)
         layout.setSpacing(8)
+        self._source_label = QLabel()
+        self._source_label.setTextFormat(Qt.TextFormat.PlainText)
+        self._source_label.setWordWrap(True)
+        self._source_label.hide()
+        self._use_selection = QPushButton("使用当前选区")
+        self._use_selection.hide()
+        self._use_selection.clicked.connect(self._replace_selection)
+        source_row = QHBoxLayout()
+        source_row.addWidget(self._source_label, 1)
+        source_row.addWidget(self._use_selection)
+        layout.addLayout(source_row)
         template_group = QGroupBox("模板序列")
         template_layout = QVBoxLayout(template_group)
         self._template_input = QTextEdit()
@@ -165,6 +180,43 @@ class PrimerDesignDialog(QDialog):
 
         self._refresh_actions()
 
+    def bind_document(self, name, valid, commit, selection_provider, selection):
+        self._document_name = name
+        self._source_valid = valid
+        self._commit = commit
+        self._selection_provider = selection_provider
+        self._selection = selection
+        self._use_selection.setVisible(selection_provider is not None)
+        self._source_label.show()
+        self.setWindowTitle(("选区内引物设计" if selection else "引物设计") + " · " + name)
+        self.refresh_source()
+
+    def refresh_source(self):
+        if self._commit is None:
+            return
+        active = self._source_valid()
+        self._use_selection.setEnabled(active and not self.running)
+        label = self._document_name
+        if self._selection:
+            label += f"  ·  {self._selection.coordinate_preview}（{self._selection.length:,} bp）"
+        if not active:
+            label += "  ·  只读，来源未激活或已变化"
+        self._source_label.setText(label)
+        self._refresh_actions()
+
+    def _replace_selection(self):
+        if not self._source_valid() or self.running:
+            return
+        selected = self._selection_provider()
+        if not selected:
+            self._status.setText("请先在来源文档中框选区域")
+            return
+        self._selection = selected
+        self._source_context["source_ranges"] = [list(r) for r in selected.ranges]
+        self._input_changed()
+        self._template_input.setPlainText(selected.sequence_5_to_3)
+        self.refresh_source()
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self._width_btn.setVisible(self.width() >= 720)
@@ -183,6 +235,10 @@ class PrimerDesignDialog(QDialog):
         self._backfill_btn.setEnabled(valid and self._can_backfill() and selected <= 1)
         if not self._allow_backfill:
             reason = "选区模板使用局部坐标，可复制或导出，不能直接回填到母分子"
+        elif not self._source_valid():
+            reason = "请切回原文档并核对来源版本"
+        elif self._result_table.currentRow() in self._written:
+            reason = "这一对已回填"
         elif not self._can_backfill():
             reason = "输入模板已改变，请使用原文档完整模板重新设计后回填"
         elif selected > 1:
@@ -305,15 +361,18 @@ class PrimerDesignDialog(QDialog):
 
     def _can_backfill(self):
         current = "".join(self._template_input.toPlainText().split()).upper()
-        return self._allow_backfill and current == self._original_template
+        return (self._allow_backfill and current == self._original_template
+                and self._source_valid()
+                and not self._written.intersection(self._result_table.selected_rows()))
 
     def _fingerprint(self):
         normalized = "".join(self._template_input.toPlainText().split()).upper()
         return (sha256(normalized.encode()).hexdigest(), self._product_min.value(),
                 self._product_max.value(), self._num_return.value(), self._generation,
-                self._context_provider())
+                self._context_provider(), repr(self._engine_config))
 
     def _clear_results(self):
+        self._written.clear()
         self._result_table.clearContents()
         self._result_table.setRowCount(0)
         self._row_data = {}
@@ -348,9 +407,19 @@ class PrimerDesignDialog(QDialog):
             QMessageBox.information(self, "提示", "请先选中一个引物对结果行")
             return
         self._result = self._row_data[rows[0]]
-        self.accept()
+        if self._commit is None:
+            self.accept()
+            return
+        if self._commit():
+            self._written.add(rows[0])
+            self._status.setText(f"第 {rows[0]+1} 对已回填到来源文档")
+        else:
+            self._status.setText("来源或坐标已变化，未回填")
+        self._result = None
+        self._refresh_actions()
 
     def _set_busy(self, busy):
+        self._use_selection.setEnabled(not busy and self._source_valid())
         self._run_btn.setEnabled(not busy)
         self._cancel_btn.setEnabled(busy)
         self._progress.setRange(0, 0 if busy else 1)
@@ -360,6 +429,8 @@ class PrimerDesignDialog(QDialog):
         if self.running:
             return
         self._clear_results()
+        if self._commit is not None:
+            self._engine_config = gui_engine_config()
         template = "".join(self._template_input.toPlainText().split()).upper()
         if len(template) < 50:
             self._status.setText("请提供至少 50 bp 的模板序列")
