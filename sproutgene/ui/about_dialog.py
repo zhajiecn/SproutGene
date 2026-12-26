@@ -84,8 +84,11 @@ class AboutDialog(QDialog):
 
     def _show_notices(self):
         from sproutgene.ui.third_party_notices import ThirdPartyNoticesDialog
-        ThirdPartyNoticesDialog(self).exec()
+        from sproutgene.ui.tool_windows import auxiliary
+        return auxiliary(self, "notices", ThirdPartyNoticesDialog)
 
     def _show_application_terms(self):
         from sproutgene.ui.third_party_notices import ThirdPartyNoticesDialog
-        ThirdPartyNoticesDialog(self, selected_notice="Application/LICENSE.txt").exec()
+        from sproutgene.ui.tool_windows import auxiliary
+        return auxiliary(self, "terms", lambda parent: ThirdPartyNoticesDialog(
+            parent, selected_notice="Application/LICENSE.txt"))

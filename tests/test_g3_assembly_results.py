@@ -246,15 +246,17 @@ def test_dirty_source_preserved_in_its_tab_when_product_opens(app,tmp_path,monke
     def saved(dialog):
         r=simulate_assembly([manual_fragment('AACCGG')],params(topology='linear'));save_product(r,0,product)
         dialog._open_product_path=str(product);return QDialog.DialogCode.Accepted
-    monkeypatch.setattr(AssemblyResultDialog,'exec',saved)
+    def open_saved():
+        dialog = w._on_gibson()
+        dialog.done(saved(dialog))
     monkeypatch.setattr(QMessageBox,'question',lambda *a,**kw:QMessageBox.StandardButton.Cancel)
-    w._on_gibson()
+    open_saved()
     assert w._current_file==str(product) and not w._is_modified() and product.exists()
     assert len(w._sessions)==2
     w._document_tabs.setCurrentIndex(0)
     assert w._current_file==str(original) and w._is_modified()
     monkeypatch.setattr(QMessageBox,'question',lambda *a,**kw:QMessageBox.StandardButton.Discard)
-    w._on_gibson();assert w._current_file==str(product) and not w._is_modified();w.close()
+    open_saved();assert w._current_file==str(product) and not w._is_modified();w.close()
 
 @pytest.mark.parametrize('kind',["5'","3'"])
 def test_reopened_sticky_product_redigestion_preserves_outer_ends(kind,tmp_path):

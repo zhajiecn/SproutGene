@@ -175,12 +175,16 @@ def darker_color(color_hex: str, factor: float = 0.5) -> QColor:
     return QColor.fromHsv(h, s, max(0, round(v * (1 - factor))), a)
 
 
-def custom_color(feature):
+def valid_override(value):
     import re
+    return isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value) is not None
+
+
+def custom_color(feature):
     values = getattr(feature, "qualifiers", {}).get("sg_color")
     if isinstance(values, (list, tuple)):
         values = values[0] if values else None
-    if isinstance(values, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", values):
+    if valid_override(values):
         return values.lower()
     return None
 

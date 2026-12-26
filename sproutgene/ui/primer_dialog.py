@@ -155,6 +155,7 @@ class PrimerDesignDialog(QDialog):
         layout.addLayout(row)
         row = QHBoxLayout()
         self._status = QLabel("就绪")
+        self._status.setWordWrap(True)
         row.addWidget(self._status, 1)
         self._progress = QProgressBar()
         self._progress.setTextVisible(False)
@@ -214,11 +215,15 @@ class PrimerDesignDialog(QDialog):
         if not selected:
             self._status.setText("请先在来源文档中框选区域")
             return
+        if self._selection == selected:
+            self._status.setText("选区未变化，保留现有结果")
+            return False
         self._selection = selected
         self._source_context["source_ranges"] = [list(r) for r in selected.ranges]
         self._input_changed()
         self._template_input.setPlainText(selected.sequence_5_to_3)
         self.refresh_source()
+        return True
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -450,12 +455,13 @@ class PrimerDesignDialog(QDialog):
         if self._commit is not None:
             self._engine_config = gui_engine_config()
         template = "".join(self._template_input.toPlainText().split()).upper()
-        if len(template) < 50:
+        if len(template) < 50 and self._source_context.get("template_scope") != "flanking":
             self._status.setText("请提供至少 50 bp 的模板序列")
             QMessageBox.warning(self, "引物设计", "请提供至少 50 bp 的模板序列")
             return
         try:
             operation = self._operation(template)
+            self._generation += 1
         except Exception as exc:
             self._status.setText(f"参数无效：{exc}")
             QMessageBox.warning(self, "引物设计", str(exc))

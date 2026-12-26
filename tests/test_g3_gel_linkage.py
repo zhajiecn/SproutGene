@@ -132,10 +132,17 @@ def test_invalid_manual_entry_does_not_replace_existing_image(monkeypatch):
 
 def test_pcr_dialog_direct_import_selected_all_and_invalidated(monkeypatch):
     opened = []
-    monkeypatch.setattr(GelDialog, 'exec', lambda self: opened.append(tuple(self._lanes)) or 0)
+    show = GelDialog.show
+    def watch(d):
+        show(d)
+        assert not d.isModal()
+        opened.append(tuple(d._lanes))
+    monkeypatch.setattr(GelDialog, "show", watch)
     dialog = PCRDialog(template_seq='ACGT'*30)
     try:
         dialog._apply_report(_report())
+        assert dialog._selected_index is None
+        dialog._products.setCurrentIndex(dialog._model.index(0))
         dialog._gel_selected_btn.click()
         dialog._gel_all_btn.click()
         assert [len(item[0].bands) for item in opened] == [1, 3]
@@ -151,7 +158,12 @@ def test_pcr_dialog_direct_import_selected_all_and_invalidated(monkeypatch):
 
 def test_enzyme_panel_to_gel_and_project_switch(monkeypatch):
     opened = []
-    monkeypatch.setattr(GelDialog, 'exec', lambda self: opened.append(tuple(self._lanes)) or 0)
+    show = GelDialog.show
+    def watch(d):
+        show(d)
+        assert not d.isModal()
+        opened.append(tuple(d._lanes))
+    monkeypatch.setattr(GelDialog, "show", watch)
     messages = []
     monkeypatch.setattr(QMessageBox, 'information', lambda *args: messages.append(args[2]))
     window = MainWindow()

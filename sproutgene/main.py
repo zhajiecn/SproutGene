@@ -103,7 +103,8 @@ def main():
         def drain(self):
             if self.group is None:
                 return
-            if self.group.busy or any(w._recovery_pending for w in self.group.windows):
+            if self.group.busy or any(w._recovery_pending or w._save_in_progress
+                                      for w in self.group.windows):
                 QTimer.singleShot(150, self.drain)
                 return
             window = self.group.active

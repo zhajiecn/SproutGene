@@ -9,11 +9,12 @@ from sproutgene.core.commands import UndoStack
 from sproutgene.core.design_workspace import DesignWorkspace
 
 
-def feature_signature(features) -> tuple:
+def feature_signature(features, *, ignore_color=False) -> tuple:
     def values(items):
         return tuple(str(x) for x in items) if isinstance(items, (list, tuple)) else (str(items),)
     return tuple((str(f.type), repr(f.location), tuple(sorted(
-        (str(k), values(v)) for k, v in f.qualifiers.items()))) for f in features)
+        (str(k), values(v)) for k, v in f.qualifiers.items()
+        if not (ignore_color and k == "sg_color")))) for f in features)
 
 
 def consensus_signature(record):

@@ -126,7 +126,12 @@ class LLMDesignDialog(QDialog):
             self._api_key_input.setEnabled(True)
             self._api_key_input.setPlaceholderText("可选（使用环境变量）")
 
+    source_valid = staticmethod(lambda: True)
+
     def _run(self):
+        if not self.source_valid():
+            self._on_error("来源已变化，请在原文档中重新打开设计窗口")
+            return
         if self._worker is not None or self._closing:
             return
         query = self._query_input.toPlainText().strip()
@@ -206,6 +211,9 @@ class LLMDesignDialog(QDialog):
             super().done(self._pending_done if self._pending_done is not None else QDialog.DialogCode.Rejected)
 
     def _on_plan_received(self, plan: dict):
+        if not self.source_valid():
+            self._on_error("来源已变化，方案未执行")
+            return
         try:
             from sproutgene.llm.validator import validate_plan
             status, issues = validate_plan(plan, self._context)

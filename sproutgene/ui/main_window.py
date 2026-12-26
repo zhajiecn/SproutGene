@@ -20,7 +20,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtCore import Qt, QTimer, QStandardPaths, QEvent, QMimeData, QThread, Slot
 
-from sproutgene.ui.tool_windows import DocumentSource, present
+from sproutgene.ui.tool_windows import DocumentSource, present, confirm_edit
 from sproutgene.ui.feature_table import FeatureBrowser, coordinates, direction, feature_name
 from sproutgene.ui.document_display import clean_field, display_name
 from sproutgene.ui.welcome import Welcome, recent_label
@@ -750,15 +750,18 @@ class MainWindow(QMainWindow):
         self._sync_sequence_display_controls()
 
     def _on_tm_conditions(self):
-        dialog = TmConditionsDialog(settings.get_tm_conditions(), self)
-        dialog.help_requested.connect(lambda: self._show_help("tm", parent=dialog))
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            self._apply_tm_conditions(dialog.conditions())
+        def create():
+            dialog = TmConditionsDialog(settings.get_tm_conditions(), self)
+            dialog.help_requested.connect(lambda: self._show_help("tm", parent=dialog))
+            dialog.accepted.connect(lambda: self._apply_tm_conditions(dialog.conditions()))
+            return dialog
+        return present(self, "tm_conditions", create)
 
     def _apply_tm_conditions(self, conditions: TmConditions):
         """持久化条件并让当前选区立即按同一条件重新计算。"""
         settings.set_tm_conditions(conditions)
-        self._selection_info_bar.set_tm_conditions(conditions)
+        for window in self._window_group.windows:
+            window._selection_info_bar.set_tm_conditions(conditions)
         self._status_bar.showMessage("已更新选区 Tm 计算条件")
 
     def _sync_sequence_display_controls(self):
@@ -1801,7 +1804,7 @@ class MainWindow(QMainWindow):
             circular=self._record.annotations.get("topology", "circular") != "linear",
             current=self._current_dna_selection(), parent=self,
         )
-        if dialog.exec() == QDialog.DialogCode.Accepted:
+        if confirm_edit(dialog) == QDialog.DialogCode.Accepted:
             self._set_coordinate_selection(dialog._start.value(), dialog._end.value())
 
     def _copy_selection(self, reverse=False, with_coordinates=False, *, selection=None):
@@ -1823,11 +1826,13 @@ class MainWindow(QMainWindow):
             feature = None
         if selection is None and feature is None:
             return
-        dialog = TranslationCopyDialog(str(self._record.seq), selection=selection,
-                                       feature=feature, parent=self)
-        dialog.exec()
-        if dialog.result:
-            self._log_action(f"查看翻译：{dialog.result.description}；密码表 {dialog.result.table}")
+        source = DocumentSource.capture(self)
+        def finished(dialog, code):
+            if source.current(self) and dialog.result:
+                self._log_action(f"查看翻译：{dialog.result.description}；密码表 {dialog.result.table}")
+        return present(self, ("translation", source, selection, id(feature)),
+            lambda: TranslationCopyDialog(str(self._record.seq), selection=selection,
+                                          feature=deepcopy(feature), parent=self), finished)
 
     def _on_edit_selected_sequence(self):
         selection = getattr(self._seq_view, "_selection", None)
@@ -1843,7 +1848,7 @@ class MainWindow(QMainWindow):
             return
         original = str(self._record.seq)[start:end]
         dialog = SequenceEditDialog(start, end, original, self)
-        if dialog.exec() != QDialog.DialogCode.Accepted:
+        if confirm_edit(dialog) != QDialog.DialogCode.Accepted:
             return
         try:
             self._replace_sequence_range(start, end, dialog.replacement_text())
@@ -2038,7 +2043,7 @@ class MainWindow(QMainWindow):
         dialog=ClipboardEditDialog(self._record,self._project_state,self._design_workspace,kind,
             selection,QGuiApplication.clipboard().text() if kind!='cut' else '',self)
         try:
-            if dialog.exec()!=QDialog.DialogCode.Accepted or token!=self._clipboard_context():
+            if confirm_edit(dialog)!=QDialog.DialogCode.Accepted or token!=self._clipboard_context():
                 return False
             return self._commit_clipboard_edit(dialog.operation())
         except Exception as exc:
@@ -2061,7 +2066,7 @@ class MainWindow(QMainWindow):
         dialog=SelectionDocumentDialog(self._record,self._project_state,self._design_workspace,
             (selection.start,selection.end),self._current_file or '',self)
         try:
-            if dialog.exec()!=QDialog.DialogCode.Accepted or token!=self._clipboard_context():
+            if confirm_edit(dialog)!=QDialog.DialogCode.Accepted or token!=self._clipboard_context():
                 return False
             if dialog.result is None:
                 raise ValueError('选区预览无效')
@@ -2090,7 +2095,7 @@ class MainWindow(QMainWindow):
         selection = self._seq_view._selection
         dialog = LengthEditDialog(self._record, self._project_state, self._design_workspace,
                                   kind, selection, self)
-        if dialog.exec() != QDialog.DialogCode.Accepted or token != self._design_context_token():
+        if confirm_edit(dialog) != QDialog.DialogCode.Accepted or token != self._design_context_token():
             return
         self._run_molecule_transform(dialog.operation())
 
@@ -2306,6 +2311,7 @@ class MainWindow(QMainWindow):
             self._apply_document_snapshot(session,before)
             raise
         session.undo_stack.record_applied(DocumentStateCommand(session,command.description,before,after))
+        self._refresh_tools()
         self._refresh_undo_redo_actions()
 
     def _apply_document_snapshot(self,session,snapshot):
@@ -2767,7 +2773,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "图谱导出失败", str(exc))
             return
         try:
-            if dialog.exec() != QDialog.DialogCode.Accepted:
+            if confirm_edit(dialog) != QDialog.DialogCode.Accepted:
                 return
             options = dialog.options()
         finally:
@@ -2807,15 +2813,11 @@ class MainWindow(QMainWindow):
         if self._record is None or SOURCE_KEY not in self._record.annotations:
             return
         try:
-            dialog = HtmlImportSourceDialog(self, self._record.annotations[SOURCE_KEY],
-                document_name=self._record.name, current_modified=self._is_modified())
+            return present(self, ("html_source", DocumentSource.capture(self)),
+                lambda: HtmlImportSourceDialog(self, deepcopy(self._record.annotations[SOURCE_KEY]),
+                    document_name=self._record.name, current_modified=self._is_modified()))
         except ValueError as error:
             QMessageBox.warning(self, "无法查看导入文字来源", str(error))
-            return
-        try:
-            dialog.exec()
-        finally:
-            dialog.deleteLater()
 
     def _confirm_discard_changes(self) -> bool:
         """关闭文档前，只有保存成功或明确放弃才允许继续。"""
@@ -3532,7 +3534,7 @@ class MainWindow(QMainWindow):
             token = self._feature_edit_context()
             dialog = FeatureColorDialog(feature, self)
             try:
-                if (dialog.exec() == QDialog.DialogCode.Accepted and dialog.field.changed
+                if (confirm_edit(dialog) == QDialog.DialogCode.Accepted and dialog.field.changed
                         and token == self._feature_edit_context()):
                     self._change_feature_color(feature, dialog.field.override)
             finally:
@@ -3553,7 +3555,7 @@ class MainWindow(QMainWindow):
         token=self._feature_edit_context()
         dialog = EditFeatureDialog(feature, len(self._record.seq), self)
         try:
-            if dialog.exec() == QDialog.DialogCode.Accepted and token==self._feature_edit_context():
+            if confirm_edit(dialog) == QDialog.DialogCode.Accepted and token==self._feature_edit_context():
                 return self._edit_feature(feature, **dialog.feature_spec())
         except Exception as exc:
             QMessageBox.warning(self,'特征编辑失败',f'{exc}\n文档保留操作前状态。')
@@ -3574,7 +3576,7 @@ class MainWindow(QMainWindow):
         index=next((i for i,f in enumerate(self._record.features) if f is self._selected_feature),0)
         dialog=FeatureSegmentsDialog(self._record,self._project_state,self._design_workspace,index,self)
         try:
-            if dialog.exec()!=QDialog.DialogCode.Accepted or token!=self._feature_edit_context():return False
+            if confirm_edit(dialog)!=QDialog.DialogCode.Accepted or token!=self._feature_edit_context():return False
             if dialog.staged_result is None:raise ValueError('分段预览无效')
             return self._commit_feature_edit(dialog.staged_result,'编辑特征分段')
         except Exception as exc:
@@ -3890,7 +3892,7 @@ class MainWindow(QMainWindow):
 
     def _create_feature_from_plasmid_selection(self, selection: PlasmidSelection):
         dialog = CreateFeatureDialog(selection, self)
-        if dialog.exec() != QDialog.DialogCode.Accepted:
+        if confirm_edit(dialog) != QDialog.DialogCode.Accepted:
             return
         spec = dialog.feature_spec()
         self._add_plasmid_selection_feature(selection, **spec)
@@ -4136,16 +4138,13 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------
 
     def _show_help(self, topic="overview", *, parent=None):
-        dialog = HelpDialog(parent or self, topic=topic,
-                            shortcuts=shortcut_inventory(self.menuBar()))
-        requested = []
-        dialog.example_requested.connect(requested.append)
-        try:
-            dialog.exec()
-        finally:
-            dialog.deleteLater()
-        if requested:
-            self._on_help_example(requested[0])
+        def create():
+            dialog = HelpDialog(self, topic=topic, shortcuts=shortcut_inventory(self.menuBar()))
+            dialog.example_requested.connect(self._on_help_example)
+            return dialog
+        dialog = present(self, "help", create)
+        dialog.set_topic(topic)
+        return dialog
 
     def _on_help_example(self, key):
         filepath, _ = QFileDialog.getSaveFileName(
@@ -4164,50 +4163,57 @@ class MainWindow(QMainWindow):
         self._open_file(copied)
 
     def _on_feedback(self):
-        dialog = FeedbackDialog(self, error_category=self._last_feedback_error,
-                                current_file=self._current_file)
-        try:
-            dialog.exec()
-        finally:
-            dialog.deleteLater()
+        return present(self, ("feedback", DocumentSource.capture(self)),
+            lambda: FeedbackDialog(self, error_category=self._last_feedback_error,
+                                   current_file=self._current_file))
 
     def _on_about(self):
-        dialog = AboutDialog(self)
-        dialog.exec()
+        return present(self, "about", lambda: AboutDialog(self))
+
+    def _product_tool(self, mode, factory, variant=None):
+        source = DocumentSource.capture(self)
+        signature = self._feature_signature(self._record.features, ignore_color=True) if self._record else ()
+        def valid():
+            return source.current(self) and signature == (
+                self._feature_signature(self._record.features, ignore_color=True) if self._record else ())
+        def create():
+            dialog = factory()
+            dialog._source_valid = valid
+            return dialog
+        def finished(dialog, code):
+            if not valid():
+                return
+            if dialog._report is not None:
+                self._active_session.analysis_results[mode] = deepcopy(dialog._report)
+            if code == QDialog.DialogCode.Accepted and dialog._open_product_path:
+                self._open_file(dialog._open_product_path)
+        return present(self, (mode, source, signature, variant), create, finished)
 
     def _show_assembly(self, mode, sources=None, auto_import=False):
-        context = self._design_context_token()
-        dialog = AssemblyDialog(self, mode=mode, fragment_sources=sources if sources is not None else self._assembly_fragment_sources())
-        dialog._source_valid = lambda: self._design_context_token() == context
-        if auto_import:
-            for i in range(dialog._source_list.count()):
-                dialog._source_list.item(i).setSelected(True)
-            dialog._append_selected_sources()
-        path = None
-        try:
-            dialog.exec()
-            path = getattr(dialog, '_open_product_path', None)
-            if self._design_context_token() == context:
-                self._active_session.analysis_results[mode] = deepcopy(getattr(dialog, '_report', None))
-        finally:
-            if hasattr(dialog, 'deleteLater'): dialog.deleteLater()
-        self._log_action({'gibson':'Gibson Assembly','ligation':'片段连接','golden_gate':'Golden Gate Assembly'}[mode])
-        if path: self._open_file(path)
+        sources = self._assembly_fragment_sources() if sources is None else sources
+        def create():
+            dialog = AssemblyDialog(self, mode=mode, fragment_sources=deepcopy(sources))
+            if auto_import:
+                for i in range(dialog._source_list.count()):
+                    dialog._source_list.item(i).setSelected(True)
+                dialog._append_selected_sources()
+            return dialog
+        return self._product_tool(mode, create, (auto_import, tuple(s["label"] for s in sources)))
 
     def _on_gibson(self):
-        self._show_assembly('gibson')
+        return self._show_assembly('gibson')
 
     def _on_ligation(self, selected=None):
         sources = self._assembly_fragment_sources()
         if selected:
             sources = [s for s in sources if s.get('digest_fragment') in selected]
-        self._show_assembly('ligation', sources, bool(selected))
+        return self._show_assembly('ligation', sources, bool(selected))
 
     def _on_golden_gate(self):
         # This workflow digests intact source molecules itself. Recently cut
         # fragments belong to the separate ligation workflow.
         sources=[s for s in self._assembly_fragment_sources() if s.get('kind')!='酶切片段']
-        self._show_assembly('golden_gate',sources)
+        return self._show_assembly('golden_gate',sources)
 
     def _assembly_fragment_sources(self) -> list[dict]:
         """构造组装对话框的当前项目来源。
@@ -4265,16 +4271,23 @@ class MainWindow(QMainWindow):
     def _open_pcr(self, pair, topology=None, *, auto_run=False):
         source = DocumentSource.capture(self)
         key = ("pcr", source, pair if auto_run else None, topology)
+        if auto_run:
+            # A simulation may have become an independent draft. Preserve its inputs.
+            index = 0
+            while key in self._tools and self._tools[key]._generation != self._tools[key]._initial_run:
+                index += 1
+                key = ("pcr", source, pair, topology, index)
         session = self._active_session
 
         def create():
-            dialog = PCRDialog(self, template_record=deepcopy(self._record),
+            dialog = PCRDialog(self, template_record=self._record,
                 source_file=self._current_file, source_project=self._project_state,
                 source_valid=lambda: source.current(self), initial_primers=pair)
             if topology is not None:
                 dialog._topology.setCurrentIndex(dialog._topology.findData(topology))
             if auto_run:
                 dialog._start()
+                dialog._initial_run = dialog._generation
             return dialog
 
         def complete(dialog, code):
@@ -4384,15 +4397,12 @@ class MainWindow(QMainWindow):
         return result
 
     def _on_primer3_engine_settings(self):
-        dialog = Primer3EngineDialog(self)
-        try:
-            accepted = dialog.exec() == QDialog.DialogCode.Accepted
-        finally:
-            dialog.deleteLater()
-        if accepted:
-            for window in self._window_group.windows:
-                window._selection_info_bar.set_engine_config(gui_engine_config())
-            self._status_bar.showMessage("Primer3 引擎配置已更新；选区 Tm 按新配置重新计算")
+        def finished(dialog, code):
+            if code == QDialog.DialogCode.Accepted:
+                for window in self._window_group.windows:
+                    window._selection_info_bar.set_engine_config(gui_engine_config())
+                self._status_bar.showMessage("Primer3 引擎配置已更新；选区 Tm 按新配置重新计算")
+        return present(self, "primer3_settings", lambda: Primer3EngineDialog(self), finished)
 
     def _has_running_primer3_tasks(self, cancel=False):
         workers = [worker for worker in self.findChildren(Primer3Worker) if not worker.wait(0)]
@@ -4435,7 +4445,7 @@ class MainWindow(QMainWindow):
 
     def _on_fish_target(self):
         dialog = FishTargetDialog(self)
-        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.target is not None:
+        if confirm_edit(dialog) == QDialog.DialogCode.Accepted and dialog.target is not None:
             if self._record is None and not self._fish_workspace_mode:
                 if not self._on_new_fish_workspace():
                     return
@@ -4507,7 +4517,7 @@ class MainWindow(QMainWindow):
     def _confirm_extracted_target(self, target: FishTarget):
         dialog = FishTargetDialog(self, preset_target=target)
         dialog.setWindowTitle("核对 FISH 来源草稿")
-        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.target is not None:
+        if confirm_edit(dialog) == QDialog.DialogCode.Accepted and dialog.target is not None:
             self.add_fish_target(dialog.target)
             return dialog.target
         return None
@@ -4673,7 +4683,7 @@ class MainWindow(QMainWindow):
             if primer is None:
                 return
             dialog = PrimerEditDialog(primer, self)
-            if dialog.exec() != QDialog.DialogCode.Accepted:
+            if confirm_edit(dialog) != QDialog.DialogCode.Accepted:
                 return
             try:
                 new_sequence = dialog.sequence_input.text().strip().upper()
@@ -4694,7 +4704,7 @@ class MainWindow(QMainWindow):
                 return
             dialog = FishTargetDialog(self, preset_target=target)
             dialog.setWindowTitle("编辑 FISH 靶标元数据")
-            if dialog.exec() != QDialog.DialogCode.Accepted or dialog.target is None:
+            if confirm_edit(dialog) != QDialog.DialogCode.Accepted or dialog.target is None:
                 return
             edited = dialog.target
             identity_changed = (edited.taxon_id != target.taxon_id or
@@ -4817,14 +4827,16 @@ class MainWindow(QMainWindow):
         return True
 
     def _on_gel(self):
+        return self._open_lanes(self._active_session.analysis_results.get("gel", ()), "manual")
+
+    def _open_lanes(self, lanes, kind):
         session = self._active_session
-        dialog = GelDialog(self, session.analysis_results.get("gel", ()))
-        try:
-            dialog.exec()
-            session.analysis_results["gel"] = tuple(dialog._lanes)
-        finally:
-            dialog.deleteLater()
-        self._log_action("虚拟凝胶电泳")
+        source = DocumentSource.capture(self)
+        def finished(dialog, code):
+            if source.current(self):
+                session.analysis_results["gel"] = tuple(dialog._lanes)
+                self._log_action("虚拟凝胶电泳")
+        return present(self, ("gel", source, kind), lambda: GelDialog(self, lanes), finished)
 
     def _on_digest_gel(self, all_fragments: bool):
         panel = self._enzyme_panel
@@ -4850,32 +4862,26 @@ class MainWindow(QMainWindow):
         except ValueError as exc:
             QMessageBox.information(self, '无法导入酶切结果', str(exc))
             return
-        session = self._active_session
-        dialog = GelDialog(self, (lane,))
-        try:
-            dialog.exec()
-            session.analysis_results["gel"] = tuple(dialog._lanes)
-        finally:
-            dialog.deleteLater()
-        self._log_action('酶切片段到凝胶')
+        return self._open_lanes((lane,), ("digest", repr(lane)))
 
     def _on_alignment(self):
-        seq = str(self._record.seq) if self._record else ""
-        dialog = AlignmentDialog(self, ref_seq=seq)
-        context = self._design_context_token()
-        dialog.reference_coordinate_selected.connect(
-            lambda position: self._on_alignment_reference_coordinate(position)
-            if self._design_context_token() == context else None
-        )
-        dialog.exec()
-        self._log_action("序列比对")
+        source = DocumentSource.capture(self)
+        def create():
+            seq = str(self._record.seq) if self._record else ""
+            dialog = AlignmentDialog(self, ref_seq=seq)
+            dialog.reference_coordinate_selected.connect(
+                lambda position: self._on_alignment_reference_coordinate(position)
+                if source.current(self) else None)
+            return dialog
+        return present(self, ("alignment", source), create)
 
     def _on_multiple_alignment(self):
-        session = self._active_session
-        dialog = MafftDialog(self, current_record=self._record)
-        dialog.exec()
-        session.analysis_results["mafft"] = dialog._result
-        self._log_action("MAFFT 多序列比对")
+        source = DocumentSource.capture(self)
+        def finished(dialog, code):
+            if source.current(self) and dialog._result is not None:
+                self._active_session.analysis_results["mafft"] = dialog._result
+        return present(self, ("mafft", source),
+            lambda: MafftDialog(self, current_record=deepcopy(self._record)), finished)
 
     def _on_alignment_reference_coordinate(self, position: int):
         """比对结果列 → 当前项目参考序列的单碱基定位。"""
@@ -4922,21 +4928,8 @@ class MainWindow(QMainWindow):
                 "请打开包含 CDS 注释的文件。",
             )
             return
-        context = self._design_context_token()
-        dialog = CodonResultDialog(self._record, source_file=self._current_file,
-                                   project=self._project_state, parent=self)
-        dialog._source_valid = lambda: self._design_context_token() == context
-        path = None
-        try:
-            dialog.exec()
-            path = dialog._open_product_path
-            if self._design_context_token() == context:
-                self._active_session.analysis_results["codon"] = deepcopy(dialog._report)
-        finally:
-            dialog.deleteLater()
-        self._log_action("密码子优化完整结果")
-        if path:
-            self._open_file(path)
+        return self._product_tool("codon", lambda: CodonResultDialog(
+            self._record, source_file=self._current_file, project=self._project_state, parent=self))
 
     def _on_batch_convert(self):
         files, _ = QFileDialog.getOpenFileNames(
@@ -5054,11 +5047,14 @@ class MainWindow(QMainWindow):
             "enzymes_summary": "\n".join(enzyme_lines[:15]),
         }
 
-        dialog = LLMDesignDialog(
-            self,
-            plasmid_context=context,
-            enzyme_data=enzymes,
-            record=self._record,
-        )
-        dialog.exec()
-        self._log_action("AI 克隆设计")
+        source = DocumentSource.capture(self)
+        signature = self._feature_signature(self._record.features, ignore_color=True)
+
+        def create():
+            dialog = LLMDesignDialog(self, plasmid_context=context,
+                                     enzyme_data=deepcopy(enzymes), record=deepcopy(self._record))
+            dialog.source_valid = lambda: (source.current(self)
+                and signature == self._feature_signature(self._record.features, ignore_color=True))
+            return dialog
+
+        return present(self, ("llm", source, signature), create)

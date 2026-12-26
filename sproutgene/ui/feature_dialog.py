@@ -1,7 +1,10 @@
 """从环形质粒选区创建注释特征的对话框。"""
 
-from PySide6.QtCore import Qt
+from types import SimpleNamespace
+
 from Bio.SeqFeature import CompoundLocation
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QComboBox, QColorDialog, QPushButton, QWidget, QHBoxLayout,
     QDialog,
@@ -13,6 +16,8 @@ from PySide6.QtWidgets import (
     QSpinBox,
     QVBoxLayout,
 )
+
+from sproutgene.ui.viewer_style import original_color, custom_color, valid_override
 
 from sproutgene.ui.plasmid_view import PlasmidSelection
 
@@ -27,15 +32,10 @@ FEATURE_TYPES = (
 )
 
 
-from PySide6.QtGui import QColor
-from types import SimpleNamespace
-from sproutgene.ui.viewer_style import original_color, custom_color
-
-
 def apply_color(feature, color):
     if color is None:
         feature.qualifiers.pop("sg_color", None)
-    elif isinstance(color, str) and custom_color(SimpleNamespace(qualifiers={"sg_color": color})):
+    elif valid_override(color):
         feature.qualifiers["sg_color"] = [color.upper()]
     else:
         raise ValueError("颜色必须为 #RRGGBB")
@@ -115,6 +115,8 @@ class FeatureColorDialog(QDialog):
         layout.addWidget(self.field)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok |
                                    QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("确定")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("取消")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -157,6 +159,8 @@ class CreateFeatureDialog(QDialog):
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("确定")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("取消")
         buttons.accepted.connect(self._accept_if_valid)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -224,6 +228,8 @@ class EditFeatureDialog(QDialog):
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("确定")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("取消")
         buttons.accepted.connect(self._accept_if_valid)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)

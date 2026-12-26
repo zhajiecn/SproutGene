@@ -38,6 +38,7 @@ class FlankingDialog(PrimerDesignDialog):
         bar = QHBoxLayout()
         for widget in (QLabel("母分子"), self._topology, QLabel("每侧搜索"), self._width, self._range):
             bar.addWidget(widget)
+        bar.setStretchFactor(self._range, 1)
         self.layout().insertLayout(1, bar)
         comparison = QHBoxLayout()
         self._control = QPlainTextEdit()
@@ -62,6 +63,7 @@ class FlankingDialog(PrimerDesignDialog):
         self._control.textChanged.connect(self._input_changed)
         self._control_topology.currentIndexChanged.connect(self._input_changed)
         self._result_table.itemSelectionChanged.connect(self._preview_row)
+        self._result_table.cellClicked.connect(lambda *_: self._preview_row())
         self.finished.connect(self._clear_preview)
         self.setMinimumWidth(780)
 
@@ -72,8 +74,7 @@ class FlankingDialog(PrimerDesignDialog):
         self._configure()
 
     def _replace_selection(self):
-        super()._replace_selection()
-        if self._source_valid() and not self.running:
+        if super()._replace_selection():
             self._configure()
 
     def _configure(self):
@@ -92,6 +93,11 @@ class FlankingDialog(PrimerDesignDialog):
             self._range.setText(str(exc))
             self._status.setText("无法设计，请调整选区或母分子拓扑")
         self._refresh_actions()
+
+    def _clear_results(self):
+        super()._clear_results()
+        self._candidates = ()
+        self._clear_preview()
 
     def _operation(self, template):
         window, config = self._window, self._engine_config
@@ -163,6 +169,7 @@ class FlankingDialog(PrimerDesignDialog):
             return
         f, r, gap, status, comparison = self._candidates[index].details
         self._details.setText(f"正向 {f}  ·  反向 {r}  ·  间隔 {gap} bp  ·  {status}  ·  空载体 {comparison}")
+        self._details.setToolTip("蓝色为产物，绿色为正向，红色为反向。长度相符不能确认方向和序列。")
         if self._window.topology != self._source_context["topology"]:
             self._backfill_btn.setToolTip("模拟拓扑与来源不符，无法回填")
         elif not self._row_data[index]:
