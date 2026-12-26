@@ -8,13 +8,13 @@
 
 SproutGene (萌芽基因) is a desktop sequence editor and Python library. Select a feature on a plasmid map to see the same region in the sequence, edit its annotation and save the project as a `.sgene` file.
 
-**New in 0.3.2** — Customize individual feature colors, design PCR primers flanking a selected insert and keep working in the main window while tools are open. Use Help → 检查更新… in the 0.3.1 Mac release or install manually from 0.3.0. [Update guide](docs/macos-updates.md)
+**New in 0.3.3** — Feature names follow the curve of circular plasmid maps and stay visible when selected. The same layout appears in PNG, SVG and PDF exports. In the 0.3.1 and 0.3.2 Mac releases, use Help → 检查更新… to upgrade. [Update guide](docs/macos-updates.md)
 
-**0.3.2 · Public preview** · Apple Silicon · macOS 15.0 deployment target · [GPL-3.0-only](LICENSE)
+**0.3.3 · Public preview** · Apple Silicon · macOS 15.0 deployment target · [GPL-3.0-only](LICENSE)
 
-[Download for macOS](https://github.com/zhajiecn/SproutGene/releases/tag/v0.3.2) · [Installation guide](docs/install-macos.md)
+[Download for macOS](https://github.com/zhajiecn/SproutGene/releases/tag/v0.3.3) · [Installation guide](docs/install-macos.md)
 
-Choose **SproutGene-0.3.2-macOS-arm64.dmg** under Assets. The DMG includes Python. The app uses an ad-hoc signature and has no Apple Developer ID signature or notarization. macOS may block first launch. The interface and offline help are in Chinese. Source instructions follow below.
+Choose **SproutGene-0.3.3-macOS-arm64.dmg** under Assets. The DMG includes Python. The app uses an ad-hoc signature and has no Apple Developer ID signature or notarization. macOS may block first launch. The interface and offline help are in Chinese. Source instructions follow below.
 
 **New in 0.3.0** · Start from the welcome screen, search and sort features, or jump to a feature in the viewer. In the primer results table, resize columns, copy cells or rows and export selected or all rows to CSV.
 
@@ -92,6 +92,6 @@ The [macOS guide](docs/macos-preview.md) covers local DMG creation and checks. L
 
 If SproutGene supports your research, please cite the version you used. See [CITATION.cff](CITATION.cff) for machine-readable metadata.
 
-> Zha, J. *SproutGene* (version 0.3.2) [Computer software].
+> Zha, J. *SproutGene* (version 0.3.3) [Computer software].
 
 Copyright © 2026 Jie Zha. SproutGene’s own code and documentation are licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`), without warranty. Third-party works retain their own terms. The [standalone Primer3 engine](third_party/primer3_engine/NOTICE.md) is distributed under GPL-3.0-or-later. See the [license scope](sproutgene/ui/license_assets/Application/LICENSE_SCOPE.json) and [usage notes](USER_AGREEMENT.md).

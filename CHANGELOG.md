@@ -3,6 +3,12 @@
 This log starts with the 0.2.6 source snapshot. Version numbers identify
 the application code. See the release page for publication time and tested systems.
 
+## 0.3.3 — macOS preview · 2026-12-27
+
+- Feature names now follow the curve of circular plasmid maps. Selecting a feature keeps its name visible.
+- As the map rotates, each name changes reading direction as a unit. Names that do not fit follow the existing external label settings.
+- PNG, SVG and PDF exports use the same curved layout. PDF readers may split a name when searching or copying text.
+
 ## 0.3.2 — macOS preview · 2026-12-24
 
 - Edit or restore each feature's color from the map, sequence track or feature table.
