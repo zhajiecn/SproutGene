@@ -225,6 +225,7 @@ class MainWindow(QMainWindow):
             )
         )
         self._seq_view.set_translation_frames(settings.get_sequence_translation_frames())
+        self._seq_view.flanking_requested.connect(self._on_flanking)
         self._seq_view.region_selected.connect(self._on_track_region_selected)
         self._seq_view.feature_clicked.connect(self._on_track_feature_clicked)
         self._seq_view.edit_requested.connect(self._on_edit_sequence_requested)
@@ -1366,6 +1367,7 @@ class MainWindow(QMainWindow):
         primer_action = QAction("引物设计...", self)
         primer_action.triggered.connect(self._on_primer)
         tools_menu.addAction(primer_action)
+        tools_menu.addAction("验证插入片段 PCR…", self._on_flanking)
 
         self._fish_target_action = QAction("添加 RNA-FISH 靶转录本…", self)
         self._fish_target_action.triggered.connect(self._on_fish_target)
@@ -3821,7 +3823,8 @@ class MainWindow(QMainWindow):
         translation_action = menu.addAction("翻译并复制氨基酸…")
         fragment_action = menu.addAction("在新标签页查看片段")
         new_document_action = menu.addAction("从选区新建独立项目…")
-        primer_action = menu.addAction("为选区设计引物")
+        primer_action = menu.addAction("在选区内设计引物")
+        flank_action = menu.addAction("验证插入片段 PCR…")
         fish_action = menu.addAction("以选区建立 FISH 靶标…")
         fish_action.setEnabled(not selection.crosses_origin)
         menu.addSeparator()
@@ -3840,6 +3843,8 @@ class MainWindow(QMainWindow):
             self._open_plasmid_selection_fragment(selection)
         elif chosen is new_document_action:
             self._on_selection_document(selection=selection)
+        elif chosen is flank_action:
+            self._open_primer_tool("flanking", selection)
         elif chosen is primer_action:
             self._design_primers_for_plasmid_selection(selection)
         elif chosen is fish_action:
@@ -4251,29 +4256,47 @@ class MainWindow(QMainWindow):
         return sources
 
     def _on_pcr(self):
-        seq = str(self._record.seq) if self._record is not None else ""
-        context = self._design_context_token()
-        source_valid = lambda: self._design_context_token() == context
         forward = next((p.sequence_5to3 for p in self._design_workspace.primers
                         if p.direction == 1 and p.status == "current"), "")
         reverse = next((p.sequence_5to3 for p in self._design_workspace.primers
                         if p.direction == -1 and p.status == "current"), "")
-        dialog = PCRDialog(self, template_seq=seq, template_record=self._record,
-                           source_file=self._current_file, source_project=self._project_state,
-                           source_valid=source_valid,
-                           initial_primers=(forward, reverse) if forward and reverse else ())
-        try:
-            result = dialog.exec()
-            product_path = dialog._open_product_path
-            if source_valid():
-                self._active_session.analysis_results["pcr"] = dialog._report
-            if result == QDialog.DialogCode.Accepted and not product_path and source_valid():
-                self._apply_dialog_backfill(dialog, "PCR 模拟")
-        finally:
-            dialog.deleteLater()
-        self._log_action("PCR 模拟")
-        if product_path:
-            self._open_file(product_path)
+        return self._open_pcr((forward, reverse) if forward and reverse else ())
+
+    def _open_pcr(self, pair, topology=None, *, auto_run=False):
+        source = DocumentSource.capture(self)
+        key = ("pcr", source, pair if auto_run else None, topology)
+        session = self._active_session
+
+        def create():
+            dialog = PCRDialog(self, template_record=deepcopy(self._record),
+                source_file=self._current_file, source_project=self._project_state,
+                source_valid=lambda: source.current(self), initial_primers=pair)
+            if topology is not None:
+                dialog._topology.setCurrentIndex(dialog._topology.findData(topology))
+            if auto_run:
+                dialog._start()
+            return dialog
+
+        def complete(dialog, code):
+            if not source.current(self):
+                return
+            path = dialog._open_product_path
+            if dialog._report is not None:
+                session.analysis_results["pcr"] = dialog._report
+            if code == QDialog.DialogCode.Accepted:
+                if path:
+                    self._open_file(path)
+                else:
+                    self._apply_dialog_backfill(dialog, "PCR 模拟", expected=source)
+
+        return present(self, key, create, complete)
+
+    def _on_flanking(self):
+        selection = self._current_dna_selection()
+        if selection is None:
+            QMessageBox.information(self, "验证插入片段 PCR", "请先在图谱或序列视图框选完整插入片段。")
+            return
+        return self._open_primer_tool("flanking", selection)
 
     def _on_primer(self):
         return self._open_primer_tool("full_document")
@@ -4295,12 +4318,20 @@ class MainWindow(QMainWindow):
                 str(self._record.seq) if self._record is not None else "")
             dialog = self._primer_design_dialog(template, source_scope=scope,
                 source_ranges=selection.ranges if selection else (),
-                allow_backfill=not selection and self._record is not None)
+                allow_backfill=(not selection or scope == "flanking") and self._record is not None)
             dialog.bind_document(
                 self._display_name() if self._record is not None else "手工模板",
                 lambda: source.current(self),
                 lambda: self._apply_dialog_backfill(dialog, "引物设计", expected=source),
                 self._current_dna_selection if selection else None, selection)
+            if scope == "flanking":
+                def preview(locations):
+                    if source.current(self):
+                        if locations:
+                            self._tab_widget.setCurrentIndex(2)
+                        self._plasmid_view.preview_primers(locations)
+                dialog.bind_flanks(preview, lambda pair, topology:
+                                   self._open_pcr(pair, topology, auto_run=True))
             return dialog
 
         dialog = present(self, key, create)
@@ -4319,7 +4350,11 @@ class MainWindow(QMainWindow):
                 if self._record is not None else None)
         stamp = DocumentSource.capture(self)
         source["topology"] = stamp.topology
-        return PrimerDesignDialog(self, template_seq=template, engine_config=gui_engine_config(),
+        dialog_type = PrimerDesignDialog
+        if source_scope == "flanking":
+            from sproutgene.ui.flanking_dialog import FlankingDialog
+            dialog_type = FlankingDialog
+        return dialog_type(self, template_seq=template, engine_config=gui_engine_config(),
             context_provider=lambda: stamp, source_context=source,
             allow_backfill=allow_backfill)
 

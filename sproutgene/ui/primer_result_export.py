@@ -50,19 +50,19 @@ def csv_path(filename):
     return path if path.suffix.lower() == ".csv" else path.with_name(path.name + ".csv")
 
 
-def write_csv(path, rows):
+def write_csv(path, rows, *, extra_headers=(), extras=()):
     """Serialize and validate before opening the destination for atomic replacement."""
     if not rows:
         raise ValueError("没有可导出的结果")
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, lineterminator="\r\n")
-    writer.writerow(CSV_HEADERS)
-    for row in rows:
+    writer.writerow(CSV_HEADERS + extra_headers)
+    for index, row in enumerate(rows):
         if (not all(isinstance(v, str) and v for v in (row.forward, row.reverse))
                 or not isinstance(row.size, int)
                 or not all(math.isfinite(value) for value in row[4:])):
             raise ValueError(f"第 {row.number} 行数据不完整")
-        writer.writerow(row)
+        writer.writerow(tuple(row) + (extras[index] if extra_headers else ()))
     data = stream.getvalue().encode("utf-8-sig")
     output = QSaveFile(str(path))
     if not output.open(QIODevice.OpenModeFlag.WriteOnly):

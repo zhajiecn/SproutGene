@@ -290,6 +290,7 @@ class SequenceViewer(QGraphicsView):
     """轨道式序列视图：标尺/切点/注释/双链序列/可选翻译。"""
 
     region_selected = Signal(int, int)
+    flanking_requested = Signal()
     feature_clicked = Signal(object)
     selection_changed = Signal(int, int)
     selection_copy_requested = Signal(bool, bool)
@@ -1796,11 +1797,12 @@ class SequenceViewer(QGraphicsView):
             )
             edit_action.setEnabled(end <= self._seq_length)
             menu.addAction(edit_action)
-            design_action = QAction("为此区域设计引物", self)
+            design_action = QAction("在选区内设计引物", self)
             design_action.triggered.connect(
                 lambda: self.region_selected.emit(start, end)
             )
             menu.addAction(design_action)
+            menu.addAction("验证插入片段 PCR…", self.flanking_requested.emit)
             fish_action = QAction("以此选区建立 FISH 靶标…", self)
             fish_action.triggered.connect(
                 lambda: self.fish_target_requested.emit(start, end)

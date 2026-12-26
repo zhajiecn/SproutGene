@@ -104,3 +104,71 @@ def test_feature_colors_preserve_state(design_window, tmp_path):
     with pytest.raises(ValueError):
         w._change_feature_color(w._selected_feature, "#aa112233")
     form.deleteLater()
+
+
+def test_design_flanks(design_window, tmp_path):
+    w = design_window
+    seq = str(w._record.seq)
+    w._seq_view.set_selection(200, 800)
+    d = w._on_flanking()
+    d._control.setPlainText(seq[:200]+seq[800:])
+    assert not d.isModal() and d._window.target == (200, 600)
+    assert d._product_min.value() == 636 and d._product_max.value() == 1000
+    d._run()
+    settle(QApplication.instance(), lambda: not d.running)
+    assert len(d._rows) == 3, d._status.text()
+    for row, candidate in zip(d._rows, d._candidates):
+        product, f, r = candidate.locations
+        assert f[0][1] <= 200 and r[0][0] >= 800
+        assert candidate.details[-1] == f"{row.size-600} bp"
+        assert candidate.mapped
+    d._result_table.selectRow(0)
+    assert w._plasmid_view._primer_preview and not w._is_modified()
+    assert d._rows[0].size == 751
+    d._write_rows(tmp_path/"flanks.csv", d._rows)
+    assert "151 bp" in (tmp_path/"flanks.csv").read_text()
+    d._simulate.click()
+    sim = next(t for t in w._tools.values() if t is not d)
+    settle(QApplication.instance(), lambda: sim._worker._ui_completed)
+    assert sim._report.primers == (d._rows[0].forward, d._rows[0].reverse)
+    assert len(sim._report.products[0].sequence) == 751
+    sim.reject()
+    assert d._backfill_btn.isEnabled()
+    d._on_backfill()
+    assert len(w._design_workspace.primers) == 2
+    assert len(w._record.features[-1].location) == 751
+    assert w._primer_provenance()
+    w._on_undo()
+    assert not w._design_workspace.primers
+
+
+@pytest.mark.parametrize("offset", [500, 150])
+def test_circular_flanks(design_window, offset):
+    w = design_window
+    seq = str(w._record.seq)
+    w._replace_sequence_range(0, len(seq), seq[offset:]+seq[:offset])
+    start = (200 - offset) % 1000
+    w._seq_view.set_selection(start, start+600)
+    d = w._on_flanking()
+    d._run()
+    settle(QApplication.instance(), lambda: not d.running)
+    d._result_table.selectRow(0)
+    assert d._rows[0].size == 751
+    assert d._backfill_btn.isEnabled() == (offset == 500)
+    d._on_backfill()
+    if offset == 500:
+        assert len(w._record.features[-1].location.parts) == 2
+    else:
+        assert not w._design_workspace.primers
+
+
+def test_window_bounds():
+    from sproutgene.core.flanking_pcr import FlankWindow
+    from sproutgene.core.primer3_protocol import build_design_request
+    selection = PlasmidSelection(50, 250, 300, "A"*300)
+    assert FlankWindow.build(selection, "circular", 200).target == (50, 200)
+    for a, b, topology in [(0, 300, "circular"), (10, 100, "linear"), (220, 310, "linear")]:
+        with pytest.raises(ValueError):
+            FlankWindow.build(PlasmidSelection(a, b, 300, "A"*300), topology, 200)
+    with pytest.raises(ValueError):
+        build_design_request("A"*300, target=(50, 200), product_max=210)

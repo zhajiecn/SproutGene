@@ -93,7 +93,7 @@ class DesignRequest:
 def build_design_request(
     template: str, *, profile="gui", product_min=100, product_max=500, num_return=3,
     tm_min=55.0, tm_opt=60.0, tm_max=65.0, gc_min=40.0, gc_max=65.0,
-    primer_opt_size=20,
+    primer_opt_size=20, target=None,
 ) -> DesignRequest:
     template = normalize_template(template)
     if profile not in {"gui", "sdk"}:
@@ -130,6 +130,18 @@ def build_design_request(
         "PRIMER_THERMODYNAMIC_TEMPLATE_ALIGNMENT": 0,
         "PRIMER_EXPLAIN_FLAG": 1,
     }
+    if target is not None:
+        start, length = target
+        if (type(start) is not int or type(length) is not int or length <= 0
+                or start < minimum or len(template) - start - length < minimum):
+            raise ValueError("选区两侧均需完整容纳一条引物")
+        end = start + length
+        low, high = max(product_min, length + 2 * minimum), min(len(template), product_max)
+        if low > high:
+            raise ValueError("产物范围与选区和可用侧翼长度不相容")
+        args.update(SEQUENCE_TARGET=f"{start},{length}",
+                    SEQUENCE_PRIMER_PAIR_OK_REGION_LIST=f"0,{start},{end},{len(template)-end}",
+                    PRIMER_PRODUCT_SIZE_RANGE=f"{low}-{high}")
     return DesignRequest(template, profile, tuple(args.items()), uuid.uuid4().hex)
 
 
@@ -181,6 +193,13 @@ def parse_design(output: str, request: DesignRequest) -> dict:
         result[size_key] = integer(fields, size_key)
         if result[size_key] != starts["RIGHT"] - starts["LEFT"] + 1:
             raise Primer3IncompleteError("结果不完整：产物长度与引物坐标不符")
+        if "SEQUENCE_TARGET" in request.parameters:
+            begin, length = map(int, request.parameters["SEQUENCE_TARGET"].split(","))
+            low, high = map(int, request.parameters["PRIMER_PRODUCT_SIZE_RANGE"].split("-"))
+            f, fl = result[f"PRIMER_LEFT_{index}"]
+            last, rl = result[f"PRIMER_RIGHT_{index}"]
+            if f + fl > begin or last - rl + 1 < begin + length or not low <= result[size_key] <= high:
+                raise Primer3IncompleteError("候选不满足选区外侧或产物长度要求")
         penalty = f"PRIMER_PAIR_{index}_PENALTY"
         result[penalty] = finite_number(fields, penalty)
     return result
