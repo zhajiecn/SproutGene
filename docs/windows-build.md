@@ -29,6 +29,6 @@ python scripts/validate_windows_bundle.py $run
 ./installer/windows/build.ps1 -Revision $env:GITHUB_SHA
 ```
 
-The [CI workflow](../.github/workflows/windows.yml) also exercises native UI, file transfer and installer integration on disposable runners. Build scripts verify the bundled Primer3 archive and apply local patches. Inno Setup and the translation are downloaded by digest. Use candidate.zip and i/output/SproutGene-0.3.0-Windows-x64-Setup.exe under .local/windows/runs. UpgradeFixture.exe is for CI only. Build timestamps and platform toolchains may change binary hashes.
+The [CI workflow](../.github/workflows/windows.yml) also exercises native UI, file transfer and installer integration on disposable runners. Build scripts verify the bundled Primer3 archive and apply local patches. Inno Setup and the translation are downloaded by digest. Use candidate.zip and i/output/SproutGene-0.3.2.1-Windows-x64-Setup.exe under .local/windows/runs. UpgradeFixture.exe is for CI only. Build timestamps and platform toolchains may change binary hashes.
 
 For modified Qt libraries, build matching shared x64 Qt modules and PySide6/Shiboken for the same Python ABI from the source archives in the accompanying materials. Replace the corresponding library files in a portable copy following the [replacement instructions](../sproutgene/ui/license_assets/WINDOWS.md), or install the replacement wheels into the virtual environment before freezing. Keep upstream license texts and corresponding sources with redistributions.

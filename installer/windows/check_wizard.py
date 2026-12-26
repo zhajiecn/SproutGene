@@ -11,7 +11,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 STAGE = ROOT / ".local/windows/runs/i"
-SETUP = STAGE / "output/SproutGene-0.3.0-Windows-x64-Setup.exe"
+SETUP = STAGE / "output/SproutGene-0.3.2.1-Windows-x64-Setup.exe"
 
 
 def require(value, message):

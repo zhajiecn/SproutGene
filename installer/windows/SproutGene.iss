@@ -6,15 +6,15 @@
   #define BuildVersion "0.3.0.0"
   #define OutputName "UpgradeFixture"
 #else
-  #define BuildVersion "0.3.0.3"
-  #define OutputName "SproutGene-0.3.0-Windows-x64-Setup"
+  #define BuildVersion "0.3.2.1"
+  #define OutputName "SproutGene-0.3.2.1-Windows-x64-Setup"
 #endif
 
 [Setup]
 AppId={#ProductId}
 AppName={#Product}
 AppVersion={#BuildVersion}
-AppVerName=SproutGene 0.3.0 (Windows x64 Preview)
+AppVerName=SproutGene 0.3.2 (Windows x64 Test)
 AppPublisher=SproutGene
 AppPublisherURL=https://github.com/zhajiecn/SproutGene
 VersionInfoVersion={#BuildVersion}

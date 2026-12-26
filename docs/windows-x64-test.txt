@@ -1,4 +1,4 @@
-SproutGene 0.3.0 · Windows x64 实机测试版
+SproutGene 0.3.2 · Windows x64 实机测试版
 Windows 11 x64 test build · Unsigned · For evaluation only
 
 请在 Windows 11 x64 普通账户中使用。这是未签名的测试版。请用项目副本，
@@ -20,7 +20,7 @@ Windows 11 x64 test build · Unsigned · For evaluation only
    请勿发送个人数据、真实研究样本或未经脱敏的日志。
 
 限制
-版本 0.3.0.3。解压步骤仅适用于 ZIP。安装版首次可选位置，原地升级沿用原目录。换盘、卸载与关联请参阅 Installation.txt。
+版本 0.3.2.1。解压步骤仅适用于 ZIP。安装版首次可选位置，原地升级沿用原目录。换盘、卸载与关联请参阅 Installation.txt。
 可选的 MAFFT、BLAST+ 与外部参考数据需另行配置。首次运行和实机兼容性仍待确认。
 许可和第三方说明见 _internal 中的 LICENSE、USER_AGREEMENT.md 和 sproutgene/ui/license_assets/WINDOWS.md。
 

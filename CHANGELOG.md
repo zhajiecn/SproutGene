@@ -3,7 +3,14 @@
 This log starts with the 0.2.6 source snapshot. Version numbers identify
 the application code. See the release page for publication time and tested systems.
 
-## Windows x64 installer 0.3.0.3 · test build
+## Windows x64 0.3.2.1 · test build
+
+- Keep feature colors in sync across the sequence, map, feature table and exports.
+- Preview flanking primer pairs, compare an optional control and export results.
+- Keep the main window usable while working with tools. Check document ownership before writing.
+- Preserve the 1.4 project format and test installation over both Windows previews.
+
+## Windows x64 installer 0.3.0.3 · Preview 2
 
 - Show Browse and a destination field on first installation. Display the selected location before installation.
 - Keep upgrades and repairs in the original directory. Back up projects and uninstall before moving to another drive.

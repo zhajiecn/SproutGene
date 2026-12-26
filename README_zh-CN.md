@@ -10,7 +10,7 @@ SproutGene 是一款基于 Python 和 PySide6 的桌面序列编辑与分析软�
 
 **0.3.0 · 公开预览版** · Apple Silicon · 最低系统目标 macOS 15.0 · [GPL-3.0-only](LICENSE)
 
-**Windows 11 x64 预览候选版** · [安装、免安装与回退](docs/install-windows-zh-CN.md) · [源码构建](docs/windows-build.md) · 未签名测试版。
+**Windows 11 x64 · 0.3.2.1 实机测试版**　可改特征颜色、设计选区外侧引物并在独立工具窗口中对照项目。 · [安装、免安装与回退](docs/install-windows-zh-CN.md) · [源码构建](docs/windows-build.md) · 未签名测试版。
 
 [下载 macOS 公开预览版](https://github.com/zhajiecn/SproutGene/releases) · [安装帮助](docs/install-macos-zh-CN.md)
 
@@ -99,6 +99,6 @@ python scripts/validate_macos_bundle.py .local/build/dist/SproutGene.app --repor
 
 如果在研究中使用了 SproutGene，欢迎在论文中注明实际使用的版本。可通过 [CITATION.cff](CITATION.cff) 获取引用信息。
 
-> Zha, J. *SproutGene* (version 0.3.0) [Computer software].
+> Zha, J. *SproutGene* (version 0.3.2) [Computer software].
 
 Copyright © 2026 Jie Zha。SproutGene 自有代码和文档采用 [GNU 通用公共许可证第 3 版](LICENSE)（仅限第 3 版，`GPL-3.0-only`），不提供担保。第三方作品保留各自的许可与版权声明。[独立 Primer3 引擎](third_party/primer3_engine/NOTICE.md)按 GPL-3.0-or-later 分发。详见[许可范围](sproutgene/ui/license_assets/Application/LICENSE_SCOPE.json)、[使用说明](USER_AGREEMENT.md)和[第三方材料索引](sproutgene/ui/license_assets/CM4/OVERVIEW.md)。

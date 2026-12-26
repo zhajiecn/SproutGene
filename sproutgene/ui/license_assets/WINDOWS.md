@@ -1,4 +1,4 @@
-# SproutGene 0.3.0 for Windows x64
+# SproutGene 0.3.2 for Windows x64
 
 Windows 版本请优先使用本索引、Windows 目录中的许可文本及同版 Windows-ThirdPartyMaterials 归档。CM4 中保留的 macOS 路径、旧版本号与编译器信息仅描述当时的构建。自有代码和文档采用 GPL-3.0-only，第三方部分依各自条款。完整项目源码见同版 Windows-Source 归档，构建入口见 docs/windows-build.md。
 

@@ -5,7 +5,7 @@ if ($env:RUNNER_OS -ne 'Windows' -or $env:GITHUB_ACTIONS -ne 'true' -or
     $env:CI_MACHINE -ne 'github-hosted' -or
     (Get-Location).Path -ne (Resolve-Path "$PSScriptRoot/../..").Path) { throw 'Disposable Windows CI only' }
 $stage = (Resolve-Path '.local/windows/runs/i').Path
-$setup = "$stage\output\SproutGene-0.3.0-Windows-x64-Setup.exe"
+$setup = "$stage\output\SproutGene-0.3.2.1-Windows-x64-Setup.exe"
 $fixture = "$stage\output\UpgradeFixture.exe"
 $custom = "$stage\中文 路径\SproutGene"
 $default = Join-Path $env:LOCALAPPDATA 'Programs\SproutGene'
@@ -117,7 +117,7 @@ Confirm-Condition (!(Test-Path "$bad\New") -and !(Test-Path $record) -and !(Test
 
 # Drive the actual wizard, without /DIR, and verify the real install destinations.
 python -X utf8 installer/windows/check_wizard.py default
-Test-Version '0.3.0.3'
+Test-Version '0.3.2.1'
 Test-Link $menu
 Remove-Candidate 'remove-default'
 
@@ -129,7 +129,7 @@ if (Test-Path "$stage/previous.exe") {
     Invoke-Candidate "$stage/previous.exe" 'legacy' '!desktopicon,!associate'
     Test-Version '0.3.0.1'
     Invoke-Candidate $setup 'legacy-upgrade' '!desktopicon,!associate'
-    Test-Version '0.3.0.3'
+    Test-Version '0.3.2.1'
     foreach ($obsolete in @('ucrtbase.dll','_tk_data','_tcl_data','tcl8','_tkinter.pyd')) {
         Confirm-Condition (!(Test-Path "$target\_internal\$obsolete")) "Legacy removal $obsolete"
     }
@@ -142,6 +142,19 @@ if (Test-Path "$stage/released.exe") {
         throw 'Unexpected 0.3.0.2 upgrade baseline'
     }
     $prior = '0.3.0.2'
+}
+# Test Preview 1 independently. Use the latest public installer for the full lifecycle.
+if (Test-Path "$stage/preview2.exe") {
+    if ((Get-FileHash "$stage/preview2.exe").Hash -ne '4d5a0cfe8f47ce6dd3109f8360ef40e6ce401f5fb8ba7ef4717f50a2f1f532f2') {
+        throw 'Unexpected Preview 2 upgrade baseline'
+    }
+    Invoke-Candidate $fixture 'install-preview1' '!desktopicon,!associate'
+    Test-Version $prior
+    Invoke-Candidate $setup 'upgrade-preview1' '!desktopicon,!associate'
+    Test-Version '0.3.2.1'
+    Remove-Candidate 'remove-preview1'
+    $fixture = "$stage/preview2.exe"
+    $prior = '0.3.0.3'
 }
 Write-Host "Upgrade baseline $prior"
 Invoke-Candidate $fixture 'previous' 'desktopicon,associate'
@@ -180,7 +193,7 @@ $inside = "$target\用户项目.sgene"
 Copy-Item $sample $inside
 Set-Content -LiteralPath "$target\README-Windows.txt" -Value 'Fixture of a file replaced by upgrade'
 python -X utf8 installer/windows/check_wizard.py upgrade
-Test-Version '0.3.0.3'
+Test-Version '0.3.2.1'
 Test-Link $desktop
 Test-Link $menu
 Confirm-Condition ((Get-FileHash $inside).Hash -eq $sampleHash) 'Upgrade preserves project'
@@ -202,19 +215,32 @@ $target = $custom
 $exe = "$target\SproutGene.exe"
 Write-Host "Reinstall drives $([IO.Path]::GetPathRoot($default)) -> $([IO.Path]::GetPathRoot($target))"
 python -X utf8 installer/windows/check_wizard.py custom
-Test-Version '0.3.0.3'
+Test-Version '0.3.2.1'
 Test-Link $menu
 Invoke-Candidate $setup 'custom' 'desktopicon,associate'
-Test-Version '0.3.0.3'
+Test-Version '0.3.2.1'
 Test-Link $menu
 Test-Link $desktop
 Confirm-Condition ((Read-Default "$prog\shell\open\command") -eq ('"' + $exe + '" "%1"')) 'Shell uses new location'
 $project = Open-Project $sample
 if (!$project.CloseMainWindow() -or !$project.WaitForExit(30000)) { throw 'Custom app did not close' }
 Invoke-Candidate $setup 'remembered' 'desktopicon,associate'
-Test-Version '0.3.0.3'
+Test-Version '0.3.2.1'
 Confirm-Condition (!(Test-Path "$default\SproutGene.exe")) 'Repair did not reinstall in the default location'
 Remove-Candidate 'remove-custom'
+
+# A Preview 2 installation on a different drive must retain its path without /DIR.
+if (Test-Path "$stage/preview2.exe") {
+    Invoke-Candidate "$stage/preview2.exe" 'prior-custom' '!desktopicon,!associate' -Directory $custom
+    Test-Version '0.3.0.3'
+    Invoke-Candidate $setup 'upgrade-custom' '!desktopicon,!associate'
+    Test-Version '0.3.2.1'
+    Test-Link $menu
+    Remove-Candidate 'remove-custom-upgrade'
+    Invoke-Candidate "$stage/preview2.exe" 'rollback-custom' '!desktopicon,!associate' -Directory $custom
+    Test-Version '0.3.0.3'
+    Remove-Candidate 'remove-rollback'
+}
 
 # Existing handler, opt out, opt in without takeover and uninstall.
 New-Item -Path $ext -Force | Out-Null
@@ -222,7 +248,7 @@ Set-Item -Path $ext -Value 'Test.PreviousHandler'
 New-Item -ItemType Directory -Force $target | Out-Null
 Confirm-Condition (@(Get-ChildItem -LiteralPath $target -Force).Count -eq 0) 'Existing empty target'
 Invoke-Candidate $setup 'clean' '!desktopicon,!associate' -Directory $target
-Test-Version '0.3.0.3'
+Test-Version '0.3.2.1'
 Test-Link $menu
 Confirm-Condition (!(Test-Path $desktop) -and !(Test-Path $prog)) 'Fresh installation honors opt-out'
 python -m scripts.verify_windows_install $stage $target clean

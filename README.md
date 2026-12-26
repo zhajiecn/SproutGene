@@ -10,7 +10,7 @@ SproutGene (萌芽基因) is a desktop sequence editor and Python library. Selec
 
 **0.3.0 · Public preview** · Apple Silicon · macOS 15.0 deployment target · [GPL-3.0-only](LICENSE)
 
-**Windows 11 x64 preview candidate** · [Setup, portable ZIP and rollback](docs/install-windows.md) · [Build from source](docs/windows-build.md) · Unsigned test build.
+**Windows 11 x64 test build 0.3.2.1** · Feature colors, flanking PCR and independent tools · [Setup, portable ZIP and rollback](docs/install-windows.md) · [Build from source](docs/windows-build.md) · Unsigned test build.
 
 [Download for macOS](https://github.com/zhajiecn/SproutGene/releases) · [Installation guide](docs/install-macos.md)
 
@@ -92,6 +92,6 @@ The [macOS guide](docs/macos-preview.md) covers local DMG creation and checks. L
 
 If SproutGene supports your research, please cite the version you used. See [CITATION.cff](CITATION.cff) for machine-readable metadata.
 
-> Zha, J. *SproutGene* (version 0.3.0) [Computer software].
+> Zha, J. *SproutGene* (version 0.3.2) [Computer software].
 
 Copyright © 2026 Jie Zha. SproutGene’s own code and documentation are licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`), without warranty. Third-party works retain their own terms. The [standalone Primer3 engine](third_party/primer3_engine/NOTICE.md) is distributed under GPL-3.0-or-later. See the [license scope](sproutgene/ui/license_assets/Application/LICENSE_SCOPE.json) and [usage notes](USER_AGREEMENT.md).

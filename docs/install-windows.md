@@ -1,16 +1,16 @@
-# SproutGene 0.3.0 · Windows 11 x64 preview candidate
+# SproutGene 0.3.2 · Windows 11 x64 preview candidate
 
 Use a standard account. The interface and offline help are in Chinese. Python and Qt are included. This build is unsigned. Obtain it from a trusted source. In PowerShell, compare the output below with SHA256SUMS.txt. Stop if the digest differs or Windows blocks execution. Keep protection enabled.
 
 ```powershell
-Get-FileHash .\SproutGene-0.3.0-Windows-x64* -Algorithm SHA256
+Get-FileHash .\SproutGene-0.3.2*-Windows-x64* -Algorithm SHA256
 ```
 
 ## Choose or change the installation folder
 
 * **New installation** — Select Browse and choose a parent folder. Verify the final path, for example `D:\Research Apps\SproutGene`. Alternatively type the full destination. The default is `%LOCALAPPDATA%\Programs\SproutGene`. Confirm the location on the Ready page. Use Back to edit it.
 * **Location** — Choose an empty or new writable folder on a local fixed drive. Avoid drive roots, system folders, network shares and linked folders. If the path is too long, try a shorter location such as `D:\Apps\SproutGene`.
-* **Upgrade or repair** — Save all work and exit first. Setup 0.3.0.3 can update 0.3.0.2 in place. When a previous installation is found, Setup skips folder selection and shows the existing location for confirmation.
+* **Upgrade or repair** — Save all work and exit first. Setup 0.3.2.1 can update 0.3.0.2 / 0.3.0.3 in place. When a previous installation is found, Setup skips folder selection and shows the existing location for confirmation.
 * **Move to another drive** — Verify a backup of your projects outside the application folder. Uninstall via Settings > Apps > Installed apps. Run the new installer and choose a new folder. Projects, preferences and recovery data are not moved by changing the program folder. Restore an offline drive before trying again.
 * **Launch and rollback** — Desktop and .sgene integration are optional. Start from the Start menu. Use Open with if another application is the default. To roll back, uninstall the test build and use the verified previous installer and backups.
 * **ZIP** — Extract the whole archive into a separate folder. Keep `_internal` next to SproutGene.exe. Both editions can share settings and recovery data in the same account.
