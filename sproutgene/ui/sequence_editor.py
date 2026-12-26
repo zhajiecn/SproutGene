@@ -602,6 +602,14 @@ class SequenceViewer(QGraphicsView):
         self._emit_viewport_range()
         self.sequence_reloaded.emit()
 
+    def refresh_feature_colors(self, features):
+        self._features = list(features)
+        self._stack_features()
+        self._build_cds_translations()
+        # Recreate cached LineTracks even if wrapping did not change.
+        self._compute_block_height()
+        self._rebuild(preserve_offset=True)
+
     def set_show_complement(self, show: bool):
         self.set_display_options(replace(
             self._display_options, show_complement=bool(show)

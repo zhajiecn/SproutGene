@@ -38,7 +38,7 @@ from sproutgene.ui.plasmid_view import (
     PlasmidSelection,
     PlasmidView,
 )
-from sproutgene.ui.feature_dialog import CreateFeatureDialog, EditFeatureDialog
+from sproutgene.ui.feature_dialog import CreateFeatureDialog, EditFeatureDialog, FeatureColorDialog, apply_color
 from sproutgene.ui.feature_segments_dialog import FeatureSegmentsDialog
 from sproutgene.ui.feature_library_dialog import FeatureLibraryDialog
 from sproutgene.ui.feature_template_match_dialog import FeatureTemplateMatchDialog
@@ -205,6 +205,9 @@ class MainWindow(QMainWindow):
         self._feature_browser = FeatureBrowser(self._info_view)
         self._feature_browser.setObjectName("featureBrowser")
         self._feature_browser.locate.connect(self._locate_table_feature)
+        table = self._feature_browser.table
+        table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        table.customContextMenuRequested.connect(self._table_feature_menu)
         self._feature_browser.table.clicked.connect(self._preview_table_feature)
         self._tab_widget.addTab(self._feature_browser, "序列信息")
 
@@ -3489,6 +3492,13 @@ class MainWindow(QMainWindow):
         if hasattr(self, "_plasmid_view"):
             self._plasmid_view.set_selected_feature(self._selected_feature)
 
+    def _table_feature_menu(self, pos):
+        browser = self._feature_browser
+        index = browser.proxy.mapToSource(browser.table.indexAt(pos))
+        if index.isValid():
+            feature = browser.model.features[index.row()]
+            self._show_feature_context_menu(feature, browser.table.viewport().mapToGlobal(pos))
+
     def _show_feature_context_menu(self, feature, global_pos):
         """特征右键菜单：先明确目标，再提供可撤销删除。"""
         self._set_selected_feature(feature)
@@ -3504,6 +3514,7 @@ class MainWindow(QMainWindow):
         menu.addSeparator()
         template_action = menu.addAction("将此特征保存为模板…")
         fish_action = menu.addAction("以此特征建立 FISH 靶标…")
+        color_action = menu.addAction("修改颜色…")
         edit_action = menu.addAction("编辑此特征…")
         segments_action = menu.addAction("编辑此特征分段…")
         copy_action = menu.addAction("复制此特征")
@@ -3515,6 +3526,15 @@ class MainWindow(QMainWindow):
             self._on_template_source("feature")
         elif chosen is fish_action:
             self._on_fish_target_from_feature()
+        elif chosen is color_action:
+            token = self._feature_edit_context()
+            dialog = FeatureColorDialog(feature, self)
+            try:
+                if (dialog.exec() == QDialog.DialogCode.Accepted and dialog.field.changed
+                        and token == self._feature_edit_context()):
+                    self._change_feature_color(feature, dialog.field.override)
+            finally:
+                dialog.deleteLater()
         elif chosen is edit_action:
             self._edit_selected_feature()
         elif chosen is segments_action:
@@ -3600,7 +3620,46 @@ class MainWindow(QMainWindow):
         self._set_selected_feature(selected)
         self._update_modified_state()
 
-    def _edit_feature(self, feature, *, name, type, strand, start, end) -> bool:
+    def _change_feature_color(self, feature, color):
+        if self._record is None or not any(f is feature for f in self._record.features):
+            return False
+        edited = deepcopy(feature)
+        apply_color(edited, color)
+        if feature.qualifiers == edited.qualifiers:
+            return False
+        # Keep the live session and the feature references, never a previous window.
+        session = self._active_session
+        command = CallableCommand(f"修改特征颜色: {feature_name(feature)}",
+            redo=lambda: session.owner._swap_feature_color(session, feature, edited),
+            undo=lambda: session.owner._swap_feature_color(session, edited, feature))
+        session.undo_stack.execute(command)
+        self._refresh_undo_redo_actions()
+        self._log_action(command.description)
+        return True
+
+    def _swap_feature_color(self, session, old, new):
+        if self._active_session is not session or self._save_in_progress:
+            raise RuntimeError("无法修改其他文档或保存中的特征")
+        index = next(i for i, f in enumerate(self._record.features) if f is old)
+        selected = self._selected_feature
+
+        def refresh(feature, focus):
+            self._record.features[index] = feature
+            features = self._record.features
+            self._refresh_info()
+            self._seq_view.refresh_feature_colors(features)
+            self._sequence_overview.set_data(len(self._record), features, self._seq_view._cut_site_infos)
+            self._plasmid_view.refresh_feature_colors(features)
+            self._set_selected_feature(focus)
+            self._update_modified_state()
+
+        try:
+            refresh(new, new if selected is old else selected)
+        except Exception:
+            refresh(old, selected)
+            raise
+
+    def _edit_feature(self, feature, *, name, type, strand, start, end, color=...) -> bool:
         """以新对象替换特征；撤销还原原对象和全部原始限定词。"""
         from Bio.SeqFeature import CompoundLocation, FeatureLocation
 
@@ -3617,6 +3676,14 @@ class MainWindow(QMainWindow):
         ):
             raise ValueError("分段特征暂不支持在此修改坐标")
         edited = deepcopy(feature)
+        if color is not ...:
+            label = feature.qualifiers.get("label") or feature.qualifiers.get("gene") or [""]
+            previous = str(label[0] if isinstance(label, (list, tuple)) else label)
+            if (name.strip() == previous.strip() and type.strip() == feature.type
+                    and strand == feature.location.strand
+                    and (start, end) == (int(feature.location.start), int(feature.location.end))):
+                return self._change_feature_color(feature, color)
+            apply_color(edited, color)
         edited.type = type.strip()
         edited.qualifiers["label"] = [name.strip()]
         if isinstance(edited.location, CompoundLocation):
@@ -3824,7 +3891,7 @@ class MainWindow(QMainWindow):
         self._add_plasmid_selection_feature(selection, **spec)
 
     def _add_plasmid_selection_feature(
-        self, selection: PlasmidSelection, name: str, type: str, strand: int | None
+        self, selection: PlasmidSelection, name: str, type: str, strand: int | None, color=None
     ):
         """向当前记录添加选区特征，并以 Command 保留完整撤销/重做语义。"""
         if not self._record:
@@ -3846,6 +3913,7 @@ class MainWindow(QMainWindow):
             type=type,
             qualifiers={"label": [name]},
         )
+        apply_color(feature, color)
         before_record_features = list(self._record.features)
         before_view_features = list(
             getattr(self._seq_view, "_features", []) or before_record_features

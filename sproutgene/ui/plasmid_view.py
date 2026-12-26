@@ -383,6 +383,11 @@ class PlasmidView(QGraphicsView):
             self._last = length, features, enzymes, name, seq
             self._refresh_scene()
 
+    def refresh_feature_colors(self, features):
+        if self._last:
+            self._last = (self._last[0], features, *self._last[2:])
+            self._refresh_scene()
+
     def _refresh_scene(self):
         """Layer and theme changes must not discard selections or a manual view."""
         selection = self._selection

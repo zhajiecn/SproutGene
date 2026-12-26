@@ -175,7 +175,21 @@ def darker_color(color_hex: str, factor: float = 0.5) -> QColor:
     return QColor.fromHsv(h, s, max(0, round(v * (1 - factor))), a)
 
 
+def custom_color(feature):
+    import re
+    values = getattr(feature, "qualifiers", {}).get("sg_color")
+    if isinstance(values, (list, tuple)):
+        values = values[0] if values else None
+    if isinstance(values, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", values):
+        return values.lower()
+    return None
+
+
 def feature_color(feature) -> str:
+    return custom_color(feature) or original_color(feature)
+
+
+def original_color(feature) -> str:
     """Read explicit color qualifiers and the local .dna reader's color note."""
     qualifiers = getattr(feature, "qualifiers", {}) or {}
     for key in ("color", "colour", "ApEinfo_fwdcolor", "note"):
