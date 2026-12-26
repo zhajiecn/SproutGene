@@ -24,6 +24,7 @@ from PySide6.QtCore import Qt, QRectF, QPointF, Signal, QTimer
 
 from sproutgene.core.enzymes import describe_cut_sites
 from sproutgene.core.sequence_search import SequenceSearchMatch
+from sproutgene.ui.arc_label import ArcLabel, make_arc_label
 from sproutgene.ui.feature_visibility import feature_type_name, normalize_hidden_types
 from sproutgene.ui.viewer_style import (
     feature_color, contrasting_text,
@@ -41,7 +42,6 @@ from sproutgene.ui.viewer_style import (
 
 INDEX_RADIUS = 200
 LINE_HEIGHT = 14
-CHAR_WIDTH = 7.2
 RENDER_SEQ_LENGTH_CUTOFF = 80
 LABEL_OVERLAP_Y_TOLERANCE = 15.0
 FEATURE_FILL_OPACITY = 1.0
@@ -268,7 +268,7 @@ class PlasmidView(QGraphicsView):
         self._arc_items: list[FeatureArcItem] = []
         self._feature_items_by_id: dict[int, list] = {}
         self._feature_rows: list = []
-        self._inline_label_items: list = []
+        self._inline_label_items: list[ArcLabel] = []
         self._coordinate_items: list = []
         self._outer_labels: list = []
         self._label_groups: list = []
@@ -405,7 +405,8 @@ class PlasmidView(QGraphicsView):
             self.auto_fit = False
             self.setTransform(transform)
             self.centerOn(center)
-            self._zoom_factor, self._rotation_degrees = zoom, rotation
+            self._zoom_factor = zoom
+            self._set_label_rotation(rotation)
         self.set_selected_feature(selected)
         if selection:
             self.show_region(selection.start, selection.end)
@@ -432,14 +433,14 @@ class PlasmidView(QGraphicsView):
         self.resetTransform()
         self.fitInView(self._scene.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
         self._zoom_factor = 1.0
-        self._rotation_degrees = 0.0
+        self._set_label_rotation(0.0)
         self._emit_navigation_state()
 
     def reset_rotation(self):
         """保留当前缩放与平移，仅把图谱旋转恢复为 0°。"""
         if self._rotation_degrees:
             self.rotate(-self._rotation_degrees)
-            self._rotation_degrees = 0.0
+            self._set_label_rotation(0.0)
         self._emit_navigation_state()
 
     def set_color_scheme(self, dark: bool):
@@ -582,9 +583,7 @@ class PlasmidView(QGraphicsView):
             rotation = delta * 0.04
             self.auto_fit = False
             self.rotate(rotation)
-            self._rotation_degrees = self._normalise_rotation(
-                self._rotation_degrees + rotation
-            )
+            self._set_label_rotation(self._normalise_rotation(self._rotation_degrees + rotation))
             self._emit_navigation_state()
             event.accept()
             return
@@ -619,6 +618,12 @@ class PlasmidView(QGraphicsView):
                 if self._effective_navigation_mode() == "pan"
                 else QGraphicsView.DragMode.NoDrag)
         self.setDragMode(mode)
+
+    def _set_label_rotation(self, degrees: float):
+        """Only a change of viewing angle can flip the reading direction."""
+        self._rotation_degrees = degrees
+        for label in self._inline_label_items:
+            label.orient(degrees)
 
     def _emit_navigation_state(self):
         self.navigation_state_changed.emit({
@@ -1111,7 +1116,7 @@ class PlasmidView(QGraphicsView):
         for ri, row in enumerate(self._feature_rows):
             outer_r, inner_r = self._row_radii(ri)
             mid_r = (outer_r + inner_r) / 2
-            inline_or_external_labelled: set[int] = set()
+            anchors = {}
             for (feat, start, end, color_hex, label, strand,
                  segment_index, segment_count, total_bp, segments) in row:
                 span_deg = (end - start) / self._seq_length * 360.0
@@ -1143,59 +1148,49 @@ class PlasmidView(QGraphicsView):
 
                 # 每个复合特征仅产生一个文字标签。锚点位于它的生物学中点，
                 # 并根据该锚点实际所在片段的像素弧长决定内联或外置。
-                if (label and self._display_options.show_feature_labels
-                        and fid not in inline_or_external_labelled):
-                    label_index, anchor_span = self._feature_label_anchor(segments)
-                    anchor_arc_px = (
-                        2 * math.pi * mid_r * anchor_span / self._seq_length
+                if not label or not self._display_options.show_feature_labels:
+                    continue
+                if segment_index == 0:
+                    anchors[fid] = self._feature_label_anchor(segments)
+                label_index, anchor_segment = anchors[fid]
+                if segment_index != anchor_segment:
+                    continue
+
+                text = None
+                if arc_px >= MIN_INLINE_LABEL_ARC_PX:
+                    text = make_arc_label(
+                        label, label_font(11, bold=True), contrasting_text(color_hex),
+                        math.tau * label_index / self._seq_length,
+                        inner_r, outer_r, arc_px * .82, path,
                     )
-                    fm = QFontMetrics(label_font(12))
-                    label_w = fm.horizontalAdvance(label) + 2 * CHAR_WIDTH
-                    if (anchor_arc_px >= MIN_INLINE_LABEL_ARC_PX
-                            and label_w < anchor_arc_px * 0.82):
-                        self._add_inline_label(label, label_index, mid_r, color_hex)
-                    elif self._display_options.show_short_feature_outer_labels:
-                        self._outer_labels.append({
-                            "name": label,
-                            "index": label_index,
-                            "kind": "annotation", "target": feat,
-                        })
-                    else:
-                        self._hidden_short_feature_label_count += 1
-                    inline_or_external_labelled.add(fid)
+                if text is not None:
+                    self._scene.addItem(text)
+                    self._inline_label_items.append(text)
+                elif self._display_options.show_short_feature_outer_labels:
+                    self._outer_labels.append({
+                        "name": label,
+                        "index": label_index,
+                        "kind": "annotation", "target": feat,
+                    })
+                else:
+                    self._hidden_short_feature_label_count += 1
 
     @staticmethod
     def _feature_label_anchor(segments: tuple[tuple[int, int], ...]) \
             -> tuple[float, int]:
-        """返回复合特征按组成顺序的中点及该点所在片段长度。"""
-        total_bp = sum(end - start for start, end in segments)
-        remaining = total_bp / 2
-        for start, end in segments:
+        """返回复合特征按组成顺序的中点及该点所在片段的序号。"""
+        remaining = sum(end - start for start, end in segments) / 2
+        for index, (start, end) in enumerate(segments):
             length = end - start
             if remaining <= length:
-                return start + remaining, length
+                return start + remaining, index
             remaining -= length
-        # 正常路径不会到这里；作为保护回退到最后一个有效片段。
-        start, end = segments[-1]
-        return (start + end) / 2, end - start
+        raise ValueError("特征缺少可用片段")
 
     def _upright_tangent_angle(self, index: float) -> float:
         """返回 [-90°, 90°] 的切线角，保证文字永远正向可读。"""
         theta = (index % self._seq_length) / self._seq_length * 360.0
         return ((theta + 90.0) % 180.0) - 90.0
-
-    def _add_inline_label(self, label: str, index: float, radius: float, fill: str):
-        text = QGraphicsSimpleTextItem(label)
-        text.setFont(label_font(11, bold=True))
-        text.setBrush(contrasting_text(fill))
-        tr = text.boundingRect()
-        pos = self._point_at(index, radius)
-        text.setPos(pos.x() - tr.width() / 2, pos.y() - tr.height() / 2)
-        text.setTransformOriginPoint(tr.center())
-        text.setRotation(self._upright_tangent_angle(index))
-        text.setZValue(4)
-        self._scene.addItem(text)
-        self._inline_label_items.append(text)
 
     # ------------------------------------------------------------------
     # 渲染：酶切位点
