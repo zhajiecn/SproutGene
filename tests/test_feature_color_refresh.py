@@ -43,3 +43,28 @@ def test_recolor_visible_bars(design_window, tab, strand):
     check("#dc626c")
     assert w._change_feature_color(w._selected_feature, None)
     check(feature_color(w._selected_feature))
+
+
+@pytest.mark.parametrize("fmt", ["png", "pdf"])
+def test_recolor_map_output(design_window, tmp_path, fmt):
+    from PySide6.QtCore import QSize
+    from PySide6.QtGui import QImage
+    from PySide6.QtPdf import QPdfDocument
+    from sproutgene.ui.map_export import MapExportOptions, export_map
+
+    w = design_window
+    region = PlasmidSelection(40, 420, len(w._record), str(w._record.seq))
+    feature = w._add_plasmid_selection_feature(region, "demo", "gene", 1, "#11ABFF")
+    assert w._change_feature_color(feature, "#27BE89")
+    path = tmp_path / ("改色." + fmt)
+    export_map(w._plasmid_view, path, MapExportOptions(fmt, 1200, 200))
+    if fmt == "pdf":
+        pdf = QPdfDocument(None)
+        assert pdf.load(str(path)) == QPdfDocument.Error.None_
+        img = pdf.render(0, QSize(1200, 1200))
+        pdf.close()
+    else:
+        img = QImage(str(path))
+    assert not img.isNull()
+    rgb = img.convertToFormat(QImage.Format.Format_RGBA8888)
+    assert bytes(rgb.constBits()).count(bytes.fromhex("27be89ff")) > 50

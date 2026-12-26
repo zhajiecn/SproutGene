@@ -8,6 +8,7 @@ import tempfile
 import zlib
 
 from Bio import SeqIO
+from sproutgene.core.design_workspace import DesignWorkspace, PrimerEntity
 from sproutgene.core.sgene_format import export_sgene, import_sgene_document
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,11 +34,13 @@ def exchange(turn, packet, folder):
         if key == "circular":
             record = SeqIO.read(ROOT / "tests/fixtures/circular_cross_origin.gb", "genbank")
             assert len(record.features[1].location.parts) == 2
-            export_sgene(record, str(local))
+            record.features[1].qualifiers["sg_color"] = ["#27BE89"]
+            primer = PrimerEntity("primer-1", "F", str(record.seq[5:25]), 5, 25, 1, "v1")
+            export_sgene(record, str(local), design_workspace=DesignWorkspace(primers=(primer,)))
         else:
             doc = import_sgene_document(str(ROOT / "sproutgene/ui/help_assets/examples/rna.sgene"))
             assert doc[0] is None and doc[2].fish_targets
-            export_sgene(doc[0], str(local), project=doc[1], design_workspace=doc[2] if index else None)
+            export_sgene(doc[0], str(local), project=doc[1], design_workspace=doc[2])
         original = local.read_text(encoding="utf-8")
         if turn in (0, 1):
             result.insert(index, original)
@@ -47,6 +50,9 @@ def exchange(turn, packet, folder):
             source = folder / f"{key} 传入 {batch}.sgene"
             source.write_bytes(incoming[batch * 2 + index].encode("utf-8"))
             doc = import_sgene_document(str(source))
+            if index == 0:
+                assert doc[0].features[1].qualifiers["sg_color"] == ["#27BE89"]
+                assert doc[2].primers == (primer,)
             expected = semantic(original)
             edited = turn == 3 or (turn == 2 and batch == 1)
             if edited and index == 0:
@@ -57,7 +63,7 @@ def exchange(turn, packet, folder):
                 doc[0].features[1].qualifiers["label"] = [LABEL]
                 expected["features"][1]["qualifiers"]["label"] = [LABEL]
             target = folder / f"{key} 返回 {batch}.sgene"
-            export_sgene(doc[0], str(target), project=doc[1], design_workspace=doc[2] if index else None)
+            export_sgene(doc[0], str(target), project=doc[1], design_workspace=doc[2])
             raw = target.read_text(encoding="utf-8")
             if semantic(raw) != expected:
                 raise ValueError(f"Reopened content mismatch {key}/{batch}")

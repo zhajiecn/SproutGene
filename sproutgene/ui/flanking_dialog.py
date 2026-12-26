@@ -3,6 +3,7 @@ from copy import deepcopy
 import json
 
 from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QSpinBox
 
 from sproutgene.core.flanking_pcr import FlankWindow, verify_candidates
@@ -65,7 +66,18 @@ class FlankingDialog(PrimerDesignDialog):
         self._result_table.itemSelectionChanged.connect(self._preview_row)
         self._result_table.cellClicked.connect(lambda *_: self._preview_row())
         self.finished.connect(self._clear_preview)
-        self.setMinimumWidth(780)
+        # Keep the form reachable on laptops and when crossing DPI boundaries.
+        content = QWidget()
+        content.setLayout(self.layout())
+        content.setMinimumSize(780, 560)
+        self._form_scroll = QScrollArea(self)
+        self._form_scroll.setWidgetResizable(True)
+        self._form_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        self._form_scroll.setWidget(content)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(self._form_scroll)
+        self.setMinimumSize(400, 280)
 
     def bind_flanks(self, preview, simulate):
         self._preview = preview

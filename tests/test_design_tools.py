@@ -300,3 +300,19 @@ def test_filtered_color_change_and_export(design_window, tmp_path, monkeypatch):
     path = tmp_path / "colored.svg"
     export_map(w._plasmid_view, path, MapExportOptions("svg"))
     assert "#27be89" in path.read_text(encoding="utf-8").lower()
+
+
+def test_flank_controls_reachable_on_small_desktop(design_window, stable_qapplication):
+    w = design_window
+    w._seq_view.set_selection(200, 800)
+    dialog = w._on_flanking()
+    dialog.resize(540, 340)
+    stable_qapplication.processEvents()
+    area = dialog._form_scroll
+    assert area.horizontalScrollBar().maximum() > 0
+    assert area.verticalScrollBar().maximum() > 0
+    for control in (dialog._run_btn, dialog._backfill_btn, dialog._width):
+        area.ensureWidgetVisible(control)
+        stable_qapplication.processEvents()
+        assert area.viewport().rect().contains(control.mapTo(area.viewport(), control.rect().center()))
+    dialog.reject()
