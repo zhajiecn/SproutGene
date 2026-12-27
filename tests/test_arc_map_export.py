@@ -72,3 +72,24 @@ def test_arc_ink_survives_export(tmp_path, monkeypatch, fmt):
     finally:
         view.close()
         view.deleteLater()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows file sharing")
+@pytest.mark.parametrize("fmt", ["png", "svg", "pdf"])
+def test_locked_map_preserves_original_then_retries(tmp_path, fmt):
+    rec = load(str(Path(__file__).resolve().parents[1] / "test_plasmid.gb"))
+    view = PlasmidView()
+    view.set_plasmid(len(rec), rec.features)
+    path = tmp_path / f"占用 图谱.{fmt}"
+    path.write_bytes(b"original")
+    options = MapExportOptions(fmt, 3000, 600)
+    try:
+        with path.open("rb"), pytest.raises(OSError):
+            export_map(view, path, options)
+        assert path.read_bytes() == b"original"
+        assert list(tmp_path.iterdir()) == [path]
+        export_map(view, path, options)
+        assert not _render(path).isNull()
+    finally:
+        view.close()
+        view.deleteLater()

@@ -198,10 +198,12 @@ jobs:
           archive: false
           retention-days: 30
           if-no-files-found: error
+      # Both export suites run above with the native Windows font backend.
+      # The offscreen backend can outline PDF text instead of embedding fonts.
       - name: Full Windows regression
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
-        run: python -X utf8 -m pytest -q -ra --tb=short -o faulthandler_timeout=90 --ignore=tests/test_g2_map_export.py --junitxml=.local/windows/reports/windows.xml
+        run: python -X utf8 -m pytest -q -ra --tb=short -o faulthandler_timeout=90 --ignore=tests/test_g2_map_export.py --ignore=tests/test_arc_map_export.py --junitxml=.local/windows/reports/windows.xml
       - name: Build a temporary directory bundle after regression gates pass
         timeout-minutes: 8
         run: python scripts/build_windows.py .local/windows/runs/candidate
