@@ -104,7 +104,7 @@ jobs:
       actions: read
       contents: read
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 42
     defaults:
       run:
         shell: pwsh
@@ -313,3 +313,25 @@ jobs:
           STORED: ${{ steps.upload.outputs.artifact-digest }}
         run: |
           if (!$env:STORED -or $env:STORED -ne $env:ORIGINAL) { throw 'Installer digest mismatch' }
+      - name: Prepare isolated signed A to B rehearsal
+        if: steps.package.outputs.file != '' && contains(github.event.head_commit.message, '[test-0331]')
+        env:
+          CI_MACHINE: ${{ runner.environment }}
+        run: python -X utf8 -m scripts.windows_update_rehearsal
+      - name: Retrieve the verified 0.3.3.1 test installer for one-time manual upgrade
+        if: steps.package.outputs.file != '' && contains(github.event.head_commit.message, '[test-0331]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $file = '.local/windows/runs/i/prior033.exe'
+          $uri = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/artifacts/17969917277/zip"
+          Invoke-WebRequest -Uri $uri -Headers @{ Authorization = "Bearer $env:GH_TOKEN" } -OutFile $file -MaximumRetryCount 2
+          if ((Get-FileHash $file).Hash -ne 'e98e6b23a58c97c559285d0c504260385b1515a2099656c1af01fc0d5dbec49c') {
+            throw 'Wrong 0.3.3.1 input'
+          }
+      - name: Exercise verified in-place update, restart and normal exit
+        if: steps.package.outputs.file != '' && contains(github.event.head_commit.message, '[test-0331]')
+        env:
+          QT_QPA_PLATFORM: windows
+          CI_MACHINE: ${{ runner.environment }}
+        run: ./installer/windows/test-update.ps1

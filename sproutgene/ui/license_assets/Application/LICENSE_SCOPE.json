@@ -85,6 +85,9 @@
     "sproutgene/platform/native/macos_accessibility_guard.m",
     "sproutgene/platform/windows_build.py",
     "sproutgene/platform/windows_job.py",
+    "sproutgene/platform/windows_feed.py",
+    "sproutgene/platform/windows_handoff.py",
+    "sproutgene/platform/windows_keys.py",
     "sproutgene/platform/windows_modules.py",
     "sproutgene/platform/windows_native_check.py",
     "sproutgene/primer.py",
@@ -146,6 +149,7 @@
     "sproutgene/ui/viewer_style.py",
     "sproutgene/ui/welcome.py",
     "sproutgene/ui/window_group.py",
+    "sproutgene/ui/windows_updates.py",
     "sproutgene/utils/__init__.py",
     "sproutgene/utils/settings.py"
   ],

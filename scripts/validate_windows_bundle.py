@@ -92,6 +92,7 @@ def validate(run):
     files = inventory(package)
     (reports / "files.json").write_text(json.dumps(files, indent=2), encoding="utf-8")
     check(not (run / "verify").exists() and not (run / "candidate.zip").exists(), "Existing output")
+    check((package / "_internal/WindowsUpdater/Update.exe").is_file(), "Missing supervisor")
     archive = Path(shutil.make_archive(str(run / "candidate"), "zip", package.parent, package.name))
     folder = run / "verify" / "中文 路径" / "SproutGene"
     folder.parent.mkdir(parents=True, exist_ok=False)

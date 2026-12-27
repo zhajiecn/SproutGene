@@ -2,6 +2,7 @@
 from pathlib import Path
 import platform
 import sys
+import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,15 @@ def build(output):
          "--workpath", str(work), "--log-level", "WARN"])
     if not (output / "dist/SproutGene/SproutGene.exe").is_file():
         raise RuntimeError("Missing Windows executable")
+    # A dedicated onedir executable is copied out of the installation before exit.
+    supervisor = output / "dist/SproutGene/_internal/WindowsUpdater"
+    subprocess.run([sys.executable, "-m", "PyInstaller", "--onedir", "--console",
+                    "--noupx", "--log-level", "WARN", "--name", "Update",
+                    "--specpath", str(work), "--workpath", str(work / "helper"),
+                    "--distpath", str(output / "supervisor"),
+                    "--paths", str(ROOT / "sproutgene/platform"),
+                    str(ROOT / "scripts/windows_update_helper.py")], check=True)
+    (output / "supervisor/Update").rename(supervisor)
 
 
 if __name__ == "__main__":

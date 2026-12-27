@@ -59,7 +59,7 @@ a = Analysis(
         (str(project_root / "test_plasmid.gb"), "."),
         # Ship only the independent statistics, never legacy Kazusa/raw inputs.
         (str(project_root / "sproutgene" / "core" / "data" / "independent_codon_usage_v1.json"), "sproutgene/core/data"),
-    ] + engine_datas + collect_data_files("qdarkstyle") + copy_metadata("seguid") + copy_metadata("pydna"),
+    ] + sum((copy_metadata(package) for package in ("cryptography", "cffi", "pycparser")), []) + engine_datas + collect_data_files("qdarkstyle") + copy_metadata("seguid") + copy_metadata("pydna"),
     hiddenimports=[
         "PySide6.QtCore",
         "PySide6.QtGui",

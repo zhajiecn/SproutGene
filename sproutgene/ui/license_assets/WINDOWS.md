@@ -9,3 +9,7 @@ Windows 版本请优先使用本索引、Windows 目录中的许可文本及同�
 * 安装器使用 Inno Setup 6.7.4。构建脚本记录工具和简体中文翻译的来源及 SHA-256。
 
 For Windows use this index and the Windows directory alongside the component notices. The matching Windows source and materials archives include build instructions and source for the shared Qt and Python binding components. Modification, replacement and reverse engineering for debugging modifications to LGPL components are permitted. Work in a copy of the extracted ZIP, preserve the x64 ABI, plugin tree and relative paths under _internal/PySide6 and _internal/shiboken6, then run SproutGene.exe --qt-binding-check report.json. Restore a fresh copy if needed.
+
+## Windows 更新组件
+
+Windows 清单与交接程序使用 cryptography（Apache-2.0 OR BSD-3-Clause）、cffi 和 pycparser。具体版本和原始许可见安装包内 _internal 下各依赖的 dist-info 元数据与 licenses 文件。签名验证使用库提供的 Ed25519 接口。更新清单签名不代替 Authenticode 代码签名。
