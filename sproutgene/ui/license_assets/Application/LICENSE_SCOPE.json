@@ -83,6 +83,7 @@
     "sproutgene/platform/gui_gc.py",
     "sproutgene/platform/macos_accessibility.py",
     "sproutgene/platform/native/macos_accessibility_guard.m",
+    "sproutgene/platform/windows_build.py",
     "sproutgene/platform/windows_job.py",
     "sproutgene/platform/windows_modules.py",
     "sproutgene/platform/windows_native_check.py",

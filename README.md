@@ -10,7 +10,7 @@ SproutGene (萌芽基因) is a desktop sequence editor and Python library. Selec
 
 **0.3.0 · Public preview** · Apple Silicon · macOS 15.0 deployment target · [GPL-3.0-only](LICENSE)
 
-**Windows 11 x64 test build 0.3.3.1** · Curved map labels and PNG, SVG and PDF export · [Setup, portable ZIP and rollback](docs/install-windows.md) · [Build from source](docs/windows-build.md) · Unsigned test build.
+**Windows 11 x64 test build 0.3.3.2** · Curved map labels and PNG, SVG and PDF export · [Setup, portable ZIP and rollback](docs/install-windows.md) · [Build from source](docs/windows-build.md) · Unsigned test build.
 
 [Download for macOS](https://github.com/zhajiecn/SproutGene/releases) · [Installation guide](docs/install-macos.md)
 

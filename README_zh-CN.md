@@ -10,7 +10,7 @@ SproutGene 是一款基于 Python 和 PySide6 的桌面序列编辑与分析软�
 
 **0.3.0 · 公开预览版** · Apple Silicon · 最低系统目标 macOS 15.0 · [GPL-3.0-only](LICENSE)
 
-**Windows 11 x64 · 0.3.3.1 实机测试版**　支持弧形特征名称及 PNG、SVG、PDF 完整图谱导出。 · [安装、免安装与回退](docs/install-windows-zh-CN.md) · [源码构建](docs/windows-build.md) · 未签名测试版。
+**Windows 11 x64 · 0.3.3.2 实机测试版**　支持弧形特征名称及 PNG、SVG、PDF 完整图谱导出。 · [安装、免安装与回退](docs/install-windows-zh-CN.md) · [源码构建](docs/windows-build.md) · 未签名测试版。
 
 [下载 macOS 公开预览版](https://github.com/zhajiecn/SproutGene/releases) · [安装帮助](docs/install-macos-zh-CN.md)
 

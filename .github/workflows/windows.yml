@@ -255,7 +255,7 @@ jobs:
         if: github.repository == 'zhajiecn/SproutGene' && contains(github.event.head_commit.message, '[windows-preview-check]')
         run: |
           $run = '.local/windows/runs/candidate'
-          $name = "SproutGene-0.3.3.1-Windows-x64.zip"
+          $name = "SproutGene-0.3.3.2-Windows-x64.zip"
           $expected = (Get-Content -LiteralPath "$run/reports/SHA256SUMS.txt" -Raw).Trim()
           $hash = (Get-FileHash -LiteralPath "$run/candidate.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($expected -cne "$hash  candidate.zip") { throw "Unexpected ZIP digest" }
@@ -284,7 +284,7 @@ jobs:
         if: steps.package.outputs.file != '' || (github.repository == 'zhajiecn/SproutGene' && contains(github.event.head_commit.message, '[windows-setup-test]'))
         id: verified
         run: |
-          $file = '.local/windows/runs/i/output/SproutGene-0.3.3.1-Windows-x64-Setup.exe'
+          $file = '.local/windows/runs/i/output/SproutGene-0.3.3.2-Windows-x64-Setup.exe'
           $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
           $info = (Get-Item -LiteralPath $file).VersionInfo
           $version = @($info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart, $info.FilePrivatePart) -join '.'

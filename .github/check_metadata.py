@@ -45,7 +45,10 @@ def check_windows():
     version = scope["version"]
     resource = read("installer/windows/version.txt")
     revision = re.search(r"StringStruct\('FileVersion', '([0-9.]+)'", resource).group(1)
-    if (revision.rsplit(".", 1)[0] != version
+    if (f'BUILD = "{revision}"' not in read("sproutgene/platform/windows_build.py")
+            or f"SproutGene-{revision}-Windows-x64.zip" not in read(".github/workflows/windows.yml")
+            or f"SproutGene-{revision}-Windows-x64-Setup" not in read("installer/windows/SproutGene.iss")
+            or revision.rsplit(".", 1)[0] != version
             or f"StringStruct('ProductVersion', '{version}')" not in resource
             or f'BuildVersion "{revision}"' not in read("installer/windows/SproutGene.iss")
             or "filevers=" + str(tuple(map(int, revision.split(".")))) not in resource):
