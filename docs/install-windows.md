@@ -18,3 +18,11 @@ Get-FileHash .\SproutGene-0.3.3*-Windows-x64* -Algorithm SHA256
 Edit, save and reopen a built-in example first. MAFFT, BLAST+ and external databases are optional separate installations. Windows ARM and Windows 10 are outside this test scope.
 
 [Report issues](https://github.com/zhajiecn/SproutGene/issues) with your README-Windows.txt build ID, OS version, display scaling and a public example. Remove private paths and research data. [Private security reports](../SECURITY.md) · [Build instructions](windows-build.md) · [Notices](../sproutgene/ui/license_assets/WINDOWS.md)
+
+## Windows updates
+
+Install 0.3.3.2 manually once. Help → Check for updates reads the Windows preview feed.
+Daily checks are opt-in. Setup users can download on demand or choose automatic
+download with a prompt or installation after normal exit. Portable users unpack
+the verified ZIP into a new folder. Signed update metadata is separate from
+Windows executable signing. Unpublished test artifacts are never offered.

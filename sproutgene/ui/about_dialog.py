@@ -1,5 +1,6 @@
 """关于对话框"""
 
+import sys
 import platform
 
 from PySide6.QtWidgets import (
@@ -35,6 +36,9 @@ class AboutDialog(QDialog):
         layout.addSpacing(6)
 
         version = QLabel(f"版本 {sproutgene.__version__}")
+        if sys.platform == "win32":
+            from sproutgene.platform.windows_build import BUILD
+            version.setText(version.text() + "  ·  Windows " + BUILD)
         version.setAlignment(Qt.AlignmentFlag.AlignCenter)
         version.setStyleSheet("font-size: 13px; font-weight: bold;")
         layout.addWidget(version)

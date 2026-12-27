@@ -18,3 +18,9 @@ Get-FileHash .\SproutGene-0.3.3*-Windows-x64* -Algorithm SHA256
 首次使用请用内置示例进行编辑、另存和重开。MAFFT、BLAST+ 及外部参考库需自行配置。Windows ARM、Windows 10 和其他可选工具组合未纳入本次支持范围。涉及真实项目时请先备份。
 
 [普通问题反馈](https://github.com/zhajiecn/SproutGene/issues)请带上 README-Windows.txt 末尾的构建号、系统版本、缩放和公开示例复现步骤。不要上传私人路径或实验数据。[私下报告安全问题](../SECURITY.md) · [构建方法](windows-build.md) · [许可材料](../sproutgene/ui/license_assets/WINDOWS.md)
+
+## 检查更新与自动升级
+
+0.3.3.2 开始支持“帮助 → 检查更新…”。更早版本需先手动安装一次。未发布 Windows 签名清单时，程序会提示暂无可验证清单。Mac 版本、其他架构和测试附件不会作为更新推送。
+
+“帮助 → 软件更新设置…”中可启用每日检查，默认关闭。安装版可选仅通知、自动下载并询问、正常退出后安装。选择立即升级时须先保存项目并结束工具任务。退出时安装不会再次打开应用。离线、验证失败或文件被占用时请稍后重试。便携版下载 ZIP 后解压到新的文件夹。清单签名独立于系统的应用代码签名。

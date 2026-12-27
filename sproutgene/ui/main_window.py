@@ -2,6 +2,7 @@
 
 Phase 1 Week 6: Qt 6 框架（当前使用 PySide6） + 文件 I/O + 序列视图 + 质粒图谱
 """
+import sys
 import os
 from copy import deepcopy
 from collections import Counter
@@ -1427,6 +1428,16 @@ class MainWindow(QMainWindow):
         self._feedback_action.triggered.connect(self._on_feedback)
         help_menu.addAction(self._feedback_action)
         help_menu.addSeparator()
+
+        if sys.platform == "win32":
+            from sproutgene.ui.windows_updates import service
+            for key, label in (("check", "检查更新…"), ("settings", "软件更新设置…")):
+                action = QAction(label, self)
+                action.triggered.connect(lambda checked=False, k=key:
+                                         service(self._window_group).open(k == "check"))
+                self._help_actions["update_" + key] = action
+                help_menu.addAction(action)
+            help_menu.addSeparator()
 
         about_action = QAction("关于 SproutGene(&A)...", self)
         about_action.triggered.connect(self._on_about)

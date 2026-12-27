@@ -139,6 +139,9 @@ def main():
     window.show()
     QTimer.singleShot(0, app.drain)
 
+    if sys.platform == "win32":
+        from sproutgene.ui.windows_updates import service
+        service(app.group).start()
     sys.exit(app.exec())
 
 
