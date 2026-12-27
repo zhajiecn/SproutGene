@@ -3,7 +3,13 @@
 This log starts with the 0.2.6 source snapshot. Version numbers identify
 the application code. See the release page for publication time and tested systems.
 
-## Windows x64 0.3.2.1 · test build
+## Windows x64 0.3.3.1 · test build
+
+- Fit feature names along circular tracks and keep them readable during rotation and selection.
+- Render the same curved labels in PNG, SVG and PDF exports. PDF readers may split curved names.
+- Keep the 1.4 project format and check in-place upgrades from Windows 0.3.2.1.
+
+## Windows x64 0.3.2.1 · Preview 1
 
 - Keep feature colors in sync across the sequence, map, feature table and exports.
 - Preview flanking primer pairs, compare an optional control and export results.

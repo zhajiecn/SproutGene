@@ -59,11 +59,11 @@ jobs:
           if ((Get-FileHash $file).Hash -ne 'e8a3e31763375e0c5d970d371a8525b06f28a82f7dbc0a3e8d84ff730aa455d3') {
             throw 'Release SHA-256 mismatch'
           }
-          $url = 'https://github.com/zhajiecn/SproutGene/releases/download/windows-v0.3.0-preview.2/SproutGene-0.3.0.3-Windows-x64-Setup.exe'
-          $file = '.local/windows/runs/i/preview2.exe'
+          $url = 'https://github.com/zhajiecn/SproutGene/releases/download/windows-v0.3.2-preview.1/SproutGene-0.3.2.1-Windows-x64-Setup.exe'
+          $file = '.local/windows/runs/i/prior032.exe'
           Invoke-WebRequest $url -OutFile $file -MaximumRetryCount 2
-          if ((Get-FileHash $file).Hash -ne '4d5a0cfe8f47ce6dd3109f8360ef40e6ce401f5fb8ba7ef4717f50a2f1f532f2') {
-            throw 'Preview 2 SHA-256 mismatch'
+          if ((Get-FileHash $file).Hash -ne 'f93bf20e36479d130a11e86cb47af4d4736b528976d8efc66ade91bcecc4ba10') {
+            throw '0.3.2.1 SHA-256 mismatch'
           }
       - name: Exercise Windows installer
         env:
@@ -182,6 +182,22 @@ jobs:
         env:
           QT_QPA_PLATFORM: windows
         run: python -m pytest -q -ra --tb=short tests/test_g2_map_export.py
+      - name: Curved text and vector output with native Windows fonts
+        env:
+          QT_QPA_PLATFORM: windows
+          SPROUTGENE_ARC_SAMPLE_DIR: .local/windows/runs/arc-samples
+        run: python -X utf8 -m pytest -q -ra --tb=short tests/test_plasmid_arc_labels.py tests/test_arc_map_export.py tests/test_plasmid_view.py
+      - name: Collect native map examples
+        if: contains(github.event.head_commit.message, '[windows-preview-check]')
+        run: Compress-Archive -Path .local/windows/runs/arc-samples/* -DestinationPath Windows-map-samples.zip
+      - name: Keep native sample exports for visual comparison
+        if: contains(github.event.head_commit.message, '[windows-preview-check]')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: SproutGene_windows/Windows-map-samples.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
       - name: Full Windows regression
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
@@ -212,11 +228,11 @@ jobs:
           if ((Get-FileHash $file).Hash -ne 'e8a3e31763375e0c5d970d371a8525b06f28a82f7dbc0a3e8d84ff730aa455d3') {
             throw 'Release SHA-256 mismatch'
           }
-          $url = 'https://github.com/zhajiecn/SproutGene/releases/download/windows-v0.3.0-preview.2/SproutGene-0.3.0.3-Windows-x64-Setup.exe'
-          $file = '.local/windows/runs/i/preview2.exe'
+          $url = 'https://github.com/zhajiecn/SproutGene/releases/download/windows-v0.3.2-preview.1/SproutGene-0.3.2.1-Windows-x64-Setup.exe'
+          $file = '.local/windows/runs/i/prior032.exe'
           Invoke-WebRequest $url -OutFile $file -MaximumRetryCount 2
-          if ((Get-FileHash $file).Hash -ne '4d5a0cfe8f47ce6dd3109f8360ef40e6ce401f5fb8ba7ef4717f50a2f1f532f2') {
-            throw 'Preview 2 SHA-256 mismatch'
+          if ((Get-FileHash $file).Hash -ne 'f93bf20e36479d130a11e86cb47af4d4736b528976d8efc66ade91bcecc4ba10') {
+            throw '0.3.2.1 SHA-256 mismatch'
           }
       - name: Fetch previously tested installer for a real upgrade
         if: github.repository == 'zhajiecn/SproutGene' && contains(github.event.head_commit.message, '[upgrade-0301]')
@@ -237,7 +253,7 @@ jobs:
         if: github.repository == 'zhajiecn/SproutGene' && contains(github.event.head_commit.message, '[windows-preview-check]')
         run: |
           $run = '.local/windows/runs/candidate'
-          $name = "SproutGene-0.3.2.1-Windows-x64.zip"
+          $name = "SproutGene-0.3.3.1-Windows-x64.zip"
           $expected = (Get-Content -LiteralPath "$run/reports/SHA256SUMS.txt" -Raw).Trim()
           $hash = (Get-FileHash -LiteralPath "$run/candidate.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($expected -cne "$hash  candidate.zip") { throw "Unexpected ZIP digest" }
@@ -266,7 +282,7 @@ jobs:
         if: steps.package.outputs.file != '' || (github.repository == 'zhajiecn/SproutGene' && contains(github.event.head_commit.message, '[windows-setup-test]'))
         id: verified
         run: |
-          $file = '.local/windows/runs/i/output/SproutGene-0.3.2.1-Windows-x64-Setup.exe'
+          $file = '.local/windows/runs/i/output/SproutGene-0.3.3.1-Windows-x64-Setup.exe'
           $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
           $info = (Get-Item -LiteralPath $file).VersionInfo
           $version = @($info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart, $info.FilePrivatePart) -join '.'

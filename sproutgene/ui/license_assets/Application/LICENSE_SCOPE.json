@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "product": "SproutGene",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "license": "GPL-3.0-only",
   "license_scope": "GPL-3.0-only covers SproutGene's own code and documentation. Third-party materials and separately licensed components retain their licenses.",
   "public_copyright_holder": "Jie Zha",
@@ -92,6 +92,7 @@
     "sproutgene/ui/alignment_dialog.py",
     "sproutgene/ui/alignment_view.py",
     "sproutgene/ui/alignment_worker.py",
+    "sproutgene/ui/arc_label.py",
     "sproutgene/ui/assembly_dialog.py",
     "sproutgene/ui/assembly_result_dialog.py",
     "sproutgene/ui/clipboard_edit_dialog.py",
