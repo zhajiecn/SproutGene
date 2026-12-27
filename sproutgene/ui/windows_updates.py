@@ -28,7 +28,7 @@ class Panel(QDialog):
     def __init__(self, controller):
         super().__init__()
         self.setWindowTitle("SproutGene · 软件更新")
-        self.resize(530, 410)
+        self.resize(530, 325)
         self.setAttribute(Qt.WidgetAttribute.WA_QuitOnClose, False)
         box = QVBoxLayout(self)
         box.setContentsMargins(22, 20, 22, 18)
@@ -133,6 +133,8 @@ class Updates(QObject):
         self.settings.setValue("mode", p.mode.currentIndex())
         if self.mode() != 2:
             self.disarm()
+            if self.ready and self.kind == "setup" and self.entry and not self.job:
+                self.show_ready()
         if not self.enabled() and not self.manual:
             self.cancel.set()
         self.settings.sync()
@@ -199,6 +201,8 @@ class Updates(QObject):
             p.activateWindow()
 
     def open(self, check=False):
+        if self.job:
+            self.manual = True
         first = not self.settings.contains("introduced")
         self.settings.setValue("introduced", 1)
         if not self.panel:

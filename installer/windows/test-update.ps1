@@ -34,6 +34,7 @@ foreach ($mode in @('manual','exit','restart')) {
         $proc = Start-Process $exe -PassThru
         if (!$proc.WaitForExit(85000) -or $proc.ExitCode -ne 0) {
             Get-Content "$lab\$mode.log" -Tail 10 -ErrorAction SilentlyContinue
+            Get-Content "$lab\helper-error.log" -Tail 20 -ErrorAction SilentlyContinue
             throw "Rehearsal client failed $mode"
         }
         Get-Content "$lab\$mode.log" -Tail 10
@@ -45,7 +46,10 @@ foreach ($mode in @('manual','exit','restart')) {
             }
             Start-Sleep 1
         }
-        if ($state -ne 'success') { throw "Supervisor $mode failed ($state)" }
+        if ($state -ne 'success') {
+            Get-Content "$lab\helper-error.log" -Tail 20 -ErrorAction SilentlyContinue
+            throw "Supervisor $mode failed ($state)"
+        }
         Start-Sleep 6
         $apps = @(Get-Process SproutGene -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })
         if ($mode -eq 'exit' -and $apps.Count -ne 0) { throw 'Unexpected relaunch' }

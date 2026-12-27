@@ -68,6 +68,10 @@ def chunks(url, limit, cancelled=lambda: False, timeout=15):
 
 '''
     change("sproutgene/platform/windows_feed.py", "def fetch(url, limit):", mock+"def fetch(url, limit):")
+    change("scripts/windows_update_helper.py", '    except Exception:', """    except Exception:
+        import traceback
+        (Path(os.environ["SG_REHEARSAL"])/"helper-error.log").write_text(
+            traceback.format_exc(), encoding="utf-8")""")
     change("sproutgene/main.py", "        updates.start()", """        from pathlib import Path
         lab = Path(os.environ["SG_REHEARSAL"])
         mode = os.environ["SG_ACTION"]
@@ -85,6 +89,9 @@ def chunks(url, limit, cancelled=lambda: False, timeout=15):
                 updates.open(True)
             elif not updates.job:
                 log(updates.panel.status.text())
+                if "失败" in updates.panel.status.text():
+                    app.exit(10)
+                    return
                 if not updates.entry or updates.kind != "setup":
                     app.exit(9)
                     return

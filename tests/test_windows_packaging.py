@@ -92,7 +92,7 @@ def test_extracted_copy_requires_new_report_and_cannot_overwrite(tmp_path, monke
     run = tmp_path / ".local/windows/runs/test"
     package = run / "dist/SproutGene"
     internal = package / "_internal"
-    for name in ("../SproutGene.exe", "sproutgene/core/native/sanger_scores.dll",
+    for name in ("../SproutGene.exe", "WindowsUpdater/Update.exe", "sproutgene/core/native/sanger_scores.dll",
                  "primer3_engine/engine_manifest.json", "primer3_engine/bin/ntthal.exe",
                  "primer3_engine/bin/primer3_core.exe", "primer3_engine/bin/primer3_seqtm.exe",
                  "test_plasmid.gb", "LICENSE", "sproutgene/core/data/independent_codon_usage_v1.json",
