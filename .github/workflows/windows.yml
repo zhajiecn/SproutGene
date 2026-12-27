@@ -110,7 +110,6 @@ jobs:
     env:
       QT_API: pyside6
       QT_QPA_PLATFORM: windows
-      CI_MACHINE: ${{ runner.environment }}
       PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
@@ -140,7 +139,11 @@ jobs:
       - run: python -m pip install --disable-pip-version-check --no-cache-dir -q -r requirements.txt
       - run: python scripts/build_sanger_scores.py
       - run: python -X utf8 -m scripts.windows_update_rehearsal
+        env:
+          CI_MACHINE: ${{ runner.environment }}
       - run: ./installer/windows/test-update.ps1
+        env:
+          CI_MACHINE: ${{ runner.environment }}
   desktop:
     # Build the test binaries while the independent cross-platform round trip runs.
     # Both jobs still have to pass for this workflow to succeed.
