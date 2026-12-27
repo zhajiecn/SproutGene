@@ -1,5 +1,7 @@
 """M1 圆形图谱渲染回归测试（分行/弧带/标签分组/切点）"""
 
+import math
+
 import pytest
 from Bio.SeqFeature import CompoundLocation, FeatureLocation, SeqFeature
 from PySide6.QtCore import QPoint, QPointF, Qt
@@ -80,8 +82,10 @@ class TestLabels:
         ]
         v.set_plasmid(1000, feats)
         assert len(v._inline_label_items) == 4
-        assert all(-90.0 <= item.rotation() <= 90.0
-                   for item in v._inline_label_items)
+        for item in v._inline_label_items:
+            assert item.direction * math.cos(item.theta) >= -1e-9
+            angles = [math.atan2(t.m12(), t.m11()) for t, _ in item.runs[item.direction]]
+            assert abs(math.remainder(angles[-1] - angles[0], math.tau)) > 0.1
         assert v._upright_tangent_angle(500) == pytest.approx(0.0)
 
     def test_short_feature_keeps_marker_and_moves_label_outside(self, qapp):

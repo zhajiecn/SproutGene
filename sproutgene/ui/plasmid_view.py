@@ -1113,6 +1113,10 @@ class PlasmidView(QGraphicsView):
     # ------------------------------------------------------------------
 
     def _draw_feature_rows(self):
+        # Match the reference size in scene units even at Windows' 96 logical DPI.
+        # The view and export transforms handle device scaling.
+        arc_font = label_font(11, bold=True)
+        arc_font.setPixelSize(11)
         for ri, row in enumerate(self._feature_rows):
             outer_r, inner_r = self._row_radii(ri)
             mid_r = (outer_r + inner_r) / 2
@@ -1159,7 +1163,7 @@ class PlasmidView(QGraphicsView):
                 text = None
                 if arc_px >= MIN_INLINE_LABEL_ARC_PX:
                     text = make_arc_label(
-                        label, label_font(11, bold=True), contrasting_text(color_hex),
+                        label, arc_font, contrasting_text(color_hex),
                         math.tau * label_index / self._seq_length,
                         inner_r, outer_r, arc_px * .82, path,
                     )
