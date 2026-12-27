@@ -96,10 +96,55 @@ jobs:
       os: windows-2025
       turn: 3
       packet: ${{ needs.exchange2.outputs.packet }}
+  update-rehearsal:
+    if: contains(github.event.head_commit.message, '[recheck-0332]')
+    permissions:
+      actions: read
+      contents: read
+    runs-on: windows-2025
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: SproutGene_windows
+    env:
+      QT_API: pyside6
+      QT_QPA_PLATFORM: windows
+      CI_MACHINE: ${{ runner.environment }}
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: SproutGene_windows
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Get pinned test binaries without rebuilding the candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force .local/windows/tmp,.local/windows/runs/i/output,windows-download | Out-Null
+          "TEMP=$PWD/.local/windows/tmp" >> $env:GITHUB_ENV
+          "TMP=$PWD/.local/windows/tmp" >> $env:GITHUB_ENV
+          function Get-TestBinary($artifact, $name, $digest) {
+            $uri = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/artifacts/$artifact/zip"
+            Invoke-WebRequest -Uri $uri -Headers @{ Authorization = "Bearer $env:GH_TOKEN" } -OutFile $name -MaximumRetryCount 2
+            if ((Get-FileHash $name).Hash -ne $digest) { throw "Unexpected artifact $name" }
+          }
+          Get-TestBinary 17969917277 '.local/windows/runs/i/prior033.exe' 'e98e6b23a58c97c559285d0c504260385b1515a2099656c1af01fc0d5dbec49c'
+          Get-TestBinary 17986082637 'windows-download/SproutGene-0.3.3.2-Windows-x64-Setup.exe' '9411ce03d95b04bad0388ab957ab70824115c68592b4f40275fea02e21d6b28c'
+          Get-TestBinary 17986630809 'windows-download/SproutGene-0.3.3.2-Windows-x64.zip' '150e28835539f17f649a7ee828a188f5ffc3b4c342bb4c7ba46c5d3d3b1f80d3'
+          Copy-Item windows-download/*.exe .local/windows/runs/i/output
+      - run: python scripts/build_primer3_engine_windows.py
+      - run: python -m pip install --disable-pip-version-check --no-cache-dir -q -r requirements.txt
+      - run: python scripts/build_sanger_scores.py
+      - run: python -X utf8 -m scripts.windows_update_rehearsal
+      - run: ./installer/windows/test-update.ps1
   desktop:
     # Build the test binaries while the independent cross-platform round trip runs.
     # Both jobs still have to pass for this workflow to succeed.
-    if: "!contains(github.event.head_commit.message, '[wizard-check]')"
+    if: "!contains(github.event.head_commit.message, '[wizard-check]') && !contains(github.event.head_commit.message, '[recheck-0332]')"
     permissions:
       actions: read
       contents: read
