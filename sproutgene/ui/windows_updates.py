@@ -257,7 +257,13 @@ class Updates(QObject):
         if not self.manual and self.settings.value("skip") == entry.build:
             self.display("已跳过 "+entry.build+"。手动检查可重新选择。")
             return
-        self.offer()
+        if self.settings.value("queued") not in (None, "", entry.stamp[1]):
+            self.disarm()
+        self.ready = None
+        if not self.manual and self.mode() and self.kind in ("setup", "portable"):
+            self.download(background=True)
+        else:
+            self.offer()
 
     def offer(self):
         d = self.entry.data
@@ -276,5 +282,53 @@ class Updates(QObject):
         self.settings.setValue("skip", self.entry.build)
         self.display("已跳过 "+self.entry.build+"。手动检查可重新选择。")
 
-    def download(self):
-        self.display("请从发布记录获取 Windows 版本。")
+    def download(self, *, background=False):
+        self.manual = not background
+        self.settings.remove("skip")
+        entry = self.entry
+        self.run("下载并校验更新",
+                 lambda: feed.download(self.root, entry, self.kind,
+                                       self.cancel.is_set, self.progress.emit),
+                 self.downloaded)
+
+    def downloaded(self, path):
+        self.ready = path
+        if self.kind == "portable":
+            self.display("便携包已通过验证。请解压到新目录，保留旧目录供回退。",
+                         [("打开下载目录", lambda: QDesktopServices.openUrl(
+                             QUrl.fromLocalFile(str(path.parent))))], show=True)
+        elif self.mode() == 2 and not self.manual:
+            self.queue(False)
+        else:
+            self.show_ready()
+
+    def show_ready(self):
+        queued = self.settings.value("queued") == self.entry.stamp[1]
+        actions = [("保存并重启升级", self.install),
+                   ("取消排队", self.unschedule) if queued else ("退出时安装", self.queue),
+                   ("稍后", self.panel.hide)]
+        self.display(self.entry.build + " 已校验。" + (
+            "正常退出后将自动安装，不会重启应用。" if queued else "安装前将检查所有窗口。"),
+            actions, self.entry.data["notes"], show=True)
+
+    def unschedule(self):
+        self.disarm()
+        self.settings.setValue("paused", self.entry.stamp[1])
+        self.show_ready()
+
+    def queue(self, show=True):
+        if not show and self.settings.value("paused") == self.entry.stamp[1]:
+            self.show_ready()
+            return
+        self.settings.remove("paused")
+        self.settings.setValue("queued", self.entry.stamp[1])
+        self.settings.sync()
+        if show:
+            self.show_ready()
+        else:
+            self.display("已安排在正常退出后安装。", [("取消排队", self.unschedule)])
+            if self.group.active:
+                self.group.active.statusBar().showMessage("更新已就绪，退出时安装。可在帮助菜单取消。", 15000)
+
+    def install(self):
+        self.queue()

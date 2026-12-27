@@ -180,3 +180,83 @@ def discover(root, get=fetch):
         require(best.stamp == previous or best.stamp[0] > previous[0], "检测到重复或旧版更新清单")
     atomic(marker, json.dumps(best.stamp).encode())
     return best
+
+
+def validate_payload(path, entry, kind):
+    import zipfile
+    import struct
+    import sys
+    from pathlib import PureWindowsPath
+    asset = entry.data[kind]
+    require(path.stat().st_size == asset["size"], "下载不完整，请重新下载")
+    with path.open("rb") as stream:
+        require(hashlib.file_digest(stream, "sha256").hexdigest() == asset["sha256"],
+                "文件校验失败，已停止安装")
+    if kind == "setup":
+        if __package__:
+            from .windows_build import file_version
+        else:
+            from windows_build import file_version
+        require(sys.platform == "win32" and file_version(path) == entry.build, "安装器版本不匹配")
+    else:
+        with zipfile.ZipFile(path) as z:
+            require(sum(f.file_size for f in z.infolist()) < 4 * 1024**3)
+            seen = set()
+            for f in z.infolist():
+                name = PureWindowsPath(f.filename)
+                require(not name.drive and not name.root and ".." not in name.parts
+                        and ":" not in f.filename and name.parts[:1] == ("SproutGene",)
+                        and name not in seen and (f.external_attr >> 28) != 10,
+                        "便携包包含异常路径")
+                seen.add(name)
+            require(z.testzip() is None, "便携包损坏")
+            with z.open("SproutGene/SproutGene.exe") as exe:
+                header = exe.read(64)
+                require(len(header) == 64 and header[:2] == b"MZ")
+                exe.seek(struct.unpack_from("<I", header, 60)[0])
+                require(exe.read(6) == b"PE\0\0\x64\x86", "便携包不适用于 Windows x64")
+
+
+def payload(root, entry, kind):
+    return root / entry.stamp[1] / filename(entry.build, kind)
+
+
+def download(root, entry, kind, cancelled, progress, read=chunks):
+    import shutil
+    require(version(entry.build) > version(BUILD), "本机版本已更新")
+    verify(entry.raw, entry.signature, entry.data["tag"])
+    path = payload(root, entry, kind)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    require(path.parent.resolve() == root.resolve() / entry.stamp[1])
+    if path.exists() and not path.is_symlink():
+        try:
+            validate_payload(path, entry, kind)
+            return path
+        except (InvalidUpdate, OSError):
+            pass
+    size = entry.data[kind]["size"]
+    require(shutil.disk_usage(path.parent).free >= size + 32 * 1024**2, "磁盘空间不足")
+    fd, name = tempfile.mkstemp(dir=path.parent, suffix=".part")
+    tmp = Path(name)
+    try:
+        received = 0
+        with os.fdopen(fd, "wb") as stream:
+            for block in read(entry.url(kind), size, cancelled):
+                if cancelled():
+                    raise InterruptedError()
+                received += len(block)
+                require(received <= size)
+                stream.write(block)
+                progress(min(99, received * 100 // size))
+            stream.flush()
+            os.fsync(stream.fileno())
+        validate_payload(tmp, entry, kind)
+        require(json.loads((root/"highest.json").read_bytes()) == entry.stamp,
+                "可用版本已变化，请重新检查")
+        if cancelled():
+            raise InterruptedError()
+        tmp.replace(path)
+        progress(100)
+        return path
+    finally:
+        tmp.unlink(missing_ok=True)

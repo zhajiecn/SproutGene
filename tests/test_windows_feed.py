@@ -73,3 +73,37 @@ def test_reject_tampering_and_redirects(signed):
     for url in ("http://github.com", "https://github.com.attacker.invalid", "file:///local"):
         with pytest.raises(feed.InvalidUpdate):
             feed.safe_url(url)
+
+
+def test_download_tamper_retry_cancel_and_zip(signed, tmp_path, monkeypatch):
+    import hashlib
+    from io import BytesIO
+    import zipfile
+    key, row, d, get = signed
+    monkeypatch.setattr(feed, "BUILD", "0.3.3.1")
+    d["minimum"] = feed.BUILD
+    buffer = BytesIO()
+    with zipfile.ZipFile(buffer, "w") as z:
+        z.writestr("SproutGene/SproutGene.exe", b"MZ"+bytes(58)+b"@\0\0\0PE\0\0\x64\x86")
+    content = buffer.getvalue()
+    d["portable"].update(size=len(content), sha256=hashlib.sha256(content).hexdigest())
+    raw = json.dumps(d).encode()
+    entry = feed.verify(raw, key.sign(raw), row["tag_name"])
+    root = tmp_path/"updates"
+    feed.atomic(root/"highest.json", json.dumps(entry.stamp).encode())
+    path = feed.payload(root, entry, "portable")
+    path.parent.mkdir()
+    path.write_bytes(b"old")
+    def attempt(data, cancel=False):
+        return feed.download(root, entry, "portable", lambda:cancel, lambda value:None,
+                             read=lambda *args:[data])
+    for bad in (content[:-1], content[::-1], content+b"x"):
+        with pytest.raises(feed.InvalidUpdate):
+            attempt(bad)
+        assert path.read_bytes() == b"old"
+    with pytest.raises(InterruptedError):
+        attempt(content, True)
+    assert not list(path.parent.glob("*.part"))
+    assert attempt(content).read_bytes() == content
+    path.write_bytes(content[::-1])
+    assert attempt(content).read_bytes() == content
