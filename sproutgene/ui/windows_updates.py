@@ -1,6 +1,7 @@
 """One Windows update controller for every document window in this process."""
 from datetime import datetime
 from pathlib import Path
+import json
 import sys
 import threading
 import time
@@ -9,7 +10,7 @@ from PySide6.QtCore import QObject, QSettings, QStandardPaths, QTimer, QUrl, Sig
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QLabel,
                                QHBoxLayout, QProgressBar, QPushButton, QTextBrowser, QVBoxLayout)
-from sproutgene.platform import windows_feed as feed
+from sproutgene.platform import windows_feed as feed, windows_handoff as handoff
 from sproutgene.platform.windows_build import BUILD, distribution
 
 
@@ -105,7 +106,8 @@ class Updates(QObject):
         self.panel = None
         self.entry = self.job = self.ready = None
         self.manual = False
-        self.shutdown = False
+        self.shutdown = self.normal_exit = False
+        self.process = None
         self.cancel = threading.Event()
         self.completed.connect(self.finish)
         self.progress.connect(self.show_progress)
@@ -144,6 +146,17 @@ class Updates(QObject):
     def start(self):
         if self.kind not in ("setup", "portable"):
             return
+        report = self.root / "result.json"
+        if self.kind == "setup" and report.exists():
+            try:
+                result = json.loads(report.read_bytes())
+                ok = result["state"] == "success" and result["build"] == BUILD
+                text = ("升级完成。当前版本 " + BUILD if ok else
+                        "上次升级没有完成。请重新检查更新，或用已验证的安装器修复。")
+                self.display(text, show=True)
+                report.unlink()
+            except (ValueError, OSError, KeyError):
+                pass
         self.timer.start(15 * 60 * 1000)
         QTimer.singleShot(4500, self.tick)
 
@@ -192,6 +205,8 @@ class Updates(QObject):
             text = ("是否启用每日检查？默认仅手动检查，可随时在帮助菜单中修改。"
                     if first else "点击“检查更新”查询 Windows 版本。")
             self.display(text)
+        if self.queued() and not self.job and self.ready is None:
+            self.display("已安排正常退出后安装。", [("取消排队", self.unschedule)])
         self.panel.show()
         self.panel.raise_()
         self.panel.activateWindow()
@@ -224,9 +239,13 @@ class Updates(QObject):
 
     def finish(self, done, result, error):
         if self.shutdown:
+            if hasattr(result, "stdin"):
+                handoff.abort(result)
             return
         label, self.job = self.job, None
         if self.cancel.is_set() or isinstance(error, InterruptedError):
+            if hasattr(result, "stdin"):
+                handoff.abort(result)
             self.display("操作已取消。")
             return
         if error:
@@ -313,8 +332,12 @@ class Updates(QObject):
 
     def unschedule(self):
         self.disarm()
-        self.settings.setValue("paused", self.entry.stamp[1])
-        self.show_ready()
+        if self.entry:
+            self.settings.setValue("paused", self.entry.stamp[1])
+        if self.ready and self.entry:
+            self.show_ready()
+        else:
+            self.display("已取消退出时安装。")
 
     def queue(self, show=True):
         if not show and self.settings.value("paused") == self.entry.stamp[1]:
@@ -330,5 +353,53 @@ class Updates(QObject):
             if self.group.active:
                 self.group.active.statusBar().showMessage("更新已就绪，退出时安装。可在帮助菜单取消。", 15000)
 
+    def queued(self):
+        return self.kind == "setup" and bool(self.settings.value("queued", ""))
+
     def install(self):
-        self.queue()
+        self.disarm()
+        reason = self.group.update_blocker()
+        if reason:
+            self.display(reason, [("重试", self.install)], show=True)
+            return
+        self.manual = True
+        stamp = self.entry.stamp[1]
+        self.run("安装前复核", lambda: handoff.prepare(self.root, stamp, True), self.prepared)
+
+    def prepared(self, proc):
+        if proc.poll() is not None:
+            self.display("交接程序已退出，请重新检查更新。", show=True)
+            return
+        self.process = proc
+        reason = self.group.close_for_update()
+        if reason:
+            handoff.abort(proc)
+            self.process = None
+            self.display(reason, [("重试", self.install)], show=True)
+        else:
+            QApplication.quit()
+
+    def session_shutdown(self, *args):
+        self.shutdown = True
+        self.cancel.set()
+
+    def after_exit(self, code):
+        """Only an explicit normal close can authorize a waiting supervisor."""
+        allowed = not self.shutdown and not code and self.normal_exit and not self.group.windows
+        self.shutdown = True
+        self.cancel.set()
+        if not allowed:
+            handoff.abort(self.process)
+            return
+        try:
+            if self.process is None and self.queued():
+                stamp = self.settings.value("queued")
+                self.disarm()
+                self.process = handoff.prepare(self.root, stamp, False)
+            if self.process is not None:
+                handoff.commit(self.process)
+        except (OSError, ValueError):
+            try:
+                feed.atomic(self.root / "result.json", b'{"state":"failed"}')
+            except OSError:
+                pass

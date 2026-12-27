@@ -3123,6 +3123,9 @@ class MainWindow(QMainWindow):
         return bool(running)
 
     def closeEvent(self, event):
+        if not self._group_closing and len(self._window_group.windows) == 1 and self._window_group.queued_exit_blocked():
+            event.ignore()
+            return
         if self._has_running_primer3_tasks(cancel=True):
             event.ignore()
             return

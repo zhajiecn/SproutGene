@@ -141,8 +141,13 @@ def main():
 
     if sys.platform == "win32":
         from sproutgene.ui.windows_updates import service
-        service(app.group).start()
-    sys.exit(app.exec())
+        updates = service(app.group)
+        app.commitDataRequest.connect(updates.session_shutdown)
+        updates.start()
+    code = app.exec()
+    if sys.platform == "win32":
+        updates.after_exit(code)
+    sys.exit(code)
 
 
 if __name__ == "__main__":

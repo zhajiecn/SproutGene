@@ -3,12 +3,12 @@ from uuid import uuid4
 import os
 from PySide6.QtWidgets import QApplication
 from sproutgene.core import session_recovery
-from sproutgene.ui.tool_windows import busy_tools, can_leave_tools
+from sproutgene.ui.tool_windows import busy_tools, can_leave_tools, has_drafts
 
 
 class WindowGroup:
     def __init__(self):
-        # Shared document guards. Windows has no in-app installer handoff.
+        # These guards also prevent tool results writing into a closing project.
         self.update_locked = False
         self.update_handoff = False
         self.windows=[]
@@ -140,6 +140,71 @@ class WindowGroup:
         self.activate(target)
         return True
 
+    def update_blocker(self):
+        """Read-only preflight. Never cancel a worker to make an update possible."""
+        if self.busy or QApplication.activeModalWidget() or self.update_handoff:
+            return "请先完成当前操作或对话框。"
+        for w in self.windows:
+            if w._save_in_progress or w._recovery_pending or w._restoring_session or w._switching_session:
+                return "正在保存、恢复或切换项目，请稍后重试。"
+            if (w._has_running_consensus_tasks() or w._has_running_template_tasks()
+                    or w._has_running_fish_tasks() or w._has_running_primer3_tasks() or busy_tools(w)):
+                return "仍有任务运行。请等待完成或自行取消任务。"
+            if has_drafts(w):
+                return "工具中还有未保存的输入，请先处理草稿。"
+        return ""
+
+    def close_for_update(self):
+        reason = self.update_blocker()
+        if reason:
+            return reason
+        self.update_locked = True
+        self._stop_timers()
+        windows = list(self.windows)
+        try:
+            for w in windows:
+                w._capture_document()
+                original = w._active_session
+                try:
+                    for session in tuple(w._sessions):
+                        if session.dirty:
+                            w._activate_document(session)
+                            if not w._on_save():
+                                return "保存未完成，已取消升级。"
+                finally:
+                    w._activate_document(original)
+            reason = self.update_blocker()
+            if reason or windows != self.windows:
+                return reason or "窗口状态已变化，请重试。"
+            for w in windows:
+                w._capture_document()
+                if any(s.dirty for s in w._sessions):
+                    return "仍有未保存的修改。"
+            if any(w._recovery_enabled and w._recovery_armed for w in windows):
+                self.checkpoint(windows[0], for_exit=True)
+            self.update_handoff = True
+            for w in windows:
+                w._group_closing = True
+                w.close()
+            return "" if not self.windows else "部分窗口未能关闭。"
+        except Exception:
+            return "未能保存项目或恢复记录，已取消升级。"
+        finally:
+            if self.windows:
+                self.update_locked = self.update_handoff = False
+                for w in self.windows:
+                    w._group_closing = False
+                    w._schedule_session_checkpoint()
+
+    def queued_exit_blocked(self):
+        updates = getattr(self, "updates", None)
+        if updates and updates.queued():
+            reason = self.update_blocker()
+            if reason:
+                updates.display(reason + " 可取消退出时安装。", [("取消排队", updates.unschedule)], show=True)
+                return True
+        return False
+
     def close_window(self,w,*,prompt=True):
         if self.busy:return False
         if any(other._save_in_progress for other in self.windows):return False
@@ -167,9 +232,14 @@ class WindowGroup:
     def remove(self,w):
         if w in self.windows:self.windows.remove(w)
         if self.active is w:self.active=self.windows[0] if self.windows else None
+        if not self.windows and hasattr(self, "updates"):
+            self.updates.normal_exit = True
+            if self.updates.panel:
+                self.updates.panel.hide()
         self.refresh_actions()
 
     def quit_all(self):
+        if self.queued_exit_blocked():return False
         if self.busy:return False
         if any(w._save_in_progress for w in self.windows):return False
         if any(w._has_running_consensus_tasks(cancel=True) for w in self.windows):return False
