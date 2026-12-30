@@ -291,6 +291,7 @@ class SequenceOverview(QWidget):
         self._cut_site_infos = []
         self._viewport = (0, 0)
         self._selection = None
+        self._ranges = ()
         self._search_matches: tuple[SequenceSearchMatch, ...] = ()
         self._search_current_index: int | None = None
         self._dragging = False
@@ -318,6 +319,10 @@ class SequenceOverview(QWidget):
 
     def set_viewport(self, start: int, end: int):
         self._viewport = (max(0, start), min(self._length, max(start, end)))
+        self.update()
+
+    def set_ranges(self, ranges):
+        self._ranges = ranges
         self.update()
 
     def set_selection(self, start: int | None, end: int | None = None):
@@ -420,6 +425,9 @@ class SequenceOverview(QWidget):
                 painter.fillRect(int(x1), rect.top() + 3,
                                  max(2, int(x2 - x1)), 3, color)
 
+        for start, end in self._ranges:
+            x1, x2 = self._position_to_x(start), self._position_to_x(end)
+            painter.fillRect(int(x1), rect.top()+1, max(2,int(x2-x1)), rect.height()-2, QColor(65,145,250,135))
         if self._selection:
             start, end = self._selection
             ranges = ((start, end),) if end <= self._length else ((start, self._length), (0, end - self._length))

@@ -46,8 +46,14 @@ class FeatureModel(QAbstractTableModel):
         self.endResetModel()
 
     def reset_features(self, features):
-        rows = [(feature_name(f), f.type, coordinates(f), len(f), direction(f),
-                 feature_color(f)) for f in features]
+        def row(f):
+            if self.titles[2] != "位置（bp）":
+                from .molecule_browser import intervals
+                if not intervals(f, self.sequence_length):
+                    return (feature_name(f), f.type, "坐标不确定", None, "—", feature_color(f))
+            return (feature_name(f), f.type, coordinates(f), len(f), direction(f), feature_color(f))
+
+        rows = [row(f) for f in features]
         self.beginResetModel()
         self.features = tuple(features)
         self.rows = rows
@@ -69,7 +75,11 @@ class FeatureModel(QAbstractTableModel):
             return None
         row, col = index.row(), index.column()
         value = self.rows[row][col]
+        if value is None:
+            return -1 if role == self.sort_role else "—" if role == Qt.ItemDataRole.DisplayRole else None
         if role == self.sort_role:
+            if col == 2 and self.rows[row][3] is None:
+                return -1
             return int(self.features[row].location.parts[0].start) if col == 2 else value
         if role == Qt.ItemDataRole.DecorationRole and col == 5:
             return QColor(value)
@@ -179,6 +189,7 @@ class FeatureBrowser(QWidget):
             self.title.setText(f"{name}     ·     {len(record):,} bp     ·     "
                                f"{meta.get('molecule_type', '—')}     ·     "
                                f"{meta.get('topology', '—')}")
+        self.model.sequence_length = len(record) if record is not None else 0
         self.model.reset_features(record.features if record is not None else ())
         self._filter(self.search.text())
 

@@ -444,6 +444,11 @@ class MainWindow(QMainWindow):
         self._document_tabs.hide()
         layout.addWidget(self._document_tabs)
         layout.addWidget(self._tab_widget, 1)
+        from .molecule_browser import MoleculeBrowser
+        self._browser = MoleculeBrowser()
+        self._browser.hide()
+        self._browser.changed.connect(self._schedule_session_checkpoint)
+        layout.addWidget(self._browser,1)
         self.setCentralWidget(central)
 
         self._setup_enzyme_panel()
@@ -1018,6 +1023,7 @@ class MainWindow(QMainWindow):
         open_action.setShortcut(QKeySequence.StandardKey.Open)
         open_action.triggered.connect(self._on_open_file)
         self._file_menu.addAction(open_action)
+        self._file_menu.addAction("粘贴序列并只读浏览…", self._paste_preview)
 
         new_fish_action = QAction("新建 RNA-FISH 工作区…", self)
         new_fish_action.triggered.connect(self._on_new_fish_workspace)
@@ -1415,6 +1421,12 @@ class MainWindow(QMainWindow):
         tools_menu.addAction(llm_action)
 
         # ---- 帮助菜单 ----
+        # Preserve navigation and clipboard actions shared by all document types.
+        shared = (copy_action, select_all_action, zoom_in_action, zoom_out_action,
+                  previous_doc, next_doc, theme_menu.menuAction())
+        self._dna_actions = [a for menu in (view_menu, edit_menu, tools_menu, align_menu)
+                            for a in menu.actions() if a not in shared and not a.isSeparator()]
+        self._preview_disabled = []
         help_menu = menubar.addMenu("帮助(&H)")
         self._help_actions = {}
         for key, label in (("overview", "使用指南（离线）…"), ("shortcuts", "快捷键与手势…"),
@@ -1535,6 +1547,7 @@ class MainWindow(QMainWindow):
         self._sequence_search_bar.set_color_scheme(dark)
         self._selection_info_bar.set_color_scheme(dark)
         self._sequence_overview.set_color_scheme(dark)
+        self._browser.overview.set_color_scheme(dark)
 
     # ------------------------------------------------------------------
     # 最近文件菜单
@@ -2045,6 +2058,8 @@ class MainWindow(QMainWindow):
             raise
 
     def _on_clipboard_edit(self,kind):
+        if self._active_session.preview is not None:
+            return False
         editor=self._focused_text_editor()
         if editor is not None and kind in ('cut','paste'):
             editor.cut() if kind=='cut' else editor.paste()
@@ -2236,6 +2251,9 @@ class MainWindow(QMainWindow):
 
     def _update_window_title(self):
         self._refresh_document_tabs()
+        if self._active_session.preview:
+            self.setWindowTitle(f"SproutGene — {self._active_session.preview.record.id}  ·  {self._active_session.preview.label}  ·  只读")
+            return
         if self._current_file:
             suffix = " *" if self._is_modified() else ""
             self.setWindowTitle(
@@ -2317,6 +2335,8 @@ class MainWindow(QMainWindow):
         finally:self._switching_session=switching
 
     def _execute_document_command(self,command):
+        if self._active_session.preview is not None:
+            return False
         from sproutgene.core.document_session import capture_state,DocumentStateCommand
         self._capture_document()
         session=self._active_session
@@ -2368,12 +2388,16 @@ class MainWindow(QMainWindow):
         for i, session in enumerate(self._sessions):
             label = (os.path.basename(session.path) if session.path else
                      display_name(session.record, number=i + 1) if session.record is not None else "RNA-FISH 工作区")
+            if session.preview:
+                label = f"{session.preview.label}  ·  {session.preview.record.id}  (只读)"
             self._document_tabs.setTabText(i, label + (" *" if session.dirty else ""))
             self._document_tabs.setTabToolTip(i, session.path or "未保存的项目")
         self._document_tabs.setVisible(bool(self._sessions))
         self._welcome.setVisible(not self._sessions)
-        self._tab_widget.setVisible(bool(self._sessions))
-        self._workspace_bar.setVisible(bool(self._sessions))
+        reading = self._active_session.preview is not None
+        self._browser.setVisible(reading)
+        self._tab_widget.setVisible(bool(self._sessions) and not reading)
+        self._workspace_bar.setVisible(bool(self._sessions) and not reading)
         self._window_group.refresh_actions()
         for name in ("_save_all_action", "_close_document_action", "_close_all_action"):
             action = getattr(self, name, None)
@@ -2387,6 +2411,9 @@ class MainWindow(QMainWindow):
     def _capture_document(self):
         session = self._active_session
         if session not in self._sessions:
+            return
+        if session.preview:
+            session.view_state = self._browser.snapshot()
             return
         if self._sequence_search_bar._request_timer.isActive():
             self._sequence_search_bar._emit_search_requested()
@@ -2414,7 +2441,28 @@ class MainWindow(QMainWindow):
              for i in range(panel._fragment_table.rowCount())],
         )
 
+    def _paste_preview(self):
+        from sproutgene.core.molecule_type import LABELS, Preview
+        from Bio.SeqRecord import SeqRecord
+        value, ok = QInputDialog.getMultiLineText(self, "临时预览", "粘贴一条纯序列，关闭后不会恢复")
+        if not ok:
+            return
+        labels = list(LABELS.values())
+        name, ok = QInputDialog.getItem(self,"分子类型","按下列类型浏览",labels,1,False)
+        if not ok:
+            return
+        try:
+            rec = SeqRecord(Seq("".join(value.split())),id="粘贴预览",description="临时序列")
+            doc = Preview(rec, list(LABELS)[labels.index(name)])
+        except ValueError as exc:
+            QMessageBox.warning(self,"无法预览",str(exc))
+            return
+        self._add_document(DocumentSession(preview=doc))
+
     def _render_document(self):
+        for action in self._preview_disabled:
+            action.setEnabled(True)
+        self._preview_disabled.clear()
         session = self._active_session
         state = session.view_state
         if self._focus_reading:
@@ -2524,6 +2572,14 @@ class MainWindow(QMainWindow):
         self._refresh_undo_redo_actions()
         self._update_translation_bar()
         self._update_window_title()
+        if session.preview or self._browser.doc:
+            self._browser.bind(session.preview, state)
+        if session.preview:
+            self._preview_disabled = [a for a in self._dna_actions if a.isEnabled()]
+            for action in self._preview_disabled:
+                action.setEnabled(False)
+            self._status_bar.showMessage(session.path or "临时只读预览，关闭后不会恢复")
+            return
         self._status_bar.showMessage(
             f"RNA-FISH 工作区：{session.path or '未保存的项目'}" if session.fish_mode else
             f"当前项目：{session.path or '未保存的项目'}" if session.has_document else "就绪")
@@ -2895,6 +2951,8 @@ class MainWindow(QMainWindow):
         return reference,self._consensus_context(),workspace_from_record(self._record)
 
     def _on_sanger_consensus(self,checked=False,*,history=False):
+        if self._active_session.preview is not None:
+            return False
         from sproutgene.ui.sanger_consensus_dialog import SangerConsensusDialog
         from sproutgene.core.sanger_consensus import ConsensusRun
         if not self._template_dna_available():return None
@@ -4130,6 +4188,9 @@ class MainWindow(QMainWindow):
         return None
 
     def _on_copy(self):
+        if self._active_session.preview:
+            self._browser.copy()
+            return
         w = self._focused_text_editor() or self._current_text_widget()
         if w:
             w.copy()
@@ -4137,6 +4198,9 @@ class MainWindow(QMainWindow):
             self._copy_selection()
 
     def _on_select_all(self):
+        if self._active_session.preview:
+            self._browser.select(((0,len(self._browser.letters.text)),))
+            return
         w = self._focused_text_editor() or self._current_text_widget()
         if w:
             w.selectAll()
@@ -4144,6 +4208,9 @@ class MainWindow(QMainWindow):
             self._seq_view.selectAll()
 
     def _on_zoom_in(self):
+        if self._active_session.preview:
+            self._browser.zoom(1)
+            return
         w = self._current_text_widget()
         if w:
             w.zoomIn()
@@ -4151,6 +4218,9 @@ class MainWindow(QMainWindow):
             self._plasmid_view.zoomIn()
 
     def _on_zoom_out(self):
+        if self._active_session.preview:
+            self._browser.zoom(-1)
+            return
         w = self._current_text_widget()
         if w:
             w.zoomOut()
@@ -4245,15 +4315,21 @@ class MainWindow(QMainWindow):
         return self._product_tool(mode, create, (auto_import, tuple(s["label"] for s in sources)))
 
     def _on_gibson(self):
+        if self._active_session.preview is not None:
+            return False
         return self._show_assembly('gibson')
 
     def _on_ligation(self, selected=None):
+        if self._active_session.preview is not None:
+            return False
         sources = self._assembly_fragment_sources()
         if selected:
             sources = [s for s in sources if s.get('digest_fragment') in selected]
         return self._show_assembly('ligation', sources, bool(selected))
 
     def _on_golden_gate(self):
+        if self._active_session.preview is not None:
+            return False
         # This workflow digests intact source molecules itself. Recently cut
         # fragments belong to the separate ligation workflow.
         sources=[s for s in self._assembly_fragment_sources() if s.get('kind')!='酶切片段']
@@ -4306,6 +4382,8 @@ class MainWindow(QMainWindow):
         return sources
 
     def _on_pcr(self):
+        if self._active_session.preview is not None:
+            return False
         forward = next((p.sequence_5to3 for p in self._design_workspace.primers
                         if p.direction == 1 and p.status == "current"), "")
         reverse = next((p.sequence_5to3 for p in self._design_workspace.primers
@@ -4356,6 +4434,8 @@ class MainWindow(QMainWindow):
         return self._open_primer_tool("flanking", selection)
 
     def _on_primer(self):
+        if self._active_session.preview is not None:
+            return False
         return self._open_primer_tool("full_document")
 
     def _refresh_tools(self):
@@ -4488,6 +4568,8 @@ class MainWindow(QMainWindow):
         return True
 
     def _on_fish_target(self):
+        if self._active_session.preview is not None:
+            return False
         dialog = FishTargetDialog(self)
         if confirm_edit(dialog) == QDialog.DialogCode.Accepted and dialog.target is not None:
             if self._record is None and not self._fish_workspace_mode:
@@ -4669,6 +4751,8 @@ class MainWindow(QMainWindow):
         return True
 
     def _apply_design_workspace(self, workspace: DesignWorkspace):
+        if self._active_session.preview is not None:
+            return False
         self._design_workspace = workspace
         if self._record is not None:
             enzymes = self._find_common_enzymes(self._record)
@@ -4792,6 +4876,8 @@ class MainWindow(QMainWindow):
             self._execute_design_change(after, "删除设计对象")
 
     def _apply_dialog_backfill(self, dialog, source: str, *, expected=None):
+        if self._active_session.preview is not None:
+            return False
         """N05: 对话框回填 -> 序列视图引物轨道/产物特征"""
         if expected is not None and not expected.current(self):
             return False
@@ -4941,6 +5027,8 @@ class MainWindow(QMainWindow):
         self._apply_theme_mode("dark" if checked else "light")
 
     def _on_export_sgene(self):
+        if self._active_session.preview is not None:
+            return False
         if not self._record and not self._fish_workspace_mode:
             QMessageBox.information(self, "提示", "请先打开或新建一个项目")
             return
@@ -4961,6 +5049,8 @@ class MainWindow(QMainWindow):
                 QMessageBox.warning(self, "导出失败", f"导出 .sgene 失败:\n{e}")
 
     def _on_codon_optimize(self):
+        if self._active_session.preview is not None:
+            return False
         from sproutgene.ui.codon_result_dialog import CodonResultDialog
         if not self._record:
             QMessageBox.information(self, "提示", "请先打开一个文件")
