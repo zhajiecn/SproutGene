@@ -3,6 +3,13 @@
 This log starts with the 0.2.6 source snapshot. Version numbers identify
 the application code. See the release page for publication time and tested systems.
 
+## 0.3.4 — macOS preview · 2026-12-30
+
+- Open RNA and protein examples from the welcome page, File menu or document bar. Browse the sequence, overview, annotations and linear map together.
+- Follow a coding feature to a read-only protein tab and navigate between linked selections during the session.
+- Create an independent linear RNA or protein project, edit annotations, undo edits, color residues and export sequence files or full maps.
+- New RNA and protein .sgene projects require this Mac release. Older Mac and current Windows releases cannot open them. Existing DNA projects keep their format.
+
 ## 0.3.3 — macOS preview · 2026-12-27
 
 - Feature names now follow the curve of circular plasmid maps. Selecting a feature keeps its name visible.
