@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (QAbstractScrollArea, QApplication, QHBoxLayout, Q
     QPushButton, QTabWidget, QTextEdit, QVBoxLayout, QWidget, QSpinBox)
 from Bio.SeqFeature import ExactPosition
 
+from .linear_molecule_map import LinearMap
 from .feature_table import FeatureBrowser, feature_name
 from .sequence_navigation import SequenceOverview
 from .viewer_style import mono_font, feature_color
@@ -75,17 +76,17 @@ class LetterView(QAbstractScrollArea):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self.text:
-            self.anchor = self.offset(event.pos())
+            self.anchor = self.offset(event.position().toPoint())
             self.selected.emit(self.anchor,self.anchor+1)
 
     def mouseMoveEvent(self, event):
         if self.anchor is not None and event.buttons() & Qt.MouseButton.LeftButton:
             bar = self.verticalScrollBar()
-            if event.pos().y() < 0:
+            if event.position().toPoint().y() < 0:
                 bar.setValue(bar.value()-1)
-            elif event.pos().y() >= self.viewport().height():
+            elif event.position().toPoint().y() >= self.viewport().height():
                 bar.setValue(bar.value()+1)
-            pos = self.offset(event.pos())
+            pos = self.offset(event.position().toPoint())
             self.selected.emit(min(pos,self.anchor),max(pos,self.anchor)+1)
 
     def mouseReleaseEvent(self, event):
@@ -144,6 +145,10 @@ class MoleculeBrowser(QWidget):
         box.addWidget(self.letters,1)
         box.addWidget(self.overview)
         self.tabs.addTab(seq,"序列视图")
+        self.map = LinearMap()
+        self.tabs.addTab(self.map,"线性图谱")
+        self.map.located.connect(lambda f:self.locate(f,2))
+        self.map.selected.connect(self.from_map)
         self.title = QLabel()
         self.title.setTextFormat(Qt.TextFormat.PlainText)
         self.title.setWordWrap(True)
@@ -158,6 +163,12 @@ class MoleculeBrowser(QWidget):
         self.pos = QSpinBox()
         self.pos.setAccessibleName("定位到序列位置")
         controls.addWidget(self.pos)
+        self.labels = QPushButton("图谱标签")
+        self.labels.setCheckable(True)
+        self.labels.setChecked(True)
+        self.labels.toggled.connect(self.toggle_labels)
+        controls.addWidget(self.labels)
+        self.labels.hide()
         self.copy_button = QPushButton("复制选区")
         for btn, fn in [(QPushButton("定位"),self.jump),(QPushButton("−"),lambda:self.zoom(-1)),
                         (QPushButton("＋"),lambda:self.zoom(1)),(self.copy_button,self.copy)]:
@@ -178,6 +189,9 @@ class MoleculeBrowser(QWidget):
             self.info.set_document(None)
             self.letters.text = ""
             self.letters.tracks = []
+            self.map.entries.clear()
+            self.map.hits.clear()
+            self.overview.set_data(0,[],[])
             self.feature = None
             return
         rec = doc.record
@@ -205,11 +219,17 @@ class MoleculeBrowser(QWidget):
             self.info.source.setChecked(True)
         valid = [f for f in rec.features if intervals(f,n)]
         self.overview.set_data(n,valid,[])
+        self.tabs.setTabText(2,doc.label+"图谱")
+        self.map.zoom = state.get("scale",1)
+        self.labels.setChecked(state.get("labels",True))
+        self.map.bind(doc,[(f,intervals(f,n)) for f in valid])
         self.letters.text = text
         self.letters.anchor = None
         self.letters.tracks = [(a,b,QColor(feature_color(f))) for f in valid for a,b in intervals(f,n)]
         self.letters.size = state.get("size",15)
         self.tabs.setCurrentIndex(state.get("tab",1))
+        self.map.horizontalScrollBar().setValue(state.get("map_x",0))
+        self.map.verticalScrollBar().setValue(state.get("map_y",0))
         self.letters.reflow()
         self.letters.verticalScrollBar().setValue(state.get("first",0)//self.letters.columns)
         index = state.get("feature",-1)
@@ -219,7 +239,17 @@ class MoleculeBrowser(QWidget):
     def snapshot(self):
         idx = next((i for i,f in enumerate(self.doc.record.features) if f is self.feature),-1)
         return dict(size=self.letters.size,first=self.letters.first(),tab=self.tabs.currentIndex(),
-                    ranges=self.ranges,feature=idx)
+                    ranges=self.ranges,feature=idx,scale=self.map.zoom,labels=self.map.labels,
+                    map_x=self.map.origin().x(), map_y=self.map.origin().y())
+
+    def toggle_labels(self, enabled):
+        self.map.labels = enabled
+        self.map.relayout()
+        self.changed.emit()
+
+    def from_map(self,a,b):
+        self.select(((a,b),))
+        self.letters.reveal(a)
 
     def jump(self):
         i = self.pos.value()-1
@@ -228,11 +258,21 @@ class MoleculeBrowser(QWidget):
         self.letters.reveal(i)
 
     def zoom(self, delta):
+        if self.tabs.currentIndex()==2:
+            self.map.zoom = min(16,max(1,self.map.zoom*2 if delta>0 else self.map.zoom//2))
+            self.map.relayout()
+            if self.ranges:
+                self.map.reveal(self.ranges[0][0],self.feature)
+            self.changed.emit()
+            return
         self.tabs.setCurrentIndex(1)
         self.letters.size = min(28,max(10,self.letters.size+delta))
         self.letters.reflow()
 
     def tab_changed(self, index):
+        self.labels.setVisible(index==2)
+        if index==2 and self.ranges:
+            self.map.reveal(self.ranges[0][0],self.feature)
         if index==1 and self.ranges:
             self.letters.reveal(self.ranges[0][0])
         self.changed.emit()
@@ -251,6 +291,10 @@ class MoleculeBrowser(QWidget):
     def select(self,ranges,feature=None):
         self.feature = feature
         self.ranges = self.letters.ranges = ranges
+        self.map.ranges = ranges
+        self.map.viewport().update()
+        if ranges and feature is not None:
+            self.map.reveal(ranges[0][0],feature)
         self.letters.viewport().update()
         self.info.select_feature(feature)
         self.overview.set_ranges(ranges)

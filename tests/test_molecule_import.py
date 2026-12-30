@@ -64,3 +64,107 @@ def test_existing_projects(win,tmp_path):
     assert dna.selection==(10,20)
     win._on_undo()
     assert not dna.dirty
+
+
+from Bio.SeqFeature import SeqFeature, FeatureLocation, CompoundLocation
+from PySide6.QtCore import Qt, QPoint
+from PySide6.QtWidgets import QApplication
+from PySide6.QtTest import QTest
+from sproutgene.core.molecule_type import Preview, candidates
+
+
+def molecule(tmp_path,kind="RNA",n=100):
+    seq = ("AUGC" if kind=="RNA" else "MELK")*(n//4+1)
+    rec = SeqRecord(Seq(seq[:n]),id=kind,annotations={"molecule_type":kind})
+    if n>=100:
+        for name,loc in [("Main",FeatureLocation(20,80) if kind=="RNA" else FeatureLocation(9,30)),
+                         ("Position",FeatureLocation(41,42)),
+                         ("Parts",CompoundLocation([FeatureLocation(1,4),FeatureLocation(8,10)]))]:
+            rec.features.append(SeqFeature(loc,type="misc_feature",qualifiers={"label":[name]}))
+    path=tmp_path/f"{kind}{n}.gb"
+    SeqIO.write(rec,path,"genbank")
+    return str(path)
+
+
+@pytest.mark.parametrize("kind",["RNA","protein"])
+def test_three_pages(win,tmp_path,kind,stable_qapplication,monkeypatch):
+    def forbidden(*a,**kw):
+        pytest.fail("DNA computation in preview")
+    monkeypatch.setattr(win,"_find_common_enzymes",forbidden)
+    assert win._open_file(molecule(tmp_path,kind))
+    app=stable_qapplication
+    app.processEvents()
+    b=win._browser
+    assert b.tabs.count()==3 and b.isVisible()
+    assert not win._save_action.isEnabled() and not win._on_save()
+    assert not win._save_to_path(str(tmp_path/"forbidden.sgene"))
+    assert not win._on_pcr() and not win._on_primer()
+    assert win._on_save_all()
+    b.tabs.setCurrentIndex(0)
+    app.processEvents()
+    idx=b.info.proxy.index(0,0)
+    QTest.mouseClick(b.info.table.viewport(),Qt.MouseButton.LeftButton,pos=b.info.table.visualRect(idx).center())
+    assert b.ranges==(((20,80),) if kind=="RNA" else ((9,30),))
+    assert ("60 nt" if kind=="RNA" else "21 aa") in b.summary.text()
+    assert b.info.table.isColumnHidden(4)==(kind=="protein")
+    b.info.map.click()
+    app.processEvents()
+    assert b.tabs.currentIndex()==2
+    point=next(rects[0].center() for f,rects,_,parts in b.map.hits if parts==((41,42),))
+    QTest.mouseClick(b.map.viewport(),Qt.MouseButton.LeftButton,pos=point)
+    assert b.ranges==b.letters.ranges==b.overview._ranges==b.map.ranges==((41,42),)
+    win._on_copy()
+    assert QApplication.clipboard().text()==b.letters.text[41]
+    b.locate(b.doc.record.features[2],1)
+    assert b.ranges==((1,4),(8,10))
+    b.copy_button.click()
+    assert QApplication.clipboard().text()==b.letters.text[1:4]+b.letters.text[8:10]
+    assert "5 "+b.doc.unit in b.summary.text()
+    for pos in (1,100):
+        b.pos.setValue(pos)
+        b.jump()
+        assert b.ranges==((pos-1,pos),)
+    b.tabs.setCurrentIndex(2)
+    b.zoom(1)
+    assert b.map.zoom==2
+    b.labels.click()
+    assert not b.map.labels
+    win.resize(630,470)
+    app.processEvents()
+    assert not b.grab().isNull()
+
+
+def test_single_and_ambiguous(win,tmp_path,monkeypatch):
+    assert win._open_file(molecule(tmp_path,"protein",1))
+    b=win._browser
+    b.tabs.setCurrentIndex(2)
+    QApplication.processEvents()
+    assert not b.grab().isNull()
+    win._on_select_all()
+    assert b.ranges==((0,1),)
+    old=win._active_session
+    file=tmp_path/"amb.fa"
+    file.write_text(">amb\nACGT\n")
+    monkeypatch.setattr(QInputDialog,"getItem",lambda *a:("",False))
+    assert not win._open_file(str(file),interactive=True)
+    assert win._active_session is old
+    monkeypatch.setattr(QInputDialog,"getItem",lambda *a:("蛋白质",True))
+    assert win._open_file(str(file),interactive=True)
+    assert b.doc.kind=="PROTEIN"
+    options,msg=candidates(SeqRecord(Seq("AU"),annotations={"molecule_type":"DNA"}))
+    assert "RNA" in options and "第 2 位" in msg
+    for value in ("A-T","", "AA."):
+        with pytest.raises(ValueError):
+            candidates(SeqRecord(Seq(value)))
+
+
+def test_paste_stop(win,monkeypatch):
+    monkeypatch.setattr(QInputDialog,"getMultiLineText",lambda *a:("Mek*UO",True))
+    monkeypatch.setattr(QInputDialog,"getItem",lambda *a:("蛋白质",True))
+    win._paste_preview()
+    b=win._browser
+    assert "5 aa" in b.title.text() and "位置 4" in b.title.text()
+    win._on_select_all()
+    win._on_copy()
+    assert QApplication.clipboard().text()=="Mek*UO"
+    assert not win._active_session.dirty and win._on_save_all()
