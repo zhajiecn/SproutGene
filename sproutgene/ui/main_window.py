@@ -2413,7 +2413,8 @@ class MainWindow(QMainWindow):
         if session not in self._sessions:
             return
         if session.preview:
-            session.view_state = self._browser.snapshot()
+            if self._browser.doc is session.preview:
+                session.view_state = self._browser.snapshot()
             return
         if self._sequence_search_bar._request_timer.isActive():
             self._sequence_search_bar._emit_search_requested()
@@ -2771,6 +2772,8 @@ class MainWindow(QMainWindow):
                     continue
                 candidates.append(session)
             if not candidates and any(w._sessions for w in group.windows):
+                if errors:
+                    QMessageBox.warning(self,"部分会话未恢复","\n".join(errors))
                 return 0
             try:layout,active_window,layout_errors=session_recovery.restore_layout(self._recovery_root,sessions)
             except Exception as exc:layout,active_window,layout_errors=[],None,[] if not sessions else [str(exc)]
@@ -2816,6 +2819,8 @@ class MainWindow(QMainWindow):
             for w in group.windows:w._schedule_session_checkpoint()
 
     def _restore_document_search(self):
+        if self._active_session.preview:
+            return
         session=self._active_session
         if self._record is not None and session.view_state.get('query'):
             selection=session.selection

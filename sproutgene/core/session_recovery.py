@@ -17,6 +17,12 @@ def checkpoint(root, sessions, active_id, *, load_document, for_exit=False, wind
     entries, created = [], []
     try:
         for session in sessions:
+            if session.preview is not None:
+                if session.path:
+                    doc = session.preview
+                    entries.append(dict(id=session.session_id,path=session.path,view=session.view_state,
+                                        preview=dict(version=1,kind=doc.kind,index=doc.index,digest=doc.digest)))
+                continue
             record, project, workspace = session.record, session.project, session.workspace
             dirty = session.dirty
             if for_exit and dirty:
@@ -63,6 +69,36 @@ def checkpoint(root, sessions, active_id, *, load_document, for_exit=False, wind
     return payload
 
 
+def _restore_preview(entry):
+    from sproutgene.core.molecule_type import Preview, READABLE, records
+    meta, path, sid = entry["preview"], entry["path"], entry["id"]
+    if (meta.get("version") != 1 or not isinstance(path,str) or not os.path.isabs(path)
+            or not path.lower().endswith(READABLE) or not isinstance(sid,str) or not sid):
+        raise ValueError("无效的只读文档记录")
+    if not Path(path).is_file():
+        raise ValueError(f"{path} 源文件不存在，已跳过")
+    items, digest = records(path)
+    index = meta["index"]
+    if digest != meta["digest"]:
+        raise ValueError(f"{path} 已变化，请重新打开")
+    if type(index) is not int or not 0 <= index < len(items):
+        raise ValueError("无效的记录序号")
+    doc = Preview(items[index],meta["kind"],digest,index,"会话恢复")
+    view = entry["view"]
+    bounds = dict(tab=(0,2),size=(10,28),first=(0,len(doc.record)-1),
+                  scale=(1,16),map_x=(0,10**8),map_y=(0,10**8),
+                  feature=(-1,len(doc.record.features)-1))
+    for key,(low,high) in bounds.items():
+        if key in view and (type(view[key]) is not int or not low <= view[key] <= high):
+            raise ValueError(f"无效的浏览位置 {key}")
+    if not isinstance(view,dict) or type(view.get("labels",True)) is not bool:
+        raise ValueError("无效的视图设置")
+    for a,b in view.get("ranges",[]):
+        if type(a) is not int or type(b) is not int or not 0 <= a < b <= len(doc.record):
+            raise ValueError("无效的浏览选区")
+    return DocumentSession(session_id=sid,path=path,preview=doc,view_state=view)
+
+
 def restore(root, *, load_document):
     root = Path(root)
     try:
@@ -77,6 +113,13 @@ def restore(root, *, load_document):
     seen = set()
     for entry in data["documents"]:
         try:
+            if "preview" in entry:
+                session = _restore_preview(entry)
+                if session.session_id in seen:
+                    raise ValueError("文档 ID 重复")
+                seen.add(session.session_id)
+                sessions.append(session)
+                continue
             filename = entry["snapshot"]
             if Path(filename).name != filename or not filename.endswith(".sgene"):
                 raise ValueError("快照路径无效")

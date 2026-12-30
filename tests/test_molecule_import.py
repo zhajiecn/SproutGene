@@ -168,3 +168,85 @@ def test_paste_stop(win,monkeypatch):
     win._on_copy()
     assert QApplication.clipboard().text()=="Mek*UO"
     assert not win._active_session.dirty and win._on_save_all()
+
+
+def test_mixed_sessions(win,tmp_path,stable_qapplication):
+    assert win._open_file("test_plasmid.gb")
+    dna=win._active_session
+    original=str(win._record.seq)
+    assert win._replace_sequence_range(0,3,"CCC" if original[:3]!="CCC" else "AAA")
+    win._seq_view.set_selection(30,42)
+    assert win._on_new_fish_workspace()
+    fish=win._active_session
+    assert win._open_file(molecule(tmp_path,"RNA"))
+    rna=win._active_session
+    win._browser.locate(rna.preview.record.features[2],2)
+    assert win._open_file(molecule(tmp_path,"protein"))
+    protein=win._active_session
+    win._browser.jump()
+    for i in range(20):
+        win._activate_document(rna)
+        assert win._browser.ranges==((1,4),(8,10))
+        assert win._browser.tabs.currentIndex()==2
+        assert not win._undo_action.isEnabled()
+        win._activate_document(fish)
+        assert win._fish_workspace_mode
+        win._activate_document(protein)
+        assert win._browser.ranges==((0,1),)
+        win._activate_document(dna)
+        stable_qapplication.processEvents()
+        assert dna.dirty and win._undo_action.isEnabled()
+        assert win._seq_view._selection==(30,42)
+    win._on_undo()
+    assert not dna.dirty and str(dna.record.seq)==original
+    win._activate_document(rna)
+    peer=win._on_move_document_window()
+    assert peer._browser.ranges==((1,4),(8,10))
+    assert win._on_merge_document_windows()
+    win._activate_document(rna)
+    assert win._browser.ranges==((1,4),(8,10))
+
+
+def test_recovery_typed_and_partial(win,tmp_path,monkeypatch):
+    from sproutgene.core import session_recovery
+    from pathlib import Path
+    assert win._open_file("test_plasmid.gb")
+    rna=molecule(tmp_path,"RNA")
+    protein=molecule(tmp_path,"protein")
+    for p in (rna,protein):
+        assert win._open_file(p)
+        win._browser.locate(win._browser.doc.record.features[2],2)
+    assert win._checkpoint_session()
+    other=MainWindow(recovery_root=win._recovery_root)
+    other._recovery_enabled=False
+    try:
+        assert other._restore_session()==3
+        assert other._browser.ranges==((1,4),(8,10))
+        assert other._active_session.preview.kind=="PROTEIN"
+    finally:
+        other.close()
+        other.deleteLater()
+    Path(rna).unlink()
+    Path(protein).write_bytes(Path(protein).read_bytes()+b"\n")
+    docs,_,errors=session_recovery.restore(win._recovery_root,load_document=win._load_document)
+    assert len(docs)==1 and docs[0].project
+    assert len(errors)==2 and "不存在" in errors[0] and "已变化" in errors[1]
+
+
+def test_multi_record_and_conflicting_project(win,tmp_path,monkeypatch):
+    multi=tmp_path/'two.fasta'
+    multi.write_text(">a\nACGT\n>b\nMELKQ\n")
+    monkeypatch.setattr(QInputDialog,"getItem",lambda *a: (a[3][-1],True))
+    assert win._open_file(str(multi),interactive=True)
+    assert win._active_session.preview.index==1
+    assert win._active_session.preview.kind=="PROTEIN"
+    assert win._open_file("test_plasmid.gb")
+    target=tmp_path/"conflict.sgene"
+    assert win._save_to_path(str(target))
+    assert win._close_document()
+    data=json.loads(target.read_text())
+    data["sequence"]["annotations"]["molecule_type"]="RNA"
+    target.write_text(json.dumps(data))
+    before=target.read_bytes()
+    assert not win._open_file(str(target))
+    assert target.read_bytes()==before
