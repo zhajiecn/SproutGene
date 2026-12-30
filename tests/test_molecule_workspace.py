@@ -174,3 +174,63 @@ def test_shift():
     for arg in ["TT","A-"," * "]:
         with pytest.raises(ValueError):
             edit(doc,10,15,arg)
+
+from sproutgene.core import molecule_project,session_recovery
+
+@pytest.mark.parametrize("kind,text",[("RNA","aUgC"*25),("PROTEIN","MeLkX*"*15)])
+def test_projects(win,tmp_path,kind,text,monkeypatch):
+    doc=independent(kind,"demo",text)
+    doc.record.features=[SeqFeature(FeatureLocation(2,8),type="Region",qualifiers={"label":["site"]})]
+    s=DocumentSession(preview=doc)
+    win._add_document(s)
+    win._browser.select(((6,12),))
+    target=tmp_path/"test.sgene"
+    assert win._save_to_path(target)
+    assert not s.dirty and win._save_action.isEnabled()
+    assert win._close_document()
+    assert win._open_file(target)
+    s=win._active_session
+    assert s.editable_molecule and not s.dirty
+    assert win._browser.ranges==((6,12),) and win._browser.letters.text==text
+    assert s.preview.record.features[0].qualifiers["label"]==["site"]
+    for ext in ("fasta","gb"):
+        file=tmp_path/("export."+ext)
+        molecule_project.export(s.preview,file)
+        out=SeqIO.read(file,"genbank" if ext=="gb" else ext)
+        assert str(out.seq).upper()==text.upper()
+    win._molecule_editor.run("删除")
+    assert s.dirty
+    before=target.read_bytes()
+    assert win._checkpoint_session()
+    recovered,_,errors=session_recovery.restore(win._recovery_root,load_document=win._load_document)
+    assert not errors and recovered[0].dirty and str(recovered[0].preview.record.seq)==text[:6]+text[12:]
+    assert win._checkpoint_session(for_exit=True)
+    recovered,_,errors=session_recovery.restore(win._recovery_root,load_document=win._load_document)
+    assert not errors and not recovered[0].dirty and str(recovered[0].preview.record.seq)==text
+    monkeypatch.setattr(molecule_project,"_atomic_write_json",lambda *a:(_ for _ in ()).throw(OSError("disk")))
+    assert not win._on_save()
+    assert s.dirty and before==target.read_bytes()
+
+def test_mixed_save(win,tmp_path,monkeypatch):
+    from PySide6.QtWidgets import QFileDialog
+    d=dna(win,tmp_path)
+    assert win._save_to_path(tmp_path/"old.sgene")
+    win._change_feature_color(d.record.features[0],"#3355cc")
+    win._show_molecule_example("RNA")
+    assert win._on_new_fish_workspace()
+    assert win._save_to_path(tmp_path/"fish.sgene")
+    s=DocumentSession(preview=independent("RNA","new","ACuG"))
+    win._add_document(s)
+    monkeypatch.setattr(QFileDialog,"getSaveFileName",lambda *a:("",""))
+    assert not win._on_save_as() and s.dirty
+    monkeypatch.setattr(QFileDialog,"getSaveFileName",lambda *a:(str(tmp_path/"RNA.sgene"),""))
+    assert win._on_save_all()
+    assert s.path and not s.dirty and not d.dirty
+    win._browser.select(((1,2),))
+    win._molecule_editor.run("删除")
+    assert s.dirty
+    win._on_undo()
+    assert not s.dirty
+    assert win._checkpoint_session()
+    restored,_,errors=session_recovery.restore(win._recovery_root,load_document=win._load_document)
+    assert not errors and len(restored)==3 and restored[1].fish_mode and restored[2].editable_molecule

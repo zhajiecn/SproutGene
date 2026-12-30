@@ -34,7 +34,13 @@ class MoleculeEditor(QWidget):
             self.operations.addAction(op,lambda checked=False,x=op:self.run(x))
         self.undo=self.button("撤销",window._on_undo)
         self.redo=self.button("重做",window._on_redo)
+        self.save=self.button("保存",window._on_save)
         self.row.addStretch()
+        self.exports=self.button("导出序列")
+        outputs=QMenu(self.exports)
+        outputs.addAction("FASTA…",lambda:self.export("fasta"))
+        outputs.addAction("GenBank…",lambda:self.export("gb"))
+        self.exports.setMenu(outputs)
         self.b.letters.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.b.letters.customContextMenuRequested.connect(self.context)
         self.b.letters.installEventFilter(self)
@@ -70,7 +76,7 @@ class MoleculeEditor(QWidget):
         session=self.w._active_session
         enabled=session.editable_molecule
         self.clone.setVisible(bool(session.preview and session.preview.kind!="DNA"))
-        for button in (self.edit_button,self.undo,self.redo):
+        for button in (self.edit_button,self.undo,self.redo,self.save):
             button.setVisible(enabled)
         self.undo.setEnabled(session.undo_stack.can_undo)
         self.redo.setEnabled(session.undo_stack.can_redo)
@@ -145,3 +151,30 @@ class MoleculeEditor(QWidget):
             self.commit(session,result,op,ranges=((a,end),) if end>a else (),feature=-1,tab=1)
         except (ValueError,RuntimeError) as exc:
             QMessageBox.warning(self.w,"无法编辑",str(exc))
+
+    def export(self,fmt):
+        from PySide6.QtWidgets import QFileDialog
+        from pathlib import Path
+        from sproutgene.core.molecule_project import export
+        session=self.w._active_session
+        doc=session.preview
+        if not doc or self.w._save_in_progress:
+            return
+        warning=("FASTA 仅保存序列和标题，不能保留特征、配色或可靠的分子类型。" if fmt=="fasta"
+                 else "GenBank 可能规范化大小写、名称或注释文本，不保存视图设置。")
+        if QMessageBox.question(self.w,"导出副本",warning+"\n继续导出？")!=QMessageBox.StandardButton.Yes:
+            return
+        name,_=QFileDialog.getSaveFileName(self.w,"导出序列",Path(doc.record.id).name+"."+fmt,f"序列文件 (*.{fmt})")
+        if not name or session is not self.w._active_session:
+            return
+        try:
+            if not Path(name).suffix:
+                name+="."+fmt
+                if Path(name).exists():
+                    raise ValueError("目标已存在，请明确选择包含扩展名的文件")
+            if Path(name).suffix.lower()!="."+fmt or self.w._window_group.find_path(name):
+                raise ValueError("请使用指定扩展名并避开已打开的文件")
+            export(doc,name)
+            self.w._status_bar.showMessage("已导出副本 · "+name)
+        except Exception as exc:
+            QMessageBox.warning(self.w,"无法导出",str(exc))

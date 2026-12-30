@@ -17,6 +17,22 @@ def checkpoint(root, sessions, active_id, *, load_document, for_exit=False, wind
     entries, created = [], []
     try:
         for session in sessions:
+            if session.editable_molecule:
+                from . import molecule_project
+                saved = session
+                if for_exit and session.dirty:
+                    if not session.path:
+                        continue
+                    try:
+                        saved = molecule_project.load(session.path, required=True)
+                    except Exception:
+                        continue
+                path = root / f"{uuid4()}.sgene"
+                created.append(path)
+                molecule_project.write(saved.preview, saved.view_state, path)
+                entries.append(dict(id=session.session_id, path=session.path, snapshot=path.name,
+                                    molecule=True, dirty=saved.dirty))
+                continue
             if session.preview is not None:
                 if session.path:
                     doc = session.preview
@@ -85,17 +101,8 @@ def _restore_preview(entry):
         raise ValueError("无效的记录序号")
     doc = Preview(items[index],meta["kind"],digest,index,"会话恢复")
     view = entry["view"]
-    bounds = dict(tab=(0,2),size=(10,28),first=(0,len(doc.record)-1),
-                  scale=(1,16),map_x=(0,10**8),map_y=(0,10**8),
-                  feature=(-1,len(doc.record.features)-1))
-    for key,(low,high) in bounds.items():
-        if key in view and (type(view[key]) is not int or not low <= view[key] <= high):
-            raise ValueError(f"无效的浏览位置 {key}")
-    if not isinstance(view,dict) or type(view.get("labels",True)) is not bool:
-        raise ValueError("无效的视图设置")
-    for a,b in view.get("ranges",[]):
-        if type(a) is not int or type(b) is not int or not 0 <= a < b <= len(doc.record):
-            raise ValueError("无效的浏览选区")
+    from .molecule_project import validate_view
+    validate_view(doc, view)
     return DocumentSession(session_id=sid,path=path,preview=doc,view_state=view)
 
 
@@ -126,6 +133,19 @@ def restore(root, *, load_document):
             snapshot = root / filename
             if snapshot.is_symlink():
                 raise ValueError("快照不能是符号链接")
+            if entry.get("molecule"):
+                from . import molecule_project
+                session = molecule_project.load(snapshot, required=True)
+                sid, path = entry["id"], entry.get("path")
+                if not isinstance(sid,str) or not sid or sid in seen or (path is not None and
+                        (not isinstance(path,str) or not os.path.isabs(path) or not path.lower().endswith(".sgene"))):
+                    raise ValueError("无效的独立项目记录")
+                session.path = path
+                session.session_id = sid
+                session.recovered_dirty = bool(entry.get("dirty"))
+                sessions.append(session)
+                seen.add(sid)
+                continue
             rec, project, workspace = load_document(str(snapshot))
             sid = str(entry["id"])
             if sid in seen:

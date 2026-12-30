@@ -2643,8 +2643,8 @@ class MainWindow(QMainWindow):
             self._seq_view.verticalScrollBar().setValue(state.get("scroll", 0))
         self._refresh_selection_copy_actions()
         self._sequence_search_action.setEnabled(self._record is not None)
-        self._save_action.setEnabled(session.has_document and session.preview is None)
-        self._save_as_action.setEnabled(session.has_document and session.preview is None)
+        self._save_action.setEnabled(session.has_document and (session.preview is None or session.editable_molecule))
+        self._save_as_action.setEnabled(session.has_document and (session.preview is None or session.editable_molecule))
         self._refresh_undo_redo_actions()
         self._update_translation_bar()
         self._update_window_title()
@@ -2728,7 +2728,7 @@ class MainWindow(QMainWindow):
         original = self._active_session
         try:
             for session in tuple(self._sessions):
-                if session.preview is not None:
+                if session.preview is not None and not session.editable_molecule:
                     continue
                 if session.dirty or not session.path:
                     self._activate_document(session)
@@ -3320,6 +3320,14 @@ class MainWindow(QMainWindow):
             return True
         # Read and validate before changing any active-document state.
         try:
+            if filepath.lower().endswith(".sgene") and not requested_kind:
+                from sproutgene.core.molecule_project import load
+                typed = load(filepath)
+                if typed is not None:
+                    self._add_document(typed)
+                    settings.add_recent_file(filepath)
+                    self._refresh_recent_files_menu()
+                    return True
             if requested_kind and not filepath.lower().endswith(READABLE):
                 raise ValueError("请使用 FASTA 或 GenBank 文件。")
             if filepath.lower().endswith(READABLE):
@@ -3364,6 +3372,8 @@ class MainWindow(QMainWindow):
         return True
 
     def _on_save(self) -> bool:
+        if self._active_session.editable_molecule:
+            return self._save_to_path(self._current_file) if self._current_file else self._on_save_as()
         if self._record is None and not self._fish_workspace_mode:
             return False
         if self._fish_workspace_mode:
@@ -3376,7 +3386,7 @@ class MainWindow(QMainWindow):
         return self._save_to_path(self._current_file)
 
     def _save_to_path(self, filepath: str) -> bool:
-        if self._active_session.preview is not None:
+        if self._active_session.preview is not None and not self._active_session.editable_molecule:
             return False
         if self._save_in_progress:
             return False
@@ -3387,6 +3397,28 @@ class MainWindow(QMainWindow):
             return False
         ext = os.path.splitext(filepath)[1].lower()
         session = self._active_session
+        if session.editable_molecule:
+            if ext != ".sgene":
+                QMessageBox.warning(self,"保存失败","独立项目需要 .sgene 扩展名")
+                return False
+            from sproutgene.core.molecule_project import write
+            doc, view = session.preview, self._browser.snapshot()
+            try:
+                self._run_save_operation(filepath, lambda: write(doc,view,filepath))
+            except SaveCancelled:
+                return False
+            except Exception as exc:
+                QMessageBox.warning(self,"保存失败",str(exc))
+                return False
+            session.path = filepath
+            session.saved_sequence = str(doc.record.seq)
+            session.saved_features = feature_signature(doc.record.features)
+            session.recovered_dirty = False
+            self._update_modified_state()
+            settings.add_recent_file(filepath)
+            self._refresh_recent_files_menu()
+            self._status_bar.showMessage(f"已保存 {filepath}")
+            return True
         saved_workspace = self._design_workspace
         saved_project = self._project_state
         saved_sequence = str(self._record.seq) if self._record is not None else None
@@ -3487,6 +3519,18 @@ class MainWindow(QMainWindow):
                 window._schedule_session_checkpoint()
 
     def _on_save_as(self) -> bool:
+        if self._active_session.editable_molecule:
+            session = self._active_session
+            suggestion = session.path or os.path.basename(session.preview.record.id) + ".sgene"
+            filepath, _ = QFileDialog.getSaveFileName(self, "保存独立项目", suggestion, "SproutGene 项目 (*.sgene)")
+            if not filepath or self._active_session is not session:
+                return False
+            if not os.path.splitext(filepath)[1]:
+                filepath += ".sgene"
+                if os.path.exists(filepath):
+                    QMessageBox.warning(self,"保存失败","目标已存在，请明确选择包含扩展名的文件")
+                    return False
+            return self._save_to_path(filepath)
         if self._active_session.preview is not None:
             return False
         if any(w._save_in_progress for w in self._window_group.windows):
