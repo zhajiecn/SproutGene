@@ -53,6 +53,12 @@ class Welcome(QWidget):
         for button in (self.open, self.example, self.new):
             actions.addWidget(button)
         stack.addLayout(actions)
+        views = QHBoxLayout()
+        self.views = {}
+        for kind, title in (("RNA", "RNA 视图"), ("PROTEIN", "蛋白质视图")):
+            self.views[kind] = QPushButton(title)
+            views.addWidget(self.views[kind])
+        stack.addLayout(views)
         stack.addSpacing(16)
         stack.addWidget(QLabel("最近打开"))
         self.recent = QVBoxLayout()

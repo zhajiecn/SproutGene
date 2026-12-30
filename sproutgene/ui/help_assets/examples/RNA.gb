@@ -1,0 +1,43 @@
+LOCUS       Demo_RNA                1200 bp    RNA     linear   UNK 01-JAN-1980
+DEFINITION  Synthetic viewer example, illustrative annotations only.
+ACCESSION   Demo_RNA
+VERSION     Demo_RNA
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+     Region          1..100
+                     /label="5' UTR"
+     Region          101..355
+                     /label="Region A"
+     Region          401..600
+                     /label="Region B"
+     Site            645
+                     /label="Position 645"
+     Region          951..1200
+                     /label="3' UTR"
+     misc_feature    join(2..4,9..10)
+                     /label="Parts"
+ORIGIN
+        1 gacagguaca agaaggagua ugcaucaaug uggucgugug gaacaaacgc cacuggagac
+       61 uggguuaacc auucgcucca gcgucaugaa agucacuguu agggcgaccu ucgauucgga
+      121 ugugacauuu cauuacauua cgcucaggac ugcgaacgaa agauuaagaa ugcuuaaccc
+      181 gguaccuaac ccaucugauu uuuacacacu cuccuuggac ugggagguau aaggaauagg
+      241 cgguagacgc cuacuuaacu uucaugguga ucguaaagcg gagccuuacc augcggcaau
+      301 ugugaacuuu uaaauucgau uuuuagcuuu ucuauuaucc uaaacuucgc uguauaucac
+      361 gcggcgcgau ggggcagccu gcccccacug ugcgaccggc cacuuaaggc uugaaaacua
+      421 cgagcagauu acaugaaucu guguugggug ugccaguggc acccgaagga cgcacugguu
+      481 cacuuucggg aacacgcaca gacgagacac acucuucaag ucguguuaaa aggaguagga
+      541 uuaacgucga ggauugauuc ccgcuuaugu gcgucugccg cuuauacgca uaaucugcau
+      601 agcuggcuaa gcgcgcgcgc caaaguaacg ugcaaaaagc uggaucugcc aaucucagaa
+      661 gcuauguagc cuucggguaa gaaaacgcag gcguuggucg guuaacggca ggugcaaccc
+      721 auuguugcau cguaggcacc gucgcuugcc cucguggcac uguagucgau gaaggauuca
+      781 ucggcuuagc uguucucugu ccgucagcgg ccaggauagg ucguucaggu ucgcgcgacu
+      841 cgguuuccgu uaaguugcag ucguauccag guaaugauac ccauugaccg gccuaccagg
+      901 ucugcgggag cucugcgggg gugugccgga cgaaguguuc ucugcauauu guuucuagcg
+      961 gguuaaaugu aauuccaucc auacggucga caccuaccuu agguccaauc gggauaagau
+     1021 aaucauauaa cagaauacaa gggcugagua uugcuaccgc uaagacggcu gcgaguguga
+     1081 cacccacgca uauaaguggg cacguugugc gagaaucugu uuuggauuca gccaugcaga
+     1141 gacccgugaa aggcgcccua ccgcgacgac aaccagacgg uuauaauugg gcaacuguua
+//

@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QApplication, QMenu
 from PySide6.QtGui import QAction
 from PySide6.QtCore import Qt
 
+from sproutgene import __version__
 from sproutgene.ui.main_window import MainWindow
 from sproutgene.ui.about_dialog import AboutDialog
 
@@ -24,8 +25,7 @@ class TestMainWindow:
     def test_window_creation(self, qapp):
         """主窗口应正确创建并显示含版本号的标题"""
         window = MainWindow()
-        assert "SproutGene" in window.windowTitle()
-        assert "质粒查看器" in window.windowTitle()
+        assert window.windowTitle() == f"SproutGene v{__version__} — DNA、RNA 与蛋白质"
         assert window.width() == 1024
         assert window.height() == 768
 

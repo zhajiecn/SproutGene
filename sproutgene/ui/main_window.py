@@ -11,7 +11,7 @@ from uuid import uuid4
 from Bio.Seq import Seq
 
 from PySide6.QtWidgets import (
-    QDialog, QMainWindow, QMenu, QTextEdit, QFileDialog, QMessageBox,
+    QDialog, QMainWindow, QMenu, QTextEdit, QFileDialog, QMessageBox, QPushButton,
     QTabWidget, QVBoxLayout, QHBoxLayout, QWidget, QLabel, QToolButton,
     QInputDialog, QTabBar, QToolBar, QSizePolicy, QApplication, QLineEdit, QPlainTextEdit,
 )
@@ -93,7 +93,7 @@ from sproutgene.core.sequence_search import (
 from sproutgene.utils import settings
 from sproutgene.core.save_control import SaveCancelled
 import sproutgene
-from sproutgene.core.molecule_type import READABLE, declared
+from sproutgene.core.molecule_type import LABELS, READABLE, declared
 
 
 class MainWindow(QMainWindow):
@@ -145,7 +145,7 @@ class MainWindow(QMainWindow):
         self._recovery_timer.setInterval(800)
         self._recovery_timer.timeout.connect(self._checkpoint_session)
 
-        self.setWindowTitle(f"SproutGene v{sproutgene.__version__} — 质粒查看器")
+        self.setWindowTitle(f"SproutGene v{sproutgene.__version__} — DNA、RNA 与蛋白质")
         self.resize(1024, 768)
         self.setAcceptDrops(True)
 
@@ -442,7 +442,26 @@ class MainWindow(QMainWindow):
         self._document_tabs.tabCloseRequested.connect(self._close_document)
         self._document_tabs.tabMoved.connect(self._on_document_tab_moved)
         self._document_tabs.hide()
-        layout.addWidget(self._document_tabs)
+        document_row = QHBoxLayout()
+        document_row.setContentsMargins(0, 0, 8, 0)
+        document_row.setSpacing(6)
+        document_row.addWidget(self._document_tabs, 1)
+        self._view_buttons = {}
+        for kind in ("RNA", "PROTEIN"):
+            label = LABELS[kind]
+            button = QPushButton(self._welcome.views[kind].text())
+            button.setToolTip(f"在独立标签中浏览{label}文件、粘贴序列或查看示例")
+            menu = QMenu(button)
+            menu.addAction(f"打开{label}文件…", lambda checked=False, k=kind: self._open_typed_file(k))
+            menu.addAction(f"粘贴{label}序列…", lambda checked=False, k=kind: self._paste_preview(kind=k))
+            menu.addSeparator()
+            menu.addAction(f"查看{label}示例", lambda checked=False, k=kind: self._show_molecule_example(k))
+            button.setMenu(menu)
+            button.hide()
+            self._view_buttons[kind] = button
+            document_row.addWidget(button)
+            self._welcome.views[kind].setMenu(menu)
+        layout.addLayout(document_row)
         layout.addWidget(self._tab_widget, 1)
         from .molecule_browser import MoleculeBrowser
         self._browser = MoleculeBrowser()
@@ -1024,6 +1043,8 @@ class MainWindow(QMainWindow):
         open_action.triggered.connect(self._on_open_file)
         self._file_menu.addAction(open_action)
         self._file_menu.addAction("粘贴序列并只读浏览…", self._paste_preview)
+        for button in self._view_buttons.values():
+            self._file_menu.addMenu(button.text()).addActions(button.menu().actions())
 
         new_fish_action = QAction("新建 RNA-FISH 工作区…", self)
         new_fish_action.triggered.connect(self._on_new_fish_workspace)
@@ -2267,7 +2288,7 @@ class MainWindow(QMainWindow):
             suffix = " *" if self._is_modified() else ""
             self.setWindowTitle(f"SproutGene — {self._display_name()}{suffix}")
         else:
-            self.setWindowTitle(f"SproutGene v{sproutgene.__version__} — 质粒查看器")
+            self.setWindowTitle(f"SproutGene v{sproutgene.__version__} — DNA、RNA 与蛋白质")
 
     def _is_modified(self) -> bool:
         return self._active_session.dirty
@@ -2394,6 +2415,8 @@ class MainWindow(QMainWindow):
             self._document_tabs.setTabText(i, label + (" *" if session.dirty else ""))
             self._document_tabs.setTabToolTip(i, session.path or "未保存的项目")
         self._document_tabs.setVisible(bool(self._sessions))
+        for button in self._view_buttons.values():
+            button.setVisible(bool(self._sessions))
         self._welcome.setVisible(not self._sessions)
         reading = self._active_session.preview is not None
         self._browser.setVisible(reading)
@@ -2443,19 +2466,48 @@ class MainWindow(QMainWindow):
              for i in range(panel._fragment_table.rowCount())],
         )
 
-    def _paste_preview(self):
-        from sproutgene.core.molecule_type import LABELS, Preview
+    def _open_typed_file(self, kind):
+        path, _ = QFileDialog.getOpenFileName(
+            self, f"打开{LABELS[kind]}文件", "",
+            "FASTA / GenBank (" + " ".join("*" + ext for ext in READABLE) + ")")
+        if path:
+            self._open_file(path, interactive=True, requested_kind=kind)
+
+    def _show_molecule_example(self, kind):
+        from sproutgene.core.molecule_type import Preview, records
+        from sproutgene.ui.help_center import ASSET_ROOT
+
+        for session in self._sessions:
+            doc = session.preview
+            if doc and doc.kind == kind and doc.source == "内置示例":
+                self._activate_document(session)
+                self._browser.tabs.setCurrentIndex(2)
+                return
+        name = "protein.gb" if kind == "PROTEIN" else "RNA.gb"
+        try:
+            items, _ = records(ASSET_ROOT / "examples" / name)
+            doc = Preview(items[0], kind, source="内置示例")
+        except (ValueError, OSError, IndexError) as exc:
+            QMessageBox.warning(self, "示例读取失败", str(exc))
+            return
+        self._add_document(DocumentSession(preview=doc, view_state={"tab": 2}))
+
+    def _paste_preview(self, *, kind=None):
+        from sproutgene.core.molecule_type import Preview
         from Bio.SeqRecord import SeqRecord
-        value, ok = QInputDialog.getMultiLineText(self, "临时预览", "粘贴一条纯序列，关闭后不会恢复")
+        title = f"粘贴{LABELS[kind]}序列" if kind else "临时预览"
+        value, ok = QInputDialog.getMultiLineText(self, title, "粘贴一条纯序列，关闭后不会恢复")
         if not ok:
             return
-        labels = list(LABELS.values())
-        name, ok = QInputDialog.getItem(self,"分子类型","按下列类型浏览",labels,1,False)
-        if not ok:
-            return
+        if kind is None:
+            labels = list(LABELS.values())
+            name, ok = QInputDialog.getItem(self, "分子类型", "按下列类型浏览", labels, 1, False)
+            if not ok:
+                return
+            kind = list(LABELS)[labels.index(name)]
         try:
             rec = SeqRecord(Seq("".join(value.split())),id="粘贴预览",description="临时序列")
-            doc = Preview(rec, list(LABELS)[labels.index(name)])
+            doc = Preview(rec, kind)
         except ValueError as exc:
             QMessageBox.warning(self,"无法预览",str(exc))
             return
@@ -2585,7 +2637,7 @@ class MainWindow(QMainWindow):
             self._preview_disabled = [a for a in self._dna_actions if a.isEnabled()]
             for action in self._preview_disabled:
                 action.setEnabled(False)
-            self._status_bar.showMessage(session.path or "临时只读预览，关闭后不会恢复")
+            self._status_bar.showMessage(session.path or f"{session.preview.source} · 临时只读预览，关闭后不会恢复")
             return
         self._status_bar.showMessage(
             f"RNA-FISH 工作区：{session.path or '未保存的项目'}" if session.fish_mode else
@@ -3228,7 +3280,7 @@ class MainWindow(QMainWindow):
                 and self in self._window_group.windows):
             self._window_group.active = self
 
-    def _open_file(self, filepath: str, *, interactive=False) -> bool:
+    def _open_file(self, filepath: str, *, interactive=False, requested_kind=None) -> bool:
         if any(w._save_in_progress for w in self._window_group.windows):
             self._status_bar.showMessage("保存任务仍在运行；结束后再打开项目，现有项目可继续查看")
             return False
@@ -3236,14 +3288,19 @@ class MainWindow(QMainWindow):
         existing = self._window_group.find_path(filepath)
         if existing is not None:
             owner,session = existing
+            if requested_kind and (not session.preview or session.preview.kind != requested_kind):
+                QMessageBox.warning(self, "文件已打开", "此文件已按其他类型打开，请先关闭原标签再重新选择。")
+                return False
             owner._activate_document(session)
             if owner is not self:self._window_group.activate(owner)
             return True
         # Read and validate before changing any active-document state.
         try:
+            if requested_kind and not filepath.lower().endswith(READABLE):
+                raise ValueError("请使用 FASTA 或 GenBank 文件。")
             if filepath.lower().endswith(READABLE):
                 from sproutgene.ui.molecule_import import choose_document
-                choice = choose_document(self, filepath, interactive)
+                choice = choose_document(self, filepath, interactive, requested_kind=requested_kind)
                 if choice is None:
                     return False
                 doc, count = choice

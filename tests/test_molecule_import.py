@@ -362,3 +362,43 @@ def test_long_view(win, tmp_path, kind, n):
     QApplication.processEvents()
     assert b.letters.first() == tail
     assert b.ranges == ((20, 23),)
+
+@pytest.mark.parametrize("kind", ["PROTEIN", "RNA"])
+def test_molecule_entry_points(win, kind, monkeypatch, tmp_path):
+    from PySide6.QtWidgets import QFileDialog
+
+    welcome = win._welcome.views[kind]
+    button = win._view_buttons[kind]
+    assert welcome.isVisible() and not button.isVisible()
+    assert welcome.menu() is button.menu()
+    open_file, paste, _, example = button.menu().actions()
+    example.trigger()
+    sample = win._active_session
+    b = win._browser
+    assert button.isVisible() and not welcome.isVisible()
+    assert b.doc.kind == kind and b.doc.source == "内置示例"
+    assert b.tabs.currentIndex() == 2 and b.map.entries
+    assert not sample.dirty and not sample.path
+    assert win._open_file("test_plasmid.gb")
+    assert button.isVisible()
+    dna = win._active_session
+    win._seq_view.set_selection(10, 20)
+    example.trigger()
+    assert win._active_session is sample and len(win._sessions) == 2
+    seq = "aCgT" if kind == "PROTEIN" else "aCgU"
+    path = tmp_path / "ambiguous.fa"
+    path.write_text(">fragment\n" + seq + "\n")
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a: (str(path), ""))
+    open_file.trigger()
+    assert b.doc.kind == kind and b.letters.text == seq
+    assert win._active_session.path == str(path)
+    monkeypatch.setattr(QInputDialog, "getMultiLineText", lambda *a: (seq, True))
+    paste.trigger()
+    assert b.doc.kind == kind and b.letters.text == seq and not win._active_session.path
+    current = win._active_session
+    wrong = molecule(tmp_path, "RNA" if kind == "PROTEIN" else "protein")
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a: (wrong, ""))
+    open_file.trigger()
+    assert win._active_session is current
+    win._activate_document(dna)
+    assert win._seq_view._selection == (10, 20)

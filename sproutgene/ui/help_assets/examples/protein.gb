@@ -1,0 +1,33 @@
+LOCUS       Demo_protein             480 aa            linear   UNK 01-JAN-1980
+DEFINITION  Synthetic viewer example, illustrative annotations only.
+ACCESSION   Demo_protein
+VERSION     Demo_protein
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+     Region          10..100
+                     /label="Region A"
+     Site            42
+                     /label="Site 42"
+     Region          101..136
+                     /label="Linker"
+     Region          137..310
+                     /label="Region B"
+     Site            254
+                     /label="Site 254"
+     Region          316..474
+                     /label="Region C"
+     misc_feature    join(2..4,9..10)
+                     /label="Parts"
+ORIGIN
+        1 tfnmihhhem dmwhrttfde psqeslsskw nppvpeckhg cmhlctcvvp mlnsvktqhl
+       61 ecdvhrmefk kmeigkhnsp ccqgrqwvhn dhyqinwhis tqtrqmpkii efwlfdctds
+      121 tvahsdiets tekkqfkgrk mhtltiwylg imyttdgpvn dtvgsgwdkw flhacmfyia
+      181 wtpsdgtqdr kacgtmrmdg haksldwnam fdkpfkqcyc mmynilpyga shrpsrhamt
+      241 eslqptcslg aeawmymgse isvhdivrvi yllwmtrcpt mhcqhpkqia viygywcpit
+      301 qydpsacsii npqwisnmip fdrlinggky gwldvlvkcq thhcmvvrwp smdfdsanit
+      361 npchyrmstc ypkqhvspey kwcdeehrhw vtgpndhmme weqrptntaa pnqskplpgy
+      421 ltqgccklfp hrrvydinhl gfcgipfveh nhslmlhawm yficlvqlmt kvrsiknenc
+//
