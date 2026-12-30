@@ -48,9 +48,12 @@ class FeatureModel(QAbstractTableModel):
 
     def reset_features(self, features):
         def row(f):
+            name = feature_name(f)
+            if self.range_resolver and "sg_review" in f.qualifiers:
+                name += "（待核对）"
             if self.range_resolver and not self.range_resolver(f, self.sequence_length):
-                return (feature_name(f), f.type, "坐标不确定", None, "—", feature_color(f))
-            return (feature_name(f), f.type, coordinates(f), len(f), direction(f), feature_color(f))
+                return (name, f.type, "坐标不确定", None, "—", feature_color(f))
+            return (name, f.type, coordinates(f), len(f), direction(f), feature_color(f))
 
         rows = [row(f) for f in features]
         self.beginResetModel()

@@ -1590,6 +1590,8 @@ class SequenceViewer(QGraphicsView):
                 event.accept()
                 return
             self._drag_start = self._base_at(self.mapToScene(pos))
+            if self._linked_ranges:
+                self.clear_selection()
             self._selection = None
             self._linked_ranges = ()
             self._update_selection_item()

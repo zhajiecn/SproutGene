@@ -1840,7 +1840,7 @@ class MainWindow(QMainWindow):
         self._refresh_molecule_transform_actions()
         enabled = bool(self._record is not None and len(self._record.seq))
         if hasattr(self, "_map_export_action"):
-            self._map_export_action.setEnabled(enabled)
+            self._map_export_action.setEnabled(enabled or bool(self._active_session.preview))
         self._plasmid_export_button.setEnabled(enabled)
         if not hasattr(self, "_coordinate_selection_action"):
             return
@@ -2922,6 +2922,8 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------
 
     def _on_export_map(self):
+        if self._active_session.preview:
+            return self._molecule_editor.export_map()
         if self._record is None or not len(self._record.seq):
             return
         try:

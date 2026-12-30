@@ -95,62 +95,69 @@ def export_map(view: PlasmidView, path, options=MapExportOptions()) -> dict:
     try:
         scene = clone.scene()
         source = scene.sceneRect()
-        if options.format == "svg":
-            _outline_text(scene)
-            # 字体实际轮廓可能略超出原文字框；保留完整留白，避免裁字。
-            source = source.united(scene.itemsBoundingRect().adjusted(-12, -12, 12, 12))
-        if not all(math.isfinite(n) and n > 0 for n in (source.width(), source.height())):
-            raise ValueError("图谱范围无效")
-        dimensions = (output_size(source, options.png_long_edge) if options.format == "png"
-                      else QSize(math.ceil(source.width()), math.ceil(source.height())))
-        target = QRectF(0, 0, dimensions.width(), dimensions.height())
-        output = QSaveFile(str(path))
-        if not output.open(QIODevice.OpenModeFlag.WriteOnly):
-            raise OSError(output.errorString())
-        try:
-            if options.format == "png":
-                image = QImage(dimensions, QImage.Format.Format_RGB32)
-                if image.isNull():
-                    raise OSError("图像分配失败，请降低 PNG 像素尺寸")
-                image.fill(QColor("white"))
-                image.setDotsPerMeterX(round(options.png_dpi / 0.0254))
-                image.setDotsPerMeterY(round(options.png_dpi / 0.0254))
-                _paint(scene, image, target, source)
-                if not image.save(output, "PNG"):
-                    raise OSError("PNG 写入失败")
-            elif options.format == "svg":
-                device = QSvgGenerator()
-                device.setOutputDevice(output)
-                device.setResolution(96)
-                device.setSize(dimensions)
-                device.setViewBox(target)
-                device.setTitle(str(view._last[3]) or "SproutGene 图谱")
-                device.setDescription("SproutGene 完整图谱；当前显示过滤；文字为矢量轮廓。")
-                _paint(scene, device, target, source)
-                del device
-            else:
-                device = QPdfWriter(output)
-                device.setResolution(96)
-                device.setTitle(str(view._last[3]) or "SproutGene 图谱")
-                device.setCreator("SproutGene")
-                device.setPageSize(QPageSize(QSizeF(dimensions.width() * 25.4 / 96,
-                                                    dimensions.height() * 25.4 / 96),
-                                             QPageSize.Unit.Millimeter, "完整图谱",
-                                             QPageSize.SizeMatchPolicy.ExactMatch))
-                layout = device.pageLayout()
-                layout.setMode(QPageLayout.Mode.FullPageMode)
-                device.setPageLayout(layout)
-                _paint(scene, device, QRectF(0, 0, device.width(), device.height()), source)
-                del device
-            if not output.commit():
-                raise OSError(output.errorString())
-        except BaseException:
-            output.cancelWriting()
-            raise
-        return {"path": str(path), "format": options.format,
-                "width": dimensions.width(), "height": dimensions.height(),
-                "png_dpi": options.png_dpi if options.format == "png" else None,
-                "display": clone.display_stats, "expanded_labels": len(clone._label_groups)}
+        return write_scene(scene, source, str(view._last[3]), path, options,
+                           clone.display_stats, len(clone._label_groups))
     finally:
         clone.close()
         clone.deleteLater()
+
+
+
+def write_scene(scene, source, title, path, options, display, expanded_labels):
+    """Shared writer for detached plasmid and linear scenes."""
+    if options.format == "svg":
+        _outline_text(scene)
+        # 字体实际轮廓可能略超出原文字框；保留完整留白，避免裁字。
+        source = source.united(scene.itemsBoundingRect().adjusted(-12, -12, 12, 12))
+    if not all(math.isfinite(n) and n > 0 for n in (source.width(), source.height())):
+        raise ValueError("图谱范围无效")
+    dimensions = (output_size(source, options.png_long_edge) if options.format == "png"
+                  else QSize(math.ceil(source.width()), math.ceil(source.height())))
+    target = QRectF(0, 0, dimensions.width(), dimensions.height())
+    output = QSaveFile(str(path))
+    if not output.open(QIODevice.OpenModeFlag.WriteOnly):
+        raise OSError(output.errorString())
+    try:
+        if options.format == "png":
+            image = QImage(dimensions, QImage.Format.Format_RGB32)
+            if image.isNull():
+                raise OSError("图像分配失败，请降低 PNG 像素尺寸")
+            image.fill(QColor("white"))
+            image.setDotsPerMeterX(round(options.png_dpi / 0.0254))
+            image.setDotsPerMeterY(round(options.png_dpi / 0.0254))
+            _paint(scene, image, target, source)
+            if not image.save(output, "PNG"):
+                raise OSError("PNG 写入失败")
+        elif options.format == "svg":
+            device = QSvgGenerator()
+            device.setOutputDevice(output)
+            device.setResolution(96)
+            device.setSize(dimensions)
+            device.setViewBox(target)
+            device.setTitle(title or "SproutGene 图谱")
+            device.setDescription("SproutGene 完整图谱；当前显示过滤；文字为矢量轮廓。")
+            _paint(scene, device, target, source)
+            del device
+        else:
+            device = QPdfWriter(output)
+            device.setResolution(96)
+            device.setTitle(title or "SproutGene 图谱")
+            device.setCreator("SproutGene")
+            device.setPageSize(QPageSize(QSizeF(dimensions.width() * 25.4 / 96,
+                                                dimensions.height() * 25.4 / 96),
+                                         QPageSize.Unit.Millimeter, "完整图谱",
+                                         QPageSize.SizeMatchPolicy.ExactMatch))
+            layout = device.pageLayout()
+            layout.setMode(QPageLayout.Mode.FullPageMode)
+            device.setPageLayout(layout)
+            _paint(scene, device, QRectF(0, 0, device.width(), device.height()), source)
+            del device
+        if not output.commit():
+            raise OSError(output.errorString())
+    except BaseException:
+        output.cancelWriting()
+        raise
+    return {"path": str(path), "format": options.format,
+            "width": dimensions.width(), "height": dimensions.height(),
+            "png_dpi": options.png_dpi if options.format == "png" else None,
+            "display": display, "expanded_labels": expanded_labels}
