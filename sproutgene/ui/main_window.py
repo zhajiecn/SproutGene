@@ -93,6 +93,7 @@ from sproutgene.core.sequence_search import (
 from sproutgene.utils import settings
 from sproutgene.core.save_control import SaveCancelled
 import sproutgene
+from sproutgene.core.molecule_type import READABLE, declared
 
 
 class MainWindow(QMainWindow):
@@ -1541,7 +1542,7 @@ class MainWindow(QMainWindow):
 
     def _open_recent(self, path):
         if os.path.isfile(path):
-            self._open_file(path)
+            self._open_file(path, interactive=True)
             return
         answer = QMessageBox.question(
             self, "找不到文件", f"{os.path.basename(path)} 已移动或暂时不可用。要从最近记录移除此项吗？",
@@ -2518,8 +2519,8 @@ class MainWindow(QMainWindow):
             self._seq_view.verticalScrollBar().setValue(state.get("scroll", 0))
         self._refresh_selection_copy_actions()
         self._sequence_search_action.setEnabled(self._record is not None)
-        self._save_action.setEnabled(session.has_document)
-        self._save_as_action.setEnabled(session.has_document)
+        self._save_action.setEnabled(session.has_document and session.preview is None)
+        self._save_as_action.setEnabled(session.has_document and session.preview is None)
         self._refresh_undo_redo_actions()
         self._update_translation_bar()
         self._update_window_title()
@@ -2589,6 +2590,8 @@ class MainWindow(QMainWindow):
         original = self._active_session
         try:
             for session in tuple(self._sessions):
+                if session.preview is not None:
+                    continue
                 if session.dirty or not session.path:
                     self._activate_document(session)
                     if not self._on_save():
@@ -2819,12 +2822,12 @@ class MainWindow(QMainWindow):
     def _on_open_file(self):
         filepath, _ = QFileDialog.getOpenFileName(
             self, "打开序列文件", "",
-            "序列文件 (*.gb *.gbk *.fasta *.fa *.dna *.sgene);;"
+            "序列文件 (*.gb *.gbk *.gbff *.gp *.gpff *.fasta *.fa *.faa *.frn *.fna *.dna *.sgene);;"
             "GenBank (*.gb *.gbk);;FASTA (*.fasta *.fa);;"
             "SnapGene (*.dna);;SproutGene (*.sgene);;所有文件 (*)",
         )
         if filepath:
-            self._open_file(filepath)
+            self._open_file(filepath, interactive=True)
 
     def _on_html_import_source(self):
         from sproutgene.ui.html_import_source_dialog import HtmlImportSourceDialog, SOURCE_KEY
@@ -3156,7 +3159,7 @@ class MainWindow(QMainWindow):
                 and self in self._window_group.windows):
             self._window_group.active = self
 
-    def _open_file(self, filepath: str) -> bool:
+    def _open_file(self, filepath: str, *, interactive=False) -> bool:
         if any(w._save_in_progress for w in self._window_group.windows):
             self._status_bar.showMessage("保存任务仍在运行；结束后再打开项目，现有项目可继续查看")
             return False
@@ -3169,7 +3172,20 @@ class MainWindow(QMainWindow):
             return True
         # Read and validate before changing any active-document state.
         try:
-            rec, project, workspace = self._load_document(filepath)
+            if filepath.lower().endswith(READABLE):
+                from sproutgene.ui.molecule_import import choose_document
+                choice = choose_document(self, filepath, interactive)
+                if choice is None:
+                    return False
+                doc, count = choice
+                if doc.kind != "DNA" or count > 1:
+                    self._add_document(DocumentSession(path=filepath, preview=doc))
+                    settings.add_recent_file(filepath)
+                    self._refresh_recent_files_menu()
+                    return True
+                rec, project, workspace = doc.record, None, DesignWorkspace()
+            else:
+                rec, project, workspace = self._load_document(filepath)
             # Capture the declared topology before the project layer supplies a default.
             initial_tab = 2 if rec is not None and str(
                 rec.annotations.get("topology", "")).lower() == "circular" else 1
@@ -3210,6 +3226,8 @@ class MainWindow(QMainWindow):
         return self._save_to_path(self._current_file)
 
     def _save_to_path(self, filepath: str) -> bool:
+        if self._active_session.preview is not None:
+            return False
         if self._save_in_progress:
             return False
         filepath = os.path.abspath(os.fspath(filepath))
@@ -3319,6 +3337,8 @@ class MainWindow(QMainWindow):
                 window._schedule_session_checkpoint()
 
     def _on_save_as(self) -> bool:
+        if self._active_session.preview is not None:
+            return False
         if any(w._save_in_progress for w in self._window_group.windows):
             return False
         if self._record is None and not self._fish_workspace_mode:
@@ -3351,15 +3371,18 @@ class MainWindow(QMainWindow):
 
     def _load_document(self, filepath: str):
         """读取记录及可选 `.sgene` 项目版本；普通格式从记录建立初始版本。"""
-        if filepath.endswith((".gb", ".gbk")):
+        if filepath.lower().endswith((".gb", ".gbk", ".gbff", ".gp", ".gpff")):
             from Bio import SeqIO
             return SeqIO.read(filepath, "genbank"), None, DesignWorkspace()
         elif filepath.lower().endswith(".dna"):
             from sproutgene.io import load
             return load(filepath), None, DesignWorkspace()
-        elif filepath.endswith(".sgene"):
+        elif filepath.lower().endswith(".sgene"):
             from sproutgene.core.sgene_format import import_sgene_document
-            return import_sgene_document(filepath)
+            loaded = import_sgene_document(filepath)
+            if loaded[0] is not None and declared(loaded[0]) in ("RNA", "PROTEIN"):
+                raise ValueError("项目声明为非 DNA，不能作为 DNA 项目恢复。原文件未修改。")
+            return loaded
         else:
             from Bio import SeqIO
             return SeqIO.read(filepath, "fasta"), None, DesignWorkspace()
@@ -4142,7 +4165,7 @@ class MainWindow(QMainWindow):
         if event.mimeData().hasUrls():
             for url in event.mimeData().urls():
                 path = url.toLocalFile()
-                if path.lower().endswith((".gb", ".gbk", ".fasta", ".fa", ".dna", ".sgene")):
+                if path.lower().endswith(READABLE + (".dna", ".sgene")):
                     event.acceptProposedAction()
                     return
         event.ignore()
@@ -4150,8 +4173,8 @@ class MainWindow(QMainWindow):
     def dropEvent(self, event: QDropEvent):
         for url in event.mimeData().urls():
             path = url.toLocalFile()
-            if path.lower().endswith((".gb", ".gbk", ".fasta", ".fa", ".dna", ".sgene")):
-                self._open_file(path)
+            if path.lower().endswith(READABLE + (".dna", ".sgene")):
+                self._open_file(path, interactive=True)
                 break
 
     # ------------------------------------------------------------------

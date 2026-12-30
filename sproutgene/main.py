@@ -110,7 +110,7 @@ def main():
             if window is not None:
                 paths, self.pending = self.pending, []
                 for path in dict.fromkeys(paths):
-                    window._open_file(path)
+                    window._open_file(path, interactive=True)
 
         def __init__(self, args):
             self.group = None

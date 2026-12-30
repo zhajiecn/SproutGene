@@ -52,6 +52,8 @@ class DocumentSession:
     search_user_changed_selection: bool = False
     history: list[str] = field(default_factory=list)
     extra_views: list = field(default_factory=list)
+    # The DNA projection (record/project) stays empty for read-only documents.
+    preview: Any = None
 
     def __post_init__(self):
         if self.saved_sequence is not None and self.saved_consensus_signature is None:
@@ -73,7 +75,7 @@ class DocumentSession:
 
     @property
     def has_document(self) -> bool:
-        return self.record is not None or self.fish_mode
+        return self.record is not None or self.fish_mode or self.preview is not None
 
 
 def session_attribute(name):
