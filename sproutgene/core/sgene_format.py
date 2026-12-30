@@ -437,6 +437,12 @@ def import_sgene_document(filepath: str):
     from sproutgene.core.design_workspace import DesignWorkspace, deserialize_workspace
     data, version, sequence, features = _read_sgene_document(filepath)
     record = _record_from_document(version, sequence, features) if sequence is not None else None
+    if record is not None:
+        from sproutgene.core.molecule_type import declared, declared_kind
+        outer = declared_kind(sequence.get("molecule_type"))
+        inner = declared(record)
+        if outer and inner and outer != inner:
+            raise ValueError("项目中两处分子类型声明冲突，无法安全恢复。原文件未修改。")
     project_state = data.get("project_state")
     project = None
     if project_state is not None:

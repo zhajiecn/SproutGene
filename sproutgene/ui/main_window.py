@@ -1427,6 +1427,7 @@ class MainWindow(QMainWindow):
         self._dna_actions = [a for menu in (view_menu, edit_menu, tools_menu, align_menu)
                             for a in menu.actions() if a not in shared and not a.isSeparator()]
         self._preview_disabled = []
+        self._restore_design_panel = False
         help_menu = menubar.addMenu("帮助(&H)")
         self._help_actions = {}
         for key, label in (("overview", "使用指南（离线）…"), ("shortcuts", "快捷键与手势…"),
@@ -2573,6 +2574,11 @@ class MainWindow(QMainWindow):
         self._refresh_undo_redo_actions()
         self._update_translation_bar()
         self._update_window_title()
+        if session.preview and not self._browser.doc:
+            self._restore_design_panel = not self._design_panel.isHidden()
+            self._design_panel.hide()
+        elif not session.preview and self._browser.doc:
+            self._design_panel.setVisible(self._restore_design_panel)
         if session.preview or self._browser.doc:
             self._browser.bind(session.preview, state)
         if session.preview:
