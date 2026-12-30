@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .molecule_annotation import RESIDUE_COLORS, GROUPS
 from .feature_table import FeatureBrowser, feature_name
 from .linear_molecule_map import LinearMap
 from .sequence_navigation import SequenceOverview
@@ -44,6 +45,7 @@ class LetterView(QAbstractScrollArea):
 
     def __init__(self):
         super().__init__()
+        self.residue_colors = False
         self.text = ""
         self.ranges = ()
         self.tracks = []
@@ -134,12 +136,16 @@ class LetterView(QAbstractScrollArea):
                 for j in range(a, b):
                     rect = QRect(self.left + (j - a) * self.dx, y + 10, self.dx, self.dy - 16)
                     selected = any(start <= j < end for start, end in self.ranges)
+                    ch = self.text[j]
+                    fill = RESIDUE_COLORS.get(ch.upper()) if self.residue_colors else None
                     if selected:
                         p.fillRect(rect, QColor("#156590"))
-                    ch = self.text[j]
+                    elif fill:
+                        p.fillRect(rect, QColor(fill))
                     p.setPen(
                         QColor("white")
                         if selected
+                        else QColor("#142533") if fill
                         else QColor("#DD6A36")
                         if ch == "*"
                         else self.palette().text().color()
@@ -169,6 +175,18 @@ class MoleculeBrowser(QWidget):
         box = QVBoxLayout(seq)
         self.letters = LetterView()
         self.overview = SequenceOverview()
+        legend = QHBoxLayout()
+        self.palette_toggle = QPushButton("残基配色")
+        self.palette_toggle.setCheckable(True)
+        self.palette_toggle.toggled.connect(self.toggle_colors)
+        legend.addWidget(self.palette_toggle)
+        self.legend = QLabel("　".join(
+            f'<span style="background:{color};color:#142533"> {label} </span>'
+            for label, letters, color in GROUPS))
+        self.legend.setToolTip("\n".join(f"{label}  {letters}" for label,letters,_ in GROUPS))
+        legend.addWidget(self.legend)
+        legend.addStretch()
+        box.addLayout(legend)
         box.addWidget(self.letters, 1)
         box.addWidget(self.overview)
         self.tabs.addTab(seq, "序列视图")
@@ -228,6 +246,9 @@ class MoleculeBrowser(QWidget):
             self.feature = None
             return
         rec = doc.record
+        self.palette_toggle.setVisible(doc.kind=="PROTEIN")
+        self.palette_toggle.setChecked(doc.kind=="PROTEIN" and state.get("colors",True))
+        self.toggle_colors(self.palette_toggle.isChecked())
         text = str(rec.seq)
         n = len(text)
         self.pos.setRange(1, n)
@@ -293,6 +314,7 @@ class MoleculeBrowser(QWidget):
     def snapshot(self):
         idx = next((i for i, f in enumerate(self.doc.record.features) if f is self.feature), -1)
         return dict(
+            colors=self.letters.residue_colors,
             size=self.letters.size,
             first=self.letters.first(),
             tab=self.tabs.currentIndex(),
@@ -303,6 +325,12 @@ class MoleculeBrowser(QWidget):
             map_x=self.map.origin().x(),
             map_y=self.map.origin().y(),
         )
+
+    def toggle_colors(self,enabled):
+        self.letters.residue_colors=enabled
+        self.legend.setVisible(enabled)
+        self.letters.viewport().update()
+        self.changed.emit()
 
     def toggle_labels(self, enabled):
         self.map.labels = enabled

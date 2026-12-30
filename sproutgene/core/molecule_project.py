@@ -15,7 +15,7 @@ from .sgene_format import (_serialize_feature, _deserialize_feature, _atomic_wri
 FORMAT="sproutgene-molecule"
 
 def validate_view(doc,view):
-    if not isinstance(view,dict) or type(view.get("labels",True)) is not bool:
+    if not isinstance(view,dict) or any(type(view.get(k,True)) is not bool for k in ("labels","colors")):
         raise ValueError("无效的视图设置")
     bounds=dict(tab=(0,2),size=(10,28),first=(0,len(doc.record)-1),
         scale=(1,16),map_x=(0,10**8),map_y=(0,10**8),feature=(-1,len(doc.record.features)-1))

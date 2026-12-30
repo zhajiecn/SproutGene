@@ -234,3 +234,47 @@ def test_mixed_save(win,tmp_path,monkeypatch):
     assert win._checkpoint_session()
     restored,_,errors=session_recovery.restore(win._recovery_root,load_document=win._load_document)
     assert not errors and len(restored)==3 and restored[1].fish_mode and restored[2].editable_molecule
+
+@pytest.mark.parametrize("kind,text",[("PROTEIN","MeLK"*25),("RNA","aUGc"*25)])
+def test_annotations(win,tmp_path,kind,text,monkeypatch):
+    from sproutgene.ui.molecule_annotation import AnnotationDialog,parse_regions
+    from PySide6.QtWidgets import QDialog
+    win._add_document(DocumentSession(preview=independent(kind,"example",text)))
+    b=win._browser
+    ed=win._molecule_editor
+    def finish(d):
+        d.name.setText("片段" if d.current is None else "位点")
+        d.coords.setText("2-4, 9-10" if d.current is None else "42")
+        d.color.choose("#ED9149" if d.current is None else "#7566C5")
+        d.accept()
+        return QDialog.DialogCode.Accepted
+    monkeypatch.setattr(AnnotationDialog,"exec",finish)
+    ed.annotation("新增")
+    assert b.ranges==((1,4),(8,10))
+    assert b.info.model.rows[0][-1]=="#ed9149"
+    b.copy()
+    assert QApplication.clipboard().text()==text[1:4]+text[8:10]
+    ed.annotation("修改")
+    assert b.ranges==((41,42),) and b.info.model.rows[0][0]=="位点"
+    assert b.info.model.rows[0][-1]=="#7566c5"
+    assert b.map.entries[0][1]==b.ranges
+    monkeypatch.setattr(QMessageBox,"question",lambda *a:QMessageBox.StandardButton.Yes)
+    ed.annotation("删除")
+    assert not b.doc.record.features
+    win._on_undo()
+    assert b.ranges==((41,42),)
+    assert b.letters.residue_colors==(kind=="PROTEIN")
+    if kind=="PROTEIN":
+        b.palette_toggle.click()
+    b.copy()
+    assert QApplication.clipboard().text()==text[41]
+    for dark in (True,False):
+        win._apply_effective_theme(dark)
+        QApplication.processEvents()
+        assert not b.grab().isNull()
+    target=tmp_path/"features.sgene"
+    assert win._save_to_path(target) and win._close_document() and win._open_file(target)
+    assert b.ranges==((41,42),) and not b.letters.residue_colors and b.info.model.rows[0][-1]=="#7566c5"
+    for invalid in ("0","3-2","2-4,4-8","101"):
+        with pytest.raises(ValueError):
+            parse_regions(invalid,100,None)

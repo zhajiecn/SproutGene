@@ -32,6 +32,11 @@ class MoleculeEditor(QWidget):
         self.edit_button.setMenu(self.operations)
         for op in ["在选区前插入","在选区后插入","替换","删除","剪切","粘贴"]:
             self.operations.addAction(op,lambda checked=False,x=op:self.run(x))
+        self.annotations=self.button("特征")
+        features=QMenu(self.annotations)
+        self.annotations.setMenu(features)
+        for key in ("新增","修改","删除"):
+            features.addAction(key+"特征…",lambda checked=False,k=key:self.annotation(k))
         self.undo=self.button("撤销",window._on_undo)
         self.redo=self.button("重做",window._on_redo)
         self.save=self.button("保存",window._on_save)
@@ -75,8 +80,8 @@ class MoleculeEditor(QWidget):
     def sync(self):
         session=self.w._active_session
         enabled=session.editable_molecule
-        self.clone.setVisible(bool(session.preview and session.preview.kind!="DNA"))
-        for button in (self.edit_button,self.undo,self.redo,self.save):
+        self.clone.setVisible(bool(session.preview and session.preview.kind!="DNA" and not enabled))
+        for button in (self.edit_button,self.undo,self.redo,self.save,self.annotations):
             button.setVisible(enabled)
         self.undo.setEnabled(session.undo_stack.can_undo)
         self.redo.setEnabled(session.undo_stack.can_redo)
@@ -178,3 +183,36 @@ class MoleculeEditor(QWidget):
             self.w._status_bar.showMessage("已导出副本 · "+name)
         except Exception as exc:
             QMessageBox.warning(self.w,"无法导出",str(exc))
+
+    def annotation(self,action):
+        from .molecule_annotation import AnnotationDialog
+        from .molecule_browser import intervals
+        from PySide6.QtWidgets import QDialog
+        from copy import deepcopy
+        session=self.w._active_session
+        if not session.editable_molecule or self.w._save_in_progress:
+            return
+        doc=session.preview
+        rec=deepcopy(doc.record)
+        old=None if action=="新增" else self.b.feature
+        if action!="新增" and old is None:
+            self.w._status_bar.showMessage("请先在序列信息或图谱中点击一个特征")
+            return
+        idx=next((i for i,f in enumerate(doc.record.features) if f is old),len(rec.features))
+        if action=="删除":
+            if QMessageBox.question(self.w,"删除特征","确认删除选中的特征？")!=QMessageBox.StandardButton.Yes:
+                return
+            rec.features.pop(idx)
+            idx,ranges=-1,()
+        else:
+            dlg=AnnotationDialog(doc,old,self.b.ranges,self.w)
+            try:
+                if dlg.exec()!=QDialog.DialogCode.Accepted:
+                    return
+                f=dlg.result_feature
+            finally:
+                dlg.deleteLater()
+            rec.features[idx:idx+1]=[f]
+            ranges=intervals(f,len(rec))
+        if session.preview is doc:
+            self.commit(session,replace(doc,record=rec),action+"特征",ranges=ranges,feature=idx)
