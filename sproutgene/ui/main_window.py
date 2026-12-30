@@ -454,6 +454,8 @@ class MainWindow(QMainWindow):
             menu = QMenu(button)
             menu.addAction(f"打开{label}文件…", lambda checked=False, k=kind: self._open_typed_file(k))
             menu.addAction(f"粘贴{label}序列…", lambda checked=False, k=kind: self._paste_preview(kind=k))
+            if kind == "PROTEIN":
+                menu.addAction("查看当前 CDS", lambda: self._cds_browser.open())
             menu.addSeparator()
             menu.addAction(f"查看{label}示例", lambda checked=False, k=kind: self._show_molecule_example(k))
             button.setMenu(menu)
@@ -465,6 +467,9 @@ class MainWindow(QMainWindow):
         layout.addWidget(self._tab_widget, 1)
         from .molecule_browser import MoleculeBrowser
         self._browser = MoleculeBrowser()
+        from .cds_browser import CdsBrowser
+        self._cds_browser = CdsBrowser(self)
+        self._browser.layout().insertWidget(1, self._cds_browser)
         self._browser.hide()
         self._browser.changed.connect(self._schedule_session_checkpoint)
         layout.addWidget(self._browser,1)
@@ -2420,6 +2425,7 @@ class MainWindow(QMainWindow):
         self._welcome.setVisible(not self._sessions)
         reading = self._active_session.preview is not None
         self._browser.setVisible(reading)
+        self._cds_browser.sync()
         self._tab_widget.setVisible(bool(self._sessions) and not reading)
         self._workspace_bar.setVisible(bool(self._sessions) and not reading)
         self._window_group.refresh_actions()
@@ -3694,9 +3700,15 @@ class MainWindow(QMainWindow):
         copy_action = menu.addAction("复制此特征")
         translate_action = menu.addAction("翻译并复制此 CDS…")
         translate_action.setEnabled(feature.type == "CDS")
+        protein_action = menu.addAction("查看蛋白质")
+        protein_action.setEnabled(feature.type == "CDS")
         delete_action = menu.addAction("删除此特征")
         chosen = menu.exec(global_pos)
-        if chosen is template_action:
+        if chosen is protein_action:
+            self._cds_browser.open(feature)
+        elif chosen is translate_action:
+            self._show_translation_copy()
+        elif chosen is template_action:
             self._on_template_source("feature")
         elif chosen is fish_action:
             self._on_fish_target_from_feature()

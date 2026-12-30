@@ -23,6 +23,8 @@ class WindowGroup:
     def refresh_actions(self):
         for w in self.windows:
             if hasattr(w,'_window_menu'):w._refresh_window_actions()
+            if hasattr(w, '_cds_browser'):
+                w._cds_browser.sync()
 
     def find_path(self,path):
         canonical=os.path.realpath(path)

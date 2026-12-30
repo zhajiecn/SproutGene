@@ -54,6 +54,7 @@ class DocumentSession:
     extra_views: list = field(default_factory=list)
     # The DNA projection (record/project) stays empty for read-only documents.
     preview: Any = None
+    cds_source: Any = None
 
     def __post_init__(self):
         if self.saved_sequence is not None and self.saved_consensus_signature is None:

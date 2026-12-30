@@ -371,7 +371,7 @@ def test_molecule_entry_points(win, kind, monkeypatch, tmp_path):
     button = win._view_buttons[kind]
     assert welcome.isVisible() and not button.isVisible()
     assert welcome.menu() is button.menu()
-    open_file, paste, _, example = button.menu().actions()
+    open_file, paste, *_, example = button.menu().actions()
     example.trigger()
     sample = win._active_session
     b = win._browser
