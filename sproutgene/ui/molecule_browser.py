@@ -242,8 +242,11 @@ class MoleculeBrowser(QWidget):
             )
         ends = "N → C" if doc.kind == "PROTEIN" else "5′ → 3′"
         self.title.setText(
-            f"{name}     {doc.label}    {desc}     {ends}     只读"
-            + ("    临时预览，关闭后不会恢复" if not doc.digest else "")
+            f"{name}     {doc.label}    {desc}     {ends}     "
+            + ("可编辑" if doc.editable else "只读")
+            + ("    临时预览，关闭后不会恢复" if not doc.digest and not doc.editable else "")
+            + (f"    {sum('sg_review' in f.qualifiers for f in rec.features)} 条注释待核对"
+               if any("sg_review" in f.qualifiers for f in rec.features) else "")
         )
         self.info.model.titles = (
             "名称",

@@ -454,6 +454,7 @@ class MainWindow(QMainWindow):
             menu = QMenu(button)
             menu.addAction(f"打开{label}文件…", lambda checked=False, k=kind: self._open_typed_file(k))
             menu.addAction(f"粘贴{label}序列…", lambda checked=False, k=kind: self._paste_preview(kind=k))
+            menu.addAction(f"新建{label}…", lambda checked=False,k=kind:self._molecule_editor.new(k))
             if kind == "PROTEIN":
                 menu.addAction("查看当前 CDS", lambda: self._cds_browser.open())
                 menu.addAction("定位到蛋白质", lambda: self._cds_browser.from_selection())
@@ -472,6 +473,9 @@ class MainWindow(QMainWindow):
         self._cds_browser = CdsBrowser(self)
         self._seq_view.protein_location_requested.connect(self._cds_browser.from_selection)
         self._browser.layout().insertWidget(1, self._cds_browser)
+        from .molecule_editor import MoleculeEditor
+        self._molecule_editor = MoleculeEditor(self)
+        self._browser.layout().insertWidget(2, self._molecule_editor)
         self._browser.hide()
         self._browser.changed.connect(self._schedule_session_checkpoint)
         layout.addWidget(self._browser,1)
@@ -1450,7 +1454,7 @@ class MainWindow(QMainWindow):
 
         # ---- 帮助菜单 ----
         # Preserve navigation and clipboard actions shared by all document types.
-        shared = (copy_action, select_all_action, zoom_in_action, zoom_out_action,
+        shared = (self._undo_action, self._redo_action, copy_action, select_all_action, zoom_in_action, zoom_out_action,
                   previous_doc, next_doc, theme_menu.menuAction())
         self._dna_actions = [a for menu in (view_menu, edit_menu, tools_menu, align_menu)
                             for a in menu.actions() if a not in shared and not a.isSeparator()]
@@ -1616,6 +1620,8 @@ class MainWindow(QMainWindow):
         undo_description = self._undo_stack.undo_description
         redo_description = self._undo_stack.redo_description
         self._undo_action.setEnabled(undo_description is not None)
+        if hasattr(self, "_molecule_editor"):
+            self._molecule_editor.sync()
         self._redo_action.setEnabled(redo_description is not None)
         self._undo_action.setText(
             f"撤销：{undo_description}" if undo_description else "撤销"
@@ -2284,7 +2290,9 @@ class MainWindow(QMainWindow):
     def _update_window_title(self):
         self._refresh_document_tabs()
         if self._active_session.preview:
-            self.setWindowTitle(f"SproutGene — {self._active_session.preview.record.id}  ·  {self._active_session.preview.label}  ·  只读")
+            doc = self._active_session.preview
+            mode = "可编辑" if doc.editable else "只读"
+            self.setWindowTitle(f"SproutGene — {doc.record.id}  ·  {doc.label}  ·  {mode}" + (" *" if self._is_modified() else ""))
             return
         if self._current_file:
             suffix = " *" if self._is_modified() else ""
@@ -2421,7 +2429,8 @@ class MainWindow(QMainWindow):
             label = (os.path.basename(session.path) if session.path else
                      display_name(session.record, number=i + 1) if session.record is not None else "RNA-FISH 工作区")
             if session.preview:
-                label = f"{session.preview.label}  ·  {session.preview.record.id}  (只读)"
+                mode = "可编辑" if session.editable_molecule else "只读"
+                label = f"{session.preview.label}  ·  {session.preview.record.id}  ({mode})"
             self._document_tabs.setTabText(i, label + (" *" if session.dirty else ""))
             self._document_tabs.setTabToolTip(i, session.path or "未保存的项目")
         self._document_tabs.setVisible(bool(self._sessions))
@@ -2431,6 +2440,7 @@ class MainWindow(QMainWindow):
         reading = self._active_session.preview is not None
         self._browser.setVisible(reading)
         self._cds_browser.sync()
+        self._molecule_editor.sync()
         self._tab_widget.setVisible(bool(self._sessions) and not reading)
         self._workspace_bar.setVisible(bool(self._sessions) and not reading)
         self._window_group.refresh_actions()
@@ -2649,7 +2659,8 @@ class MainWindow(QMainWindow):
             self._preview_disabled = [a for a in self._dna_actions if a.isEnabled()]
             for action in self._preview_disabled:
                 action.setEnabled(False)
-            self._status_bar.showMessage(session.path or f"{session.preview.source} · 临时只读预览，关闭后不会恢复")
+            self._status_bar.showMessage(session.path or ("独立文档 · 尚未保存" if session.editable_molecule
+                                         else f"{session.preview.source} · 临时只读预览，关闭后不会恢复"))
             return
         self._status_bar.showMessage(
             f"RNA-FISH 工作区：{session.path or '未保存的项目'}" if session.fish_mode else
@@ -2976,6 +2987,7 @@ class MainWindow(QMainWindow):
         if not self._is_modified():
             return True
         label = (os.path.basename(self._current_file) if self._current_file else
+                 self._active_session.preview.record.id if self._active_session.editable_molecule else
                  self._record.name if self._record is not None else 'RNA-FISH 工作区')
         choice = QMessageBox.question(
             self, "未保存的修改", f"{label} 有未保存的修改。是否先保存？",

@@ -61,9 +61,17 @@ class DocumentSession:
             self.saved_consensus_signature=consensus_signature(self.record)
 
     @property
+    def editable_molecule(self):
+        return self.preview is not None and self.preview.editable
+
+    @property
     def dirty(self) -> bool:
         if self.recovered_dirty:
             return True
+        if self.editable_molecule:
+            record = self.preview.record
+            return (self.saved_sequence != str(record.seq)
+                    or self.saved_features != feature_signature(record.features))
         if self.fish_mode:
             return self.workspace != self.saved_workspace
         if self.record is None or self.saved_sequence is None:

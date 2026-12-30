@@ -72,6 +72,7 @@ class Preview:
     digest: str = ""
     index: int = 0
     source: str = "粘贴"
+    editable: bool = False
 
     def __post_init__(self):
         if self.kind not in candidates(self.record)[0]:

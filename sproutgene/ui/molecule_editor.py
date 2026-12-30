@@ -1,0 +1,147 @@
+"""Commands use the current session owner, including after moving a tab."""
+from dataclasses import replace
+from PySide6.QtWidgets import QWidget,QHBoxLayout,QPushButton,QMenu,QInputDialog,QMessageBox,QApplication
+from PySide6.QtGui import QKeySequence
+from PySide6.QtCore import Qt
+from sproutgene.core.commands import CallableCommand
+from sproutgene.core.document_session import DocumentSession
+from sproutgene.core.molecule_edits import independent, edit
+from sproutgene.core.molecule_type import LABELS
+
+def apply_snapshot(session,doc,state):
+    w=session.owner
+    if w._active_session is not session or w._save_in_progress:
+        raise ValueError("当前文档不可编辑")
+    session.preview=doc
+    session.view_state=state.copy()
+    w._browser.bind(doc,state)
+    if state.get("ranges"):
+        w._browser.letters.reveal(state["ranges"][0][0])
+    w._update_modified_state()
+
+class MoleculeEditor(QWidget):
+    def __init__(self,window):
+        super().__init__()
+        self.w=window
+        self.b=window._browser
+        self.row=QHBoxLayout(self)
+        self.row.setContentsMargins(0,0,0,0)
+        self.clone=self.button("创建可编辑副本",lambda:self.new(copy=True))
+        self.operations=QMenu(self)
+        self.edit_button=self.button("编辑序列")
+        self.edit_button.setMenu(self.operations)
+        for op in ["在选区前插入","在选区后插入","替换","删除","剪切","粘贴"]:
+            self.operations.addAction(op,lambda checked=False,x=op:self.run(x))
+        self.undo=self.button("撤销",window._on_undo)
+        self.redo=self.button("重做",window._on_redo)
+        self.row.addStretch()
+        self.b.letters.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.b.letters.customContextMenuRequested.connect(self.context)
+        self.b.letters.installEventFilter(self)
+
+    def button(self,label,handler=None):
+        button=QPushButton(label)
+        if handler:
+            button.clicked.connect(handler)
+        self.row.addWidget(button)
+        return button
+
+    def context(self,point):
+        if self.w._active_session.editable_molecule:
+            menu=QMenu(self)
+            menu.addAction("复制",self.b.copy)
+            menu.addActions(self.operations.actions())
+            menu.exec(self.b.letters.viewport().mapToGlobal(point))
+            menu.deleteLater()
+
+    def eventFilter(self,obj,event):
+        from PySide6.QtCore import QEvent
+        if obj is self.b.letters and event.type()==QEvent.Type.KeyPress and self.w._active_session.editable_molecule:
+            for key,op in [(QKeySequence.StandardKey.Cut,"剪切"),(QKeySequence.StandardKey.Paste,"粘贴")]:
+                if event.matches(key):
+                    self.run(op)
+                    return True
+            if event.key() in (Qt.Key.Key_Backspace,Qt.Key.Key_Delete):
+                self.run("删除")
+                return True
+        return super().eventFilter(obj,event)
+
+    def sync(self):
+        session=self.w._active_session
+        enabled=session.editable_molecule
+        self.clone.setVisible(bool(session.preview and session.preview.kind!="DNA"))
+        for button in (self.edit_button,self.undo,self.redo):
+            button.setVisible(enabled)
+        self.undo.setEnabled(session.undo_stack.can_undo)
+        self.redo.setEnabled(session.undo_stack.can_redo)
+
+    def new(self,kind=None,*,copy=False):
+        doc=self.w._active_session.preview if copy else None
+        if copy:
+            if not doc or doc.kind=="DNA":
+                return
+            kind=doc.kind
+        default=(doc.record.id[:90]+" 副本") if copy else ("新建"+LABELS[kind])
+        name,ok=QInputDialog.getText(self.w,"创建独立文档","文档名称",text=default)
+        if not ok:
+            return
+        text=""
+        if not copy:
+            text,ok=QInputDialog.getMultiLineText(self.w,default,"输入一条纯序列")
+            if not ok:
+                return
+        try:
+            result=independent(kind,name,text,doc.record if doc else None)
+        except ValueError as exc:
+            QMessageBox.warning(self.w,"无法创建",str(exc))
+            return
+        self.w._add_document(DocumentSession(preview=result))
+
+    def commit(self,session,doc,description,**updates):
+        if self.w._active_session is not session or not session.editable_molecule:
+            return
+        old=session.preview
+        if doc is old:
+            return
+        before=self.b.snapshot()
+        after={**before,**updates}
+        session.undo_stack.execute(CallableCommand(description,
+            lambda:apply_snapshot(session,doc,after),
+            lambda:apply_snapshot(session,old,before)))
+        self.w._refresh_undo_redo_actions()
+        self.sync()
+
+    def run(self,op):
+        session=self.w._active_session
+        if not session.editable_molecule or self.w._save_in_progress:
+            return
+        doc=session.preview
+        r=self.b.ranges
+        try:
+            if len(r)>1:
+                raise ValueError("请先选择连续的一段序列")
+            if not r and op not in ("在选区前插入","在选区后插入","粘贴"):
+                raise ValueError("请先选中要编辑的序列")
+            a,b=r[0] if r else (len(doc.record),)*2
+            insert=""
+            if op=="在选区前插入":
+                a=b=a if r else 0
+            if op=="在选区后插入":
+                a=b=b
+            if op=="粘贴":
+                insert=QApplication.clipboard().text()
+            elif op not in ("删除","剪切"):
+                insert,ok=QInputDialog.getMultiLineText(self.w,op,"输入"+doc.label+"序列")
+                if not ok:
+                    return
+            if not insert.strip() and op not in ("删除","剪切"):
+                raise ValueError("未提供序列，未修改文档")
+            if self.w._active_session is not session or session.preview is not doc:
+                return
+            result=edit(doc,a,b,insert)
+            if op=="剪切":
+                self.w._write_cut_clipboard(str(doc.record.seq[a:b]))
+            end=a+len("".join(insert.split()))
+            self.commit(session,result,op,ranges=((a,end),) if end>a else (),feature=-1,tab=1)
+        except (ValueError,RuntimeError) as exc:
+            QMessageBox.warning(self.w,"无法编辑",str(exc))

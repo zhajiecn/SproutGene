@@ -115,3 +115,62 @@ def test_cross_window_ranges(win,tmp_path):
     win._cds_browser.go_back()
     win._change_feature_color(d.record.features[2],"#3355cc")
     assert not peer._cds_browser.locate.isEnabled()
+
+from sproutgene.core.molecule_edits import independent,edit
+from sproutgene.core.document_session import DocumentSession
+
+@pytest.mark.parametrize("kind,text,extra",[("RNA","aUgc","UU"),("PROTEIN","MELk*","XU")])
+def test_edit(win,kind,text,extra,monkeypatch):
+    monkeypatch.setattr(QInputDialog,"getText",lambda *a,**kw:("demo",True))
+    monkeypatch.setattr(QInputDialog,"getMultiLineText",lambda *a:(text,True))
+    ed=win._molecule_editor
+    ed.new(kind)
+    s=win._active_session
+    assert s.editable_molecule and s.dirty and ed.edit_button.isVisible()
+    b=win._browser
+    b.select(((1,3),))
+    ed.run("剪切")
+    assert QApplication.clipboard().text()==text[1:3] and b.letters.text==text[:1]+text[3:]
+    ed.undo.click()
+    assert b.letters.text==text and b.ranges==((1,3),)
+    ed.redo.click()
+    assert b.letters.text==text[:1]+text[3:]
+    win._on_undo()
+    QApplication.clipboard().setText(extra)
+    ed.run("粘贴")
+    assert b.letters.text==text[:1]+extra+text[3:]
+    prev=s.preview
+    QApplication.clipboard().setText("a-g")
+    ed.run("粘贴")
+    assert s.preview is prev
+    monkeypatch.setattr(QMessageBox,"question",lambda *a:QMessageBox.StandardButton.Cancel)
+    assert not win._close_document()
+
+def test_copy_edit(win,tmp_path,monkeypatch):
+    d=dna(win,tmp_path)
+    win._cds_browser.open(d.record.features[0])
+    orig=win._active_session
+    old=str(orig.preview.record.seq)
+    monkeypatch.setattr(QInputDialog,"getText",lambda *a,**kw:("copy",True))
+    ed=win._molecule_editor
+    ed.clone.click()
+    win._browser.select(((2,5),))
+    ed.run("删除")
+    assert win._browser.letters.text==old[:2]+old[5:]
+    assert str(orig.preview.record.seq)==old and not d.dirty
+    peer=win._on_move_document_window()
+    peer._on_undo()
+    assert peer._browser.letters.text==old
+
+def test_shift():
+    doc=independent("RNA","demo","ACGU"*50)
+    doc.record.features=[SeqFeature(FeatureLocation(10,68),type="region")]
+    shifted=edit(doc,0,0,"au")
+    assert int(shifted.record.features[0].location.start)==12
+    changed=edit(shifted,11,80,"")
+    assert changed.record.features[0].location is None
+    assert "sg_review" in changed.record.features[0].qualifiers
+    assert len(edit(doc,200,200,"A").record)==201
+    for arg in ["TT","A-"," * "]:
+        with pytest.raises(ValueError):
+            edit(doc,10,15,arg)
