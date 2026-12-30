@@ -456,6 +456,7 @@ class MainWindow(QMainWindow):
             menu.addAction(f"粘贴{label}序列…", lambda checked=False, k=kind: self._paste_preview(kind=k))
             if kind == "PROTEIN":
                 menu.addAction("查看当前 CDS", lambda: self._cds_browser.open())
+                menu.addAction("定位到蛋白质", lambda: self._cds_browser.from_selection())
             menu.addSeparator()
             menu.addAction(f"查看{label}示例", lambda checked=False, k=kind: self._show_molecule_example(k))
             button.setMenu(menu)
@@ -469,6 +470,7 @@ class MainWindow(QMainWindow):
         self._browser = MoleculeBrowser()
         from .cds_browser import CdsBrowser
         self._cds_browser = CdsBrowser(self)
+        self._seq_view.protein_location_requested.connect(self._cds_browser.from_selection)
         self._browser.layout().insertWidget(1, self._cds_browser)
         self._browser.hide()
         self._browser.changed.connect(self._schedule_session_checkpoint)
@@ -1643,6 +1645,9 @@ class MainWindow(QMainWindow):
     def _on_sequence_selection_changed(self, start: int, end: int):
         """同步选区编辑状态、信息条、全长概览和质粒图谱。"""
         self._schedule_session_checkpoint()
+        if self._plasmid_view._linked_ranges:
+            self._plasmid_view.set_linked_ranges(())
+            self._sequence_overview.set_ranges(())
         if not self._switching_session:
             self._active_session.selection = (start, end) if end > start else None
         if (self._sequence_search_result is not None
@@ -2565,6 +2570,7 @@ class MainWindow(QMainWindow):
         panel._search_input.blockSignals(False)
         panel._refresh_group_combo()
         self._selection_info_bar.clear()
+        self._sequence_overview.set_ranges(())
         self._replace_sequence_action.setEnabled(False)
         if self._record is None:
             self._plasmid_view.set_plasmid(0, [], [], name="", seq="")
@@ -4005,6 +4011,7 @@ class MainWindow(QMainWindow):
         reverse_action = menu.addAction("复制反向互补（5′→3′）")
         coordinates_action = menu.addAction("复制正向（带坐标）")
         translation_action = menu.addAction("翻译并复制氨基酸…")
+        locate_protein = menu.addAction("定位到蛋白质")
         fragment_action = menu.addAction("在新标签页查看片段")
         new_document_action = menu.addAction("从选区新建独立项目…")
         primer_action = menu.addAction("在选区内设计引物")
@@ -4021,6 +4028,8 @@ class MainWindow(QMainWindow):
             self._copy_selection(True, False, selection=selection)
         elif chosen is coordinates_action:
             self._copy_selection(False, True, selection=selection)
+        elif chosen is locate_protein:
+            self._cds_browser.from_selection(selection)
         elif chosen is translation_action:
             self._show_translation_copy(selection=selection)
         elif chosen is fragment_action:

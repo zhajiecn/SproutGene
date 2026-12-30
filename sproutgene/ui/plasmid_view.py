@@ -283,6 +283,7 @@ class PlasmidView(QGraphicsView):
         self._preview_locations = ()
         self._region_item = None
         self._search_region_item = None
+        self._linked_ranges = ()
         self._search_match: SequenceSearchMatch | None = None
         self._region_drag_item = None
         self._region_start = None
@@ -300,6 +301,7 @@ class PlasmidView(QGraphicsView):
 
     def set_plasmid(self, seq_length: int, features: list, enzymes: list = None,
                     name: str = "", seq: str = ""):
+        self._linked_ranges = ()
         self._last = (seq_length, features or [], enzymes, name, seq)
         self._render()
 
@@ -544,16 +546,22 @@ class PlasmidView(QGraphicsView):
         self._scene.addItem(group)
         self._primer_preview = group
 
+    def set_linked_ranges(self, ranges):
+        self._linked_ranges = tuple(ranges)
+        self._draw_search_match()
+
     def _draw_search_match(self):
         """绘制当前检索命中；跨原点时按真实物理区间拆为两段但共用一个组。"""
         if self._search_region_item and self._search_region_item.scene():
             self._scene.removeItem(self._search_region_item)
         self._search_region_item = None
         match = self._search_match
-        if match is None or not self._is_valid_search_match(match):
+        hits = self._search_match_ranges(match) if match and self._is_valid_search_match(match) else ()
+        ranges = tuple(hits) + self._linked_ranges
+        if not ranges or not self._seq_length:
             return
         group = QGraphicsItemGroup()
-        for start, end in self._search_match_ranges(match):
+        for start, end in ranges:
             span_deg = min((end - start) / self._seq_length * 360.0, 359.5)
             path = self._band_path(
                 start, span_deg, self._index_radius + 12, self._index_radius + 5,

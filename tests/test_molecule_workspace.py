@@ -83,3 +83,35 @@ def test_cds_choices(win,tmp_path,monkeypatch):
     win._seq_view.set_selection(80,90)
     win._cds_browser.open()
     assert win._active_session is d
+
+@pytest.mark.parametrize("i",range(4))
+@pytest.mark.parametrize("offset",[0,1,2])
+def test_mapping(win,tmp_path,i,offset):
+    from sproutgene.core.cds_coordinates import to_dna,to_protein
+    d=dna(win,tmp_path)
+    f=d.record.features[i]
+    positions=list(f.location)[offset:]
+    size=len(positions)//3
+    for r in [(0,1),(size-1,size),(0,size)]:
+        parts=to_dna(f,offset,size,[r])
+        assert sorted(j for a,b in parts for j in range(a,b))==sorted(positions[3*r[0]:3*r[1]])
+        assert to_protein(f,offset,size,parts)==((r,),"")
+    pos=positions[0]
+    assert "部分密码子" in to_protein(f,offset,size,[(pos,pos+1)])[1]
+
+def test_cross_window_ranges(win,tmp_path):
+    d=dna(win,tmp_path)
+    win._cds_browser.open(d.record.features[2])
+    peer=win._on_move_document_window()
+    peer._browser.select(((1,3),))
+    peer._cds_browser.to_source()
+    expected=((5,7),(15,19))
+    assert win._seq_view._linked_ranges==win._plasmid_view._linked_ranges==win._sequence_overview._ranges==expected
+    assert not win._seq_view._selection
+    win._seq_view.set_selection(1,4)
+    assert not win._plasmid_view._linked_ranges
+    win._cds_browser.from_selection()
+    assert win._browser.ranges==((0,1),)
+    win._cds_browser.go_back()
+    win._change_feature_color(d.record.features[2],"#3355cc")
+    assert not peer._cds_browser.locate.isEnabled()

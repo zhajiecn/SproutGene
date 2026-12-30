@@ -295,6 +295,7 @@ class SequenceViewer(QGraphicsView):
     selection_changed = Signal(int, int)
     selection_copy_requested = Signal(bool, bool)
     translation_copy_requested = Signal()
+    protein_location_requested = Signal()
     sequence_reloaded = Signal()
     edit_requested = Signal(int, int)
     viewport_changed = Signal(int, int)
@@ -357,6 +358,7 @@ class SequenceViewer(QGraphicsView):
         self._show_inline_translations: bool = True
         self._translation_lane_count: int = 0
         self._block_height: int = 80
+        self._linked_ranges = ()
         self._selection = None
         self._drag_start = None
         self._sel_item: QGraphicsRectItem | None = None
@@ -576,6 +578,7 @@ class SequenceViewer(QGraphicsView):
         self._features = features or []
         self._cut_sites = cut_sites or []
         self._primers = primers or []
+        self._linked_ranges = ()
         self._selection = None
         self._search_matches = ()
         self._search_current_index = None
@@ -673,6 +676,7 @@ class SequenceViewer(QGraphicsView):
 
     def set_selection(self, start: int, end: int):
         """外部设置选区（用于图谱→序列联动）"""
+        self._linked_ranges = ()
         self._selection = (max(0, start), min(max(0, end), self._seq_length + max(0, start)))
         self._update_selection_item()
         self.selection_changed.emit(*self._selection)
@@ -700,8 +704,9 @@ class SequenceViewer(QGraphicsView):
 
     def clear_selection(self):
         """清除碱基选区；特征选择与碱基选择保持为两种独立状态。"""
-        if self._selection is None:
+        if self._selection is None and not self._linked_ranges:
             return
+        self._linked_ranges = ()
         self._selection = None
         self._update_selection_item()
         self.selection_changed.emit(0, 0)
@@ -1586,6 +1591,7 @@ class SequenceViewer(QGraphicsView):
                 return
             self._drag_start = self._base_at(self.mapToScene(pos))
             self._selection = None
+            self._linked_ranges = ()
             self._update_selection_item()
         super().mousePressEvent(event)
 
@@ -1665,23 +1671,31 @@ class SequenceViewer(QGraphicsView):
         self._drag_start = None
         super().mouseReleaseEvent(event)
 
+    def set_linked_ranges(self, ranges):
+        self._linked_ranges = tuple(ranges)
+        self._update_selection_item()
+
     def _update_selection_item(self):
         for item in self._sel_items:
             if item.scene():
                 self._scene.removeItem(item)
         self._sel_item = None
         self._sel_items = []
-        if not self._selection:
+        if self._bases_per_line <= 0:
             return
-        start, end = self._selection
-        if end <= start or self._bases_per_line <= 0:
+        ranges = self._linked_ranges
+        if self._selection:
+            start, end = self._selection
+            if end <= start:
+                return
+            ranges = SequenceSelection(start, end, self._seq_length, self._seq).ranges
+        if not ranges:
             return
 
         # 选区可跨越多个换行块。仅为可见行创建高亮，避免“全选”时向场景
         # 添加数千个图元；滚动会触发 _rebuild 并补绘新可见部分。
         first_visible, last_visible = self._visible_line_range()
-        selection = SequenceSelection(start, end, self._seq_length, self._seq)
-        for start, end in selection.ranges:
+        for start, end in ranges:
             first_line = max(start // self._bases_per_line, first_visible)
             last_line = min((end - 1) // self._bases_per_line, last_visible)
             for line in range(first_line, last_line + 1):
@@ -1789,6 +1803,7 @@ class SequenceViewer(QGraphicsView):
             coordinate_action.triggered.connect(lambda: self.selection_copy_requested.emit(False, True))
             translation_action = menu.addAction("翻译并复制氨基酸…")
             translation_action.triggered.connect(self.translation_copy_requested.emit)
+            menu.addAction("定位到蛋白质",self.protein_location_requested.emit)
             edit_action = QAction("替换选中序列...", self)
             edit_action.triggered.connect(
                 lambda: self.edit_requested.emit(start, end)

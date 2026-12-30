@@ -37,6 +37,8 @@ class CdsBrowser(QWidget):
         self.status = QLabel()
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
+        self.locate = QPushButton("定位到 DNA")
+        self.locate.clicked.connect(self.to_source)
         self.back = QPushButton("返回来源 DNA")
         self.back.clicked.connect(self.go_back)
         self.refresh_button = QPushButton("刷新来源…")
@@ -44,6 +46,7 @@ class CdsBrowser(QWidget):
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(self.status,1)
+        row.addWidget(self.locate)
         row.addWidget(self.back)
         row.addWidget(self.refresh_button)
         self.hide()
@@ -64,6 +67,7 @@ class CdsBrowser(QWidget):
             return
         ok = link.current(source)
         self.back.setEnabled(ok)
+        self.locate.setEnabled(ok)
         self.refresh_button.setVisible(not ok and source is not None)
         self.status.setText("关联 CDS · 只读" if ok else
                             "来源已变化，当前显示上次结果" if source else "来源已关闭，保留上次结果")
@@ -74,6 +78,36 @@ class CdsBrowser(QWidget):
         if owner is not self.window:
             self.window._window_group.activate(owner)
         return owner
+
+    def to_source(self):
+        from sproutgene.core.cds_coordinates import to_dna
+        link,source=self.resolve()
+        if not link or not link.current(source):
+            self.sync()
+            return
+        browser=self.window._browser
+        if not browser.ranges:
+            self.status.setText("请先选中蛋白质序列")
+            return
+        f=source.record.features[link.index]
+        result=translate_cds(str(source.record.seq),f)
+        parts=to_dna(f,result.skipped_bases,len(result.amino_acids),browser.ranges)
+        owner=self.activate(source)
+        owner._tab_widget.setCurrentIndex(1)
+        owner._set_selected_feature(f)
+        owner._seq_view.clear_selection()
+        owner._seq_view.set_linked_ranges(parts)
+        owner._plasmid_view.set_linked_ranges(parts)
+        owner._sequence_overview.set_ranges(parts)
+        owner._seq_view.scroll_to_base(parts[0][0])
+        owner._status_bar.showMessage("关联 DNA 高亮 · "+", ".join(f"{a+1}–{b}" for a,b in parts)+" bp")
+
+    def from_selection(self, selection=None):
+        selection=selection or self.window._current_dna_selection()
+        if not selection:
+            self.window._status_bar.showMessage("请先选择 DNA 区间")
+            return
+        self.open(ranges=selection.ranges)
 
     def go_back(self):
         link, source = self.resolve()
@@ -87,7 +121,7 @@ class CdsBrowser(QWidget):
         if link and source:
             self.open(source=source, refresh=True)
 
-    def open(self, feature=None, *, source=None, refresh=False):
+    def open(self, feature=None, *, source=None, refresh=False, ranges=None):
         w = self.window
         source = source or w._active_session
         record = source.record
@@ -95,13 +129,14 @@ class CdsBrowser(QWidget):
             w._status_bar.showMessage("请先打开带 CDS 注释的 DNA 项目")
             return
         indexed = [(i,f) for i,f in enumerate(record.features) if f.type=="CDS" and f.location is not None]
-        if not refresh and feature is None and source.selected_feature is not None and source.selected_feature.type=="CDS":
+        if not ranges and not refresh and feature is None and source.selected_feature is not None and source.selected_feature.type=="CDS":
             feature = source.selected_feature
         if feature is not None:
             indexed = [(i,f) for i,f in indexed if f is feature]
-        elif not refresh and (selection := w._current_dna_selection()):
+        elif not refresh and (ranges or w._current_dna_selection()):
+            selected = ranges or w._current_dna_selection().ranges
             indexed = [(i,f) for i,f in indexed if any(a < p.end and b > p.start
-                        for a,b in selection.ranges for p in f.location.parts)]
+                        for a,b in selected for p in f.location.parts)]
         if not indexed:
             w._status_bar.showMessage("当前位置没有可用 CDS，请从 DNA 特征表选择 CDS")
             return
@@ -117,10 +152,11 @@ class CdsBrowser(QWidget):
             return
         link = Source.capture(source,index)
         existing = next((s for s in self.sessions() if s.cds_source == link),None)
-        if existing:
-            return self.activate(existing)
         try:
             result = translate_cds(str(source.record.seq),f)
+            if ranges:
+                from sproutgene.core.cds_coordinates import to_protein
+                mapped, warning=to_protein(f,result.skipped_bases,len(result.amino_acids),ranges)
             name = f"{display_name(record,source.path)} · {feature_name(f)} #{index+1}"
             peptide = SeqRecord(Seq(result.amino_acids),id=name,description="\n".join(
                 (name, result.description, f"密码表 {result.table}", *result.notices)),
@@ -129,7 +165,9 @@ class CdsBrowser(QWidget):
         except (ValueError,TypeError,IndexError) as exc:
             QMessageBox.warning(w,"无法可靠查看蛋白质",str(exc))
             return
-        if refresh:
+        if existing:
+            w = self.activate(existing)
+        elif refresh:
             session = w._active_session
             session.preview, session.cds_source, session.view_state = preview, link, {}
             w._browser.bind(preview,{})
@@ -137,4 +175,9 @@ class CdsBrowser(QWidget):
             self.sync()
         else:
             w._add_document(DocumentSession(preview=preview,cds_source=link))
+        if ranges:
+            w._browser.tabs.setCurrentIndex(1)
+            w._browser.select(mapped)
+            w._browser.letters.reveal(mapped[0][0])
+            w._cds_browser.status.setText(warning or "已定位对应残基")
         return w
